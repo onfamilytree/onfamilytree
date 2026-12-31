@@ -11,7 +11,7 @@ export const ceritaTayang = async (k: Klien, slug: string) => (await k.query('se
 export const satuCerita = async (k: Klien, slug: string, id: string) => (await k.query('select id, judul, isi, sumber, tayang from cerita_tayang where slug = $1 and id = $2', [slug, id])).rows[0] as Awaited<ReturnType<typeof ceritaTayang>>[number] | undefined;
 /** Cerita di marga yang diikuti pembaca, termasuk yang masih menunggu dibaca. */
 export async function daftarCerita(k: Klien, p: Pelaku) {
-  return (await k.query(`select c.id, c.slug, c.judul, c.isi, c.sumber, c.penulis = $1 milikku, case when c.ditahan is not null then 'ditahan' when c.tayang is not null then 'tayang' else 'menunggu' end keadaan
+  return (await k.query(`select c.id, c.slug, c.judul, c.isi, c.sumber, c.penulis = $1 milikku, coalesce((select json_agg(json_build_object('id', f.id, 'keterangan', f.keterangan, 'sumber', f.sumber) order by f.id) from foto f where f.cerita=c.id), '[]') foto, case when c.ditahan is not null then 'ditahan' when c.tayang is not null then 'tayang' else 'menunggu' end keadaan
     from cerita c join marga_ikut i on i.slug = c.slug and i.orang = $1 order by c.dibuat desc limit 100`, [p.orang])).rows;
 }
 /** Nama lengkap orang hidup di pohon penulis tidak boleh ikut terbit (G13). */

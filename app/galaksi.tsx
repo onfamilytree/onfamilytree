@@ -3,16 +3,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONTOH_MARGA, MARGA_DUNIA, slugMarga } from '../src/aturan/marga';
 import { pasangGalaksi, type Bintang } from '../src/gambar/galaksi';
 import { isian } from './alat';
+export type Ubahan = { slug: string; nama: string; asal: string; besar: number; tampil: boolean };
 export type MargaTampil = { slug: string; nama: string; orang: number };
 /** Marga contoh dari Indonesia dan dunia, ditambah marga yang halamannya sudah terbuka. */
-const susunBintang = (buka: MargaTampil[]): Bintang[] => {
+const susunBintang = (buka: MargaTampil[], ubahan: Ubahan[]): Bintang[] => {
   const ada = new Map(buka.map((b) => [b.slug, b])), dunia = MARGA_DUNIA.map(([nama, asal, besar]) => ({ slug: slugMarga(nama), nama, asal, besar, buka: false })), sini = CONTOH_MARGA.flatMap(([asal, m]) => m.map((nama, i) => ({ slug: slugMarga(nama), nama, asal, besar: i < 2 ? 13 : 7, buka: false })));
   const isi: Bintang[] = []; for (let i = 0; i < Math.max(dunia.length, sini.length); i++) for (const b of [sini[i], dunia[i]]) if (b && !isi.some((x) => x.slug === b.slug)) isi.push(b);
   buka.slice(0, 80).forEach((b) => { if (!isi.some((x) => x.slug === b.slug)) isi.push({ slug: b.slug, nama: b.nama, asal: '', besar: 7, buka: true }); });
-  return isi.map((b) => (ada.has(b.slug) ? { ...b, buka: true, besar: Math.min(22, 12 + Math.log2(1 + ada.get(b.slug)!.orang)) } : b));
+  const U = new Map(ubahan.map((u) => [u.slug, u])); ubahan.forEach((u) => { if (u.tampil && !isi.some((x) => x.slug === u.slug)) isi.push({ ...u, buka: false }); });
+  return isi.filter((b) => U.get(b.slug)?.tampil !== false).map((b) => { const u = U.get(b.slug); return u ? { ...b, nama: u.nama, asal: u.asal || b.asal, besar: u.besar } : b; }).map((b) => (ada.has(b.slug) ? { ...b, buka: true, besar: Math.min(22, 12 + Math.log2(1 + ada.get(b.slug)!.orang)) } : b));
 };
-export default function Galaksi({ buka, sambung }: { buka: MargaTampil[]; sambung: [string, string][] }) {
-  const kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<ReturnType<typeof pasangGalaksi> | null>(null), [q, setQ] = useState(''), [berhenti, setBerhenti] = useState(false), isi = useMemo(() => susunBintang(buka), [buka]);
+export default function Galaksi({ buka, sambung, ubahan }: { buka: MargaTampil[]; ubahan: Ubahan[]; sambung: [string, string][] }) {
+  const kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<ReturnType<typeof pasangGalaksi> | null>(null), [q, setQ] = useState(''), [berhenti, setBerhenti] = useState(false), isi = useMemo(() => susunBintang(buka, ubahan), [buka, ubahan]);
   const pergi = (slug: string) => { location.href = '/marga/' + slug; }, s = slugMarga(q), cocok = s.length > 0 ? isi.filter((b) => b.slug.startsWith(s) || b.slug.includes('-' + s)).slice(0, 5) : [];
   useEffect(() => { alat.current = pasangGalaksi(kanvas.current!, isi, sambung, pergi); return () => alat.current?.tutup(); }, [isi, sambung]);
   useEffect(() => { alat.current?.sorot(cocok[0]?.slug ?? ''); }, [cocok[0]?.slug]);

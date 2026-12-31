@@ -48,7 +48,7 @@ export async function minta(p: Pelaku, penerima: string) {
   });
 }
 export async function kotakMasuk(k: Klien, p: Pelaku) {
-  return (await k.query(`select m.id, m.pemohon, o.nama, o.lahir_tahun, o.kota, m.dibuat, array(select x.nama from pengakuan g join orang x on x.id=g.pengaku where g.pemohon=m.pemohon and g.dicabut is null and g.jenis='kerabat' and x.izin='setuju' order by g.dibuat) oleh,
+  return (await k.query(`select m.id, m.pemohon, o.nama, o.lahir_tahun, o.kota, m.dibuat, (select f.id from foto f where f.orang=o.id) foto, array(select x.nama from pengakuan g join orang x on x.id=g.pengaku where g.pemohon=m.pemohon and g.dicabut is null and g.jenis='kerabat' and x.izin='setuju' order by g.dibuat) oleh,
     (select count(*)::int from pengakuan g where g.pemohon=m.pemohon and g.dicabut is null) sudah
     from permintaan m join orang o on o.id=m.pemohon where m.penerima=$1 and m.status='menunggu' order by m.dibuat`, [p.orang])).rows;
 }

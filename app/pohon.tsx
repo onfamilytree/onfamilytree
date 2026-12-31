@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BELUM, gambar, nomorGenerasi, kalimatJalur, tertinggi, type susun } from '../src/gambar/gambar';
 import { api, isian, type Jalan } from './alat';
-import Orang from './orang';
+import Orang, { Wajah } from './orang';
 type Susunan = ReturnType<typeof susun>;
 const polos = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 type Ragam = '' | 'ayah' | 'ibu' | 'anak' | 'saudara' | 'pasangan' | 'ubah' | 'lihat';
@@ -28,7 +28,7 @@ export default function Pohon({ t, muat, jalan, sibuk, tuju }: { t: Susunan; mua
       <svg aria-hidden="true" width={G.lebar} height={G.tinggi}><path d={G.garis} fill="none" stroke="#6B7494" strokeWidth="1.3" /><path d={G.emas} fill="none" stroke="#FFD23F" strokeWidth="2.2" /></svg>
       {Object.entries(G.at).map(([id, [x, y]]) => { const f = fam[id], ada = S.has(id); return <button key={id} data-id={id} className={'titik' + (ada ? '' : ' kosong') + (id === 'me' ? ' aku' : '') + (J?.path.includes(id) ? ' jalur' : '')} aria-pressed={pilih === id} style={{ left: x, top: y }} onClick={() => (ada ? (setPilih(id), setRagam(''), setTautan('')) : kosong(id))}><i /><b>{ada ? f.n : f.g === 'P' ? 'Tambah ibu' : 'Tambah ayah'}</b>{ada && <span>{S.rel(id)[0]}{gen[id] ? ', gen. ' + gen[id] : ''}</span>}{ada && f.h && <span>belum terverifikasi</span>}</button>; })}
     </div></div></div>
-    {o && <section className="kartu lengket"><div className="baris antara"><div><h2>{o.n}</h2><p className="redup">{[S.rel(pilih)[0], o.lahir, o.d ? 'wafat' : '', o.sah ? 'terverifikasi' : o.h ? 'belum terverifikasi' : ''].filter(Boolean).join(', ')}</p></div><button onClick={() => { setPilih(''); setRagam(''); }}>Tutup</button></div>
+    {o && <section className="kartu lengket"><div className="baris antara"><div className="siapa">{o.foto && <Wajah foto={o.foto} />}<div><h2>{o.n}</h2><p className="redup">{[S.rel(pilih)[0], o.lahir, o.d ? 'wafat' : '', o.sah ? 'terverifikasi' : o.h ? 'belum terverifikasi' : ''].filter(Boolean).join(', ')}</p></div></div><button onClick={() => { setPilih(''); setRagam(''); }}>Tutup</button></div>
       {K && !ragam && <p><span className="emas">{K.rantai.join(' > ')}</span><br />{K.kalimat}</p>}
       {!ragam && <div className="baris aksi">{pilih !== akar && <button className="utama" onClick={() => { setAkar(pilih); setNaik(2); lihat(pilih); }}>Lihat keluarga {o.n === BELUM ? 'orang ini' : o.n}</button>}{tambah.map(([r, l]) => <button key={r} onClick={() => setRagam(r)}>{l}</button>)}{pilih !== 'me' && !o.d && !o.h && !o.sah && <button disabled={sibuk} onClick={jalan(async () => { const h = await api('POST', 'undang/' + asli(pilih)); setTautan(h.tautan); await muat(); })}>Undang</button>}</div>}
       {tautan && <p className="tautan">Bagikan tautan ini. Nama lengkapnya tampil setelah ia setuju. Sebelum itu, keluarga dekat hanya melihat nama panggilannya.<br /><b className="emas">{tautan}</b></p>}

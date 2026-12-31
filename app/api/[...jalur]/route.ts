@@ -13,6 +13,8 @@ import * as T from '../../../src/layanan/petugas.ts';
 import * as I from '../../../src/layanan/rincian.ts';
 import * as U from '../../../src/layanan/pulih.ts';
 import { bacaKabar, daftarKabar } from '../../../src/layanan/kabar.ts';
+import * as F from '../../../src/layanan/foto.ts';
+import * as S from '../../../src/layanan/isi.ts';
 import * as R from '../../../src/layanan/privasi.ts';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +22,7 @@ export const dynamic = 'force-dynamic';
 const id = z.uuid(), nama = z.string().trim().min(1).max(120), tahun = z.number().int().min(1000).max(2200), alasan = z.string().trim().min(5).max(500), jk = z.enum(['L', 'P']);
 const teks = (n: number) => z.string().trim().max(n).nullable().optional(), UBAHAN = { nama: nama.optional(), lahirTahun: tahun.nullable().optional(), wafat: z.boolean().optional(), kota: teks(80), marga: teks(60), gelar: teks(80), aksara: teks(80), wafatTahun: tahun.nullable().optional(), makam: teks(200), kisah: teks(2000), generasiKe: z.number().int().min(1).max(999).nullable().optional(), budaya: z.enum(['umum', 'batak', 'minang', 'tionghoa']).optional() };
 const jawab = (isi: unknown, status = 200, h: Record<string, string> = {}) => Response.json(isi, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...h } });
-type Konteks = { akun: string; pelaku: () => Promise<P.Pelaku>; isi: <T extends z.ZodType>(s: T) => Promise<z.infer<T>>; url: URL };
+type Konteks = { akun: string; pelaku: () => Promise<P.Pelaku>; isi: <T extends z.ZodType>(s: T) => Promise<z.infer<T>>; berkas: () => Promise<{ foto: Buffer; keterangan: string; sumber: string }>; url: URL };
 const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST profil': async (c) => P.daftar(c.akun, await c.isi(z.object({ nama, lahir: z.iso.date(), jk, marga: z.string().trim().max(60).optional(), kota: z.string().trim().max(80).optional(), undangan: z.string().max(80).optional(), versiTeks: z.string().min(1).max(20) }))),
   'GET aku': async (c) => { const p = await c.pelaku(); const k = (await kolamApp().query('select kode from akun where id=$1', [p.akun])).rows[0].kode; return { orang: p.orang, peran: p.peran, kode: N.tulis(k), terhubung: await R.terhubung(kolamApp(), p.orang), wafat: (await kolamApp().query('select wafat from orang where id=$1', [p.orang])).rows[0].wafat, pulih: await U.milikku(kolamApp(), p), verifikasi: await V.keadaan(kolamApp(), p.orang) }; },
@@ -77,10 +79,23 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST petugas': async (c) => T.aturPetugas(await c.pelaku(), await c.isi(z.object({ kode: z.string().max(20), peran: z.enum(['anggota', 'relawan', 'moderator']), marga: z.array(z.string().trim().max(60)).max(30).optional(), alasan }))),
   'GET penghapusan': async (c) => T.daftarPermintaanHapus(kolamApp(), await c.pelaku()),
   'POST penghapusan/:': async (c, x) => { const d = await c.isi(z.object({ cari: nama.optional(), orang: id.optional(), alasan })); return d.cari ? T.cariUntukHapus(await c.pelaku(), x, d.cari, d.alasan) : T.selesaikanHapus(await c.pelaku(), x, d); },
+  'GET foto/:': async (c, x) => new Response(new Uint8Array(await F.lihatFoto(kolamApp(), await c.pelaku(), x)), { headers: { 'content-type': 'image/webp', 'cache-control': 'private, max-age=600', 'x-content-type-options': 'nosniff' } }),
+  'POST foto/:': async (c, x) => { const p = await c.pelaku(); return F.fotoOrang(p, x, (await c.berkas()).foto); },
+  'DELETE foto/:': async (c, x) => F.hapusFotoOrang(await c.pelaku(), x),
+  'POST fotocerita/:': async (c, x) => { const p = await c.pelaku(), b = await c.berkas(); return F.fotoCerita(p, x, b.foto, b.keterangan, b.sumber); },
+  'GET isi': async (c) => S.daftarIsi(kolamApp(), await c.pelaku()),
+  'POST tulisan': async (c) => S.simpanTulisan(await c.pelaku(), await c.isi(z.object({ slug: z.string().max(80).optional(), judul: z.string().trim().min(3).max(140), kategori: z.string().trim().min(2).max(60), ringkas: z.string().trim().max(300), isi: z.string().trim().min(40).max(40_000), sumber: z.string().trim().min(3).max(3000), pemeriksa: z.string().trim().max(120), urut: z.number().int().min(0).max(9999), tayang: z.boolean() }))),
+  'POST margacontoh': async (c) => S.simpanMargaContoh(await c.pelaku(), await c.isi(z.object({ nama: z.string().trim().min(2).max(60), asal: z.string().trim().max(60), besar: z.number().int().min(5).max(20), tampil: z.boolean() }))),
+  'POST riwayatisi': async (c) => S.kembalikanIsi(await c.pelaku(), (await c.isi(z.object({ nomor: z.number().int().positive() }))).nomor),
   'DELETE akun': async (c) => R.hapusAkun(await c.pelaku(), (await c.isi(z.object({ panggilan: z.string().trim().min(1).max(40).optional() }))).panggilan),
 };
-const isiJson = (r: Request) => async <T extends z.ZodType>(s: T) => { const t = await r.text(); if (t.length > 20_000) throw new Galat(413, 'TERLALU_BESAR', 'Isian terlalu panjang.'); let j: unknown; try { j = JSON.parse(t || '{}'); } catch { throw new Galat(400, 'ISIAN', 'Isian tidak bisa dibaca.'); } return s.parse(j) as z.infer<T>; };
+const isiJson = (r: Request) => async <T extends z.ZodType>(s: T) => { const t = await r.text(); if (t.length > 60_000) throw new Galat(413, 'TERLALU_BESAR', 'Isian terlalu panjang.'); let j: unknown; try { j = JSON.parse(t || '{}'); } catch { throw new Galat(400, 'ISIAN', 'Isian tidak bisa dibaca.'); } return s.parse(j) as z.infer<T>; };
 
+const berkas = (r: Request) => async () => {
+  if (Number(r.headers.get('content-length') ?? 0) > F.BATAS_FOTO + 20_000) throw new Galat(413, 'FOTO_BESAR', 'Fotonya lebih dari 5 MB. Pilih yang lebih kecil.');
+  const f = await r.formData().catch(() => null), b = f?.get('foto'); if (!f || !(b instanceof Blob)) throw new Galat(422, 'BUKAN_FOTO', 'Pilih satu foto dulu.'); if (b.size > F.BATAS_FOTO) throw new Galat(413, 'FOTO_BESAR', 'Fotonya lebih dari 5 MB. Pilih yang lebih kecil.');
+  return { foto: Buffer.from(await b.arrayBuffer()), keterangan: String(f.get('keterangan') ?? ''), sumber: String(f.get('sumber') ?? '') };
+};
 async function tangani(r: Request): Promise<Response> {
   const url = new URL(r.url), jalur = url.pathname.replace(/^\/api\//, '').replace(/\/$/, '');
   try {
@@ -97,7 +112,8 @@ async function tangani(r: Request): Promise<Response> {
     if (b && !id.safeParse(b).success) throw tidakAda();
     if (await hitung(kolamApp(), 'api:' + s.user.id, 1) >= 240) throw new Galat(429, 'TERLALU_SERING', 'Terlalu banyak permintaan. Tunggu satu menit.');
     await catat(kolamApp(), 'api:' + s.user.id);
-    return jawab(await f({ akun: s.user.id, pelaku: () => P.pelaku(kolamApp(), s.user.id), isi: isiJson(r), url }, b ?? ''));
+    const h = await f({ akun: s.user.id, pelaku: () => P.pelaku(kolamApp(), s.user.id), isi: isiJson(r), berkas: berkas(r), url }, b ?? '');
+    return h instanceof Response ? h : jawab(h);
   } catch (e) {
     if (e instanceof z.ZodError) return jawab({ kode: 'ISIAN', pesan: 'Periksa lagi isianmu.', kolom: e.issues.map((x) => x.path.join('.')) }, 422);
     const g = bacaGalat(e);
