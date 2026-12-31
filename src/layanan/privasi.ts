@@ -5,6 +5,7 @@ import { kosongkan, pohon, type Pelaku } from './pohon.ts';
 import { segarkan, segarkanSemua } from './marga.ts';
 import { tulisSurat } from './surat.ts';
 import { ingatkanPermintaan } from './verifikasi.ts';
+import { bersihkanChat } from './chat.ts';
 import { jalankanPulih } from './pulih.ts';
 
 export async function unduh(k: Klien, p: Pelaku) {
@@ -78,6 +79,7 @@ export async function tugasHarian() {
     await ingatkanPermintaan(k);
     await k.query("delete from notifikasi where dibuat < now() - interval '180 days'");
     await k.query("delete from batas where waktu < now() - interval '40 days'");
+    await bersihkanChat(k);
     await k.query("delete from minta_remaja where dibuat < now() - interval '30 days'");
     await k.query("delete from pesan_masuk where dibuat < now() - interval '180 days'");
     await k.query('delete from undangan where kedaluwarsa < now()');

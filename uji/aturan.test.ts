@@ -1,3 +1,4 @@
+import { adaTautan, bacaKode, mencurigakan, tautanDitahan, tulisKode } from '../src/aturan/pesan.ts';
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import * as A from '../src/aturan/index.ts';
@@ -32,4 +33,11 @@ describe('sebutan, kota, dan nomor generasi (B12, F1, F3)', () => {
   it('sebutan dari dua arah', () => { for (const [a, b, s] of [[1, 1, 'Kalian bersaudara'], [2, 2, 'Kalian sepupu'], [3, 3, 'Kakek nenek kalian bersaudara'], [1, 0, 'Orang tuamu'], [0, 1, 'Anakmu'], [2, 1, 'Paman atau bibimu'], [1, 2, 'Keponakanmu'], [3, 1, 'Saudara kakek nenekmu'], [3, 2, 'Kalian kerabat jauh, jaraknya 5 langkah']] as const) expect(sebutan(a, b)).toBe(s); });
   it('kota dikenali dengan beberapa tulisan', () => { expect(letakKota('Kota Bandung')).toEqual(letakKota('bandung')); expect(letakKota('São Paulo')).not.toBeNull(); expect(letakKota('Desa Entah')).toBeNull(); });
   it('mengubah nomor leluhur menggeser semua keturunannya', () => { const f = (g: number) => ({ a: { n: 'A', g: 'L' as const, p: ['', ''], gen: g }, b: { n: 'B', g: 'L' as const, p: ['a', ''] }, me: { n: 'C', g: 'L' as const, p: ['b', 'x'] }, x: { n: 'X', g: 'P' as const, p: ['', ''] } }); expect(nomorGenerasi(f(3))).toEqual({ a: 3, b: 4, me: 5 }); expect(nomorGenerasi(f(10)).me).toBe(12); });
+});
+
+describe('isi pesan (K2, K3, K4, K6)', () => {
+  it('mengenali tautan yang disamarkan, tanpa salah tangkap kalimat biasa', () => { for (const x of ['lihat https://a.b/c', 'buka www.contoh.net', 'klik bit.ly/xyz', 'situs ku.co.id ya', 'contoh (dot) com']) expect(adaTautan(x), x).toBe(true); for (const x of ['besok jam 10.30 ya', 'Aku di Jl. Merdeka no.5', 'oke...nanti saja', 'harganya Rp1.500.000']) expect(adaTautan(x), x).toBe(false); });
+  it('peringatan uang dan kode', () => { for (const x of ['minta kode OTP nya', 'tolong transfer dulu', 'ada investasi bagus', '请转账给我']) expect(mencurigakan(x), x).toBe(true); expect(mencurigakan('Kapan pulang ke Bandung?')).toBe(false); });
+  it('tautan ditahan 7 hari hanya di jodoh', () => { const h = Date.now(); expect(tautanDitahan('jodoh', new Date(h - 6.9 * 864e5), h)).toBe(true); expect(tautanDitahan('jodoh', new Date(h - 7.1 * 864e5), h)).toBe(false); expect(tautanDitahan('saudara', new Date(h), h)).toBe(false); });
+  it('kode pemulihan bolak balik', () => { for (let i = 0; i < 200; i++) { const b = crypto.getRandomValues(new Uint8Array(32)), k = tulisKode(b); expect(k.replace(/-/g, '')).toHaveLength(52); expect(bacaKode(k.toLowerCase().replace(/-/g, ' '))).toEqual(b); } expect(bacaKode('ABCD')).toBeNull(); });
 });
