@@ -4,6 +4,7 @@ import { transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import type { Pelaku } from './pohon.ts';
 import { jaga } from './batas.ts';
+import { saksiCerai } from './jodoh.ts';
 import { beriOrang } from './kabar.ts';
 const HURUF = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // tanpa 0, 1, I, L, O supaya tidak salah baca
 export const kodeBaru = () => Array.from({ length: 8 }, () => HURUF[randomInt(HURUF.length)]).join('');
@@ -36,7 +37,8 @@ export async function mintaNikah(p: Pelaku, kode: string, tanggal?: string) {
 }
 export const daftarNikah = async (k: Klien, p: Pelaku) => ({
   masuk: (await k.query("select m.id, m.tanggal, o.nama, o.lahir_tahun, o.kota from permintaan_nikah m join orang o on o.id=m.dari where m.ke=$1 and m.status='menunggu'", [p.orang])).rows,
-  aktif: (await k.query("select n.id, o.nama, n.tanggal, (select c.oleh=$1 from minta_cerai c where c.pernikahan=n.id) cerai from pernikahan n join orang o on o.id = case when n.a=$1 then n.b else n.a end where n.status='aktif' and (n.a=$1 or n.b=$1)", [p.orang])).rows });
+  aktif: (await k.query("select n.id, o.nama, n.tanggal, (select c.oleh=$1 from minta_cerai c where c.pernikahan=n.id) cerai from pernikahan n join orang o on o.id = case when n.a=$1 then n.b else n.a end where n.status='aktif' and (n.a=$1 or n.b=$1)", [p.orang])).rows,
+  saksi: await saksiCerai(k, p) });
 /** D1: resmi setelah pihak lain menjawab dari akunnya sendiri. */
 export async function jawabNikah(p: Pelaku, id: string, ya: boolean) {
   return transaksi(async (k) => {

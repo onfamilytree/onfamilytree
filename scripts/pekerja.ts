@@ -2,6 +2,7 @@
 import { PgBoss } from 'pg-boss';
 import { kolamApp, tutup } from '../src/db.ts';
 import { kirimSatu, pengirimSmtp } from '../src/layanan/surat.ts';
+import { dorongKabar, kurirDorong } from '../src/layanan/dorong.ts';
 import { tugasHarian } from '../src/layanan/privasi.ts';
 const boss = new PgBoss({ connectionString: process.env.DATABASE_ADMIN_URL });
 boss.on('error', (e) => console.error('tugas gagal:', e.name));
@@ -11,5 +12,6 @@ await boss.work('harian', async () => { const h = await tugasHarian(); console.l
 const kirim = pengirimSmtp(); let jalan = true;
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { jalan = false; });
 console.log('pekerja siap');
-while (jalan) if (!(await kirimSatu(kolamApp(), kirim))) await new Promise((r) => setTimeout(r, 1500));
+const kurir = await kurirDorong(kolamApp());
+while (jalan) if (!((await kirimSatu(kolamApp(), kirim)) || (kurir && (await dorongKabar(kolamApp(), kurir))))) await new Promise((r) => setTimeout(r, 1500));
 await boss.stop(); await tutup();

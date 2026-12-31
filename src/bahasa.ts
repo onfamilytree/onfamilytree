@@ -4,10 +4,13 @@ export type Bahasa = (typeof BAHASA)[number][0];
 export const LOKAL: Record<Bahasa, string> = { id: 'id-ID', en: 'en-GB', zh: 'zh-CN', de: 'de-DE', ja: 'ja-JP', ar: 'ar' };
 export const arah = (b: Bahasa) => (b === 'ar' ? 'rtl' : 'ltr');
 const kenal = (x?: string | null): Bahasa | undefined => BAHASA.find(([k]) => k === x)?.[0];
-/** Pilihan pengunjung lebih dulu. Kalau belum memilih, ikut bahasa perambannya, lalu bahasa Indonesia. */
+/** Pilihan pengunjung lebih dulu. Kalau belum memilih, ikut bahasa perambannya. Peramban yang juga memuat bahasa Indonesia mendapat bahasa Indonesia. */
 export function pilihBahasa(kuki?: string | null, terima?: string | null): Bahasa {
-  return kenal(kuki) ?? (terima ?? '').split(',').map((x) => kenal(x.trim().slice(0, 2).toLowerCase())).find(Boolean) ?? 'id';
+  const ada = kenal(kuki); if (ada) return ada; const L = (terima ?? '').split(',').map((x) => kenal(x.trim().slice(0, 2).toLowerCase())).filter((x) => x !== undefined);
+  return L.includes('id') ? 'id' : L[0] ?? 'id';
 }
+/** Banyak HP di Indonesia memakai bahasa Inggris. Zona waktunya dipakai selama orangnya belum memilih bahasa. */
+export const ZONA_INDONESIA = /^Asia\/(Jakarta|Pontianak|Makassar|Jayapura|Ujung_Pandang)$/;
 export type Kamus = Record<string, string>;
 const isiKe = (s: string, isi: unknown[]) => (isi.length ? s.replace(/\{(\d)\}/g, (_, n) => String(isi[+n] ?? '')) : s);
 /** Kalimat yang ditulis di kode. {0}, {1}, dan seterusnya diisi berurutan. */

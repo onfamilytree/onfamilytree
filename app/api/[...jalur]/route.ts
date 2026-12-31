@@ -19,6 +19,7 @@ import * as S from '../../../src/layanan/isi.ts';
 import * as H from '../../../src/layanan/sambung.ts';
 import * as J from '../../../src/layanan/saudara.ts';
 import * as D from '../../../src/layanan/jodoh.ts';
+import * as O from '../../../src/layanan/dorong.ts';
 import * as Y from '../../../src/layanan/publik.ts';
 import * as R from '../../../src/layanan/privasi.ts';
 export const runtime = 'nodejs';
@@ -101,6 +102,10 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST gabung': async (c) => { const d = await c.isi(z.object({ satu: id, dua: id })); return H.usulGabung(await c.pelaku(), d.satu, d.dua); },
   'POST gabung/:': async (c, x) => H.jawabGabung(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
   'DELETE gabung/:': async (c, x) => H.pisahkan(await c.pelaku(), x),
+  'GET dorong': async () => O.kunciDorong(kolamApp()),
+  'POST dorong': async (c) => { const p = await c.pelaku(), d = await c.isi(z.object({ alamat: z.url().max(1000), p256dh: z.string().max(200).optional(), auth: z.string().max(100).optional(), ya: z.boolean() })); return d.ya && d.p256dh && d.auth ? O.langgananDorong(kolamApp(), p, { alamat: d.alamat, p256dh: d.p256dh, auth: d.auth }) : O.berhentiDorong(kolamApp(), p, d.alamat); },
+  'POST saksi': async (c) => { const d = await c.isi(z.object({ pernikahan: id, kerabat: id })); return D.mintaSaksi(await c.pelaku(), d.pernikahan, d.kerabat); },
+  'POST saksi/:': async (c, x) => D.jawabSaksi(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
   'GET pesan': async (c) => Y.daftarPesan(kolamApp(), await c.pelaku()),
   'DELETE pesan/:': async (c, x) => Y.selesaikanPesan(kolamApp(), await c.pelaku(), x),
   'POST bahasa': async (c) => Y.aturBahasa(kolamApp(), await c.pelaku(), (await c.isi(z.object({ bahasa: z.enum(['id', 'en', 'zh', 'de', 'ja', 'ar']) }))).bahasa),
