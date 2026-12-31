@@ -129,3 +129,11 @@ label:not(.btn){display:block}.isian{max-width:460px}.kartu .isian{margin-top:4p
 }
 @media (max-width:720px){.oft .pesan{bottom:84px}.isiapl .stick{max-height:70dvh}.oft .isiapl{padding-bottom:120px}}
 @media (max-width:720px){.oft .top:has(.nav.app){height:64px;grid-template-rows:64px}}
+.oft .awal{padding-top:88px;padding-bottom:40px;scroll-margin-top:84px}.oft .awal .two{align-items:center}.oft .judul{font-size:clamp(34px,4.4vw,54px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}.oft .judul2{font-size:30px}
+.oft .tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:22px}.oft .tiga li{padding-top:18px;border-top:2px solid #39405A}.oft .tiga b{display:block;margin-bottom:8px;color:#FFD23F;font-size:26px;font-weight:600}.oft .tiga h3{margin-bottom:6px;font-size:20px}.oft .tiga p{color:#C9D2F2}
+.oft .malam{display:grid;gap:14px;margin-top:40px;padding:38px;border:1px solid #39405A;border-radius:18px}.oft .malam form{margin:8px 0 0;align-items:stretch}.oft .malam .field{flex:1 1 220px;max-width:320px;margin:0;border-radius:27px;padding-inline:22px}.oft .malam .btn{min-height:54px;padding:10px 28px;border-radius:27px;font-size:18px!important}.oft .pin{height:300vh}
+.oft .tanggal{width:100%;margin:0;padding:0;border:0}.oft .tanggal legend{padding:0}.oft .tanggal>div{display:grid;grid-template-columns:76px minmax(0,1fr) 104px;gap:10px;margin-top:4px}.oft .tanggal .field{margin-top:2px}
+@media (max-width:720px){.oft .awal{padding-top:44px}.oft .tiga{grid-template-columns:minmax(0,1fr);gap:22px}.oft .malam{padding:26px 20px}.oft .malam .field{max-width:none;flex-basis:100%}.oft .pin{height:auto}}
+.oft .namalain{display:grid;gap:12px;width:100%}.oft .namalain>div{display:grid;grid-template-columns:minmax(0,185px) minmax(0,1fr) 44px;gap:10px;align-items:end}.oft .namalain .field{margin-top:2px}.oft .tambahnama{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:#FFD23F;cursor:pointer}.oft .tambahnama:hover{color:#FFE48A}
+@media (max-width:420px){.oft .namalain>div{grid-template-columns:minmax(0,1fr) 44px}.oft .namalain>div>label:first-child{grid-column:1/-1}}
+.oft .judul+.lead{margin-top:20px!important}

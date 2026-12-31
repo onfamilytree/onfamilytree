@@ -5,7 +5,7 @@ import { jaga } from './batas.ts';
 import { beri, beriOrang } from './kabar.ts';
 import { ambil, bolehUbah, kosongkan, ortuDari, saring, ubah, type Baris, type Pelaku, type Ubahan } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
-const LAMA = ['nama', 'lahir_tahun', 'wafat', 'kota', 'marga', 'gelar', 'aksara', 'wafat_tahun', 'makam', 'kisah', 'generasi_ke', 'budaya'] as const;
+const LAMA = ['nama', 'lahir_tahun', 'wafat', 'kota', 'marga', 'gelar', 'nama_lain', 'aksara', 'wafat_tahun', 'makam', 'kisah', 'generasi_ke', 'budaya'] as const;
 /** Isi lengkap satu orang. Yang belum boleh tampil hanya membawa nama panggilan. */
 export async function rincian(k: Klien, p: Pelaku, id: string) {
   const o = await ambil(k, p, id), ortu = await ortuDari(k, id), dekat = !!(await k.query('select 1 where $1::uuid in (select keluarga_dekat($2))', [id, p.orang])).rowCount, s = saring(o, p, ortu.map((x) => x.id), dekat);
@@ -13,7 +13,7 @@ export async function rincian(k: Klien, p: Pelaku, id: string) {
   const bisa = await bolehUbah(k, p, o), jenis = o.id === p.orang || ortu.some((x) => x.id === p.orang) ? (await k.query('select ortu, jenis from hubungan_anak where anak=$1', [id])).rows : []; // B7
   if (s.tersembunyi) return { ...s, bolehUbah: false, jenis: [], koreksi: [], kabar: 0 };
   const koreksi = bisa ? (await k.query('select c.id, c.isi, c.catatan, x.nama oleh from koreksi c join orang x on x.id=c.pengusul where c.orang=$1 and c.diputus is null order by c.dibuat', [id])).rows : [];
-  return { ...s, kota: o.kota, marga: o.marga, gelar: o.gelar, aksara: o.aksara, wafatTahun: o.wafat_tahun, makam: o.makam, kisah: o.kisah, generasiKe: o.generasi_ke, budaya: o.budaya, bolehUbah: bisa, bisaHapus: await bolehHapus(k, p, o), jenis, koreksi,
+  return { ...s, kota: o.kota, marga: o.marga, gelar: o.gelar, namaLain: o.nama_lain, aksara: o.aksara, wafatTahun: o.wafat_tahun, makam: o.makam, kisah: o.kisah, generasiKe: o.generasi_ke, budaya: o.budaya, bolehUbah: bisa, bisaHapus: await bolehHapus(k, p, o), jenis, koreksi,
     berakun: !!o.akun_id, kabar: (await k.query('select count(*)::int n from kabar_wafat where orang=$1', [id])).rows[0].n };
 }
 /** B14: siapa mengubah apa. Hanya untuk yang boleh mengubah orang itu. */
@@ -23,7 +23,7 @@ export async function riwayat(k: Klien, p: Pelaku, id: string) {
 }
 export async function kembalikan(p: Pelaku, id: string, nomor: number, versi: number) {
   const { kolamApp } = await import('../db.ts'), r = (await kolamApp().query("select lama from riwayat where id=$1 and orang_id=$2 and tindakan<>'tambah' and lama is not null", [nomor, id])).rows[0]; if (!r) throw tidakAda();
-  const l = r.lama as Record<string, never>, d: Record<string, unknown> = {}; for (const [a, b] of [['nama', 'nama'], ['lahir_tahun', 'lahirTahun'], ['wafat', 'wafat'], ['kota', 'kota'], ['marga', 'marga'], ['gelar', 'gelar'], ['aksara', 'aksara'], ['wafat_tahun', 'wafatTahun'], ['makam', 'makam'], ['kisah', 'kisah'], ['generasi_ke', 'generasiKe'], ['budaya', 'budaya']]) if (a in l) d[b] = l[a];
+  const l = r.lama as Record<string, never>, d: Record<string, unknown> = {}; for (const [a, b] of [['nama', 'nama'], ['lahir_tahun', 'lahirTahun'], ['wafat', 'wafat'], ['kota', 'kota'], ['marga', 'marga'], ['gelar', 'gelar'], ['nama_lain', 'namaLain'], ['aksara', 'aksara'], ['wafat_tahun', 'wafatTahun'], ['makam', 'makam'], ['kisah', 'kisah'], ['generasi_ke', 'generasiKe'], ['budaya', 'budaya']]) if (a in l) d[b] = l[a];
   return ubah(p, id, versi, d as Ubahan, 'kembalikan');
 }
 const bolehHapus = async (k: Klien, p: Pelaku, o: Baris) => !o.akun_id && o.dibuat_oleh === p.akun && o.izin === 'belum' && o.id !== p.orang;

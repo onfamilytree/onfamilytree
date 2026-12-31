@@ -12,7 +12,7 @@ export const rapikan = (k: string) => k.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const tulis = (k: string) => k.slice(0, 4) + '-' + k.slice(4);
 
 async function pemilik(k: Klien, kode: string, pencari: string) {
-  const r = await k.query("select o.id, o.nama, o.lahir_tahun, o.kota, a.kode, array(select x.nama from hubungan_anak h join orang x on x.id=h.ortu where h.anak=o.id and x.nama is not null and (x.wafat or x.izin='setuju') order by x.jk) ortu from akun a join orang o on o.akun_id=a.id where a.kode=$1 and a.dibekukan is null and not o.wafat and not tersembunyi(o.id, $2)", [rapikan(kode), pencari]);
+  const r = await k.query("select o.id, o.nama, o.lahir_tahun, o.kota, a.kode, array(select x.nama from hubungan_anak h join orang x on x.id=h.ortu where h.anak=o.id and x.nama is not null and (x.wafat or x.izin='setuju') order by x.jk) ortu from akun a join orang o on o.akun_id=a.id where a.kode=$1 and a.dibekukan is null and not a.remaja and not o.wafat and not tersembunyi(o.id, $2)", [rapikan(kode), pencari]);
   if (!r.rowCount) throw new Galat(404, 'KODE', 'Kode ini tidak ditemukan. Periksa lagi hurufnya.');
   return r.rows[0];
 }

@@ -15,7 +15,7 @@ export async function cariTerdaftar(p: Pelaku, nama: string, marga: string) {
   return transaksi(async (k) => {
     if (!(await margaKeluarga(k, p)).some((m) => slugMarga(m) === slugMarga(marga))) throw new Galat(403, 'BUKAN_MARGAMU', 'Pencarian ini hanya untuk margamu, marga orang tuamu, dan marga kakek nenekmu. Catat dulu marga mereka di pohon.');
     await jaga(k, 'cariorang:' + p.akun, 30, 60, 'Terlalu banyak pencarian. Coba lagi dalam satu jam.');
-    return (await k.query(`select o.id, o.nama, o.lahir_tahun, o.kota, o.marga from orang o join akun a on a.id=o.akun_id where ${BISA} and slug_marga(o.marga)=slug_marga($2) and (lower(o.nama) like lower($3) || '%' or lower(o.nama) like '% ' || lower($3) || '%') and o.id not in (select jangkauan($1, 14)) order by o.nama limit 10`, [p.orang, marga, nama.replace(/[\\%_]/g, '\\$&')])).rows;
+    return (await k.query(`select o.id, o.nama, o.lahir_tahun, o.kota, o.marga from orang o join akun a on a.id=o.akun_id where ${BISA} and slug_marga(o.marga)=slug_marga($2) and (lower(o.nama) like lower($3) || '%' or lower(o.nama) like '% ' || lower($3) || '%' or lower(o.nama_lain) like '%|' || lower($3) || '%') and o.id not in (select jangkauan($1, 14)) order by o.nama limit 10`, [p.orang, marga, nama.replace(/[\\%_]/g, '\\$&')])).rows;
   });
 }
 export async function mintaHubung(p: Pelaku, d: { ke?: string; kode?: string; hubungan: Hub }) {

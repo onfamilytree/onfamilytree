@@ -318,6 +318,32 @@ describe('status nikah dan jodoh (D2, D3, D4, D7, E1 sampai E8, E10, E11, E16 sa
   });
 });
 
+describe('akun remaja (A6 sampai A9)', () => {
+  const y = new Date().getUTCFullYear(), nyala = (x: boolean) => admin.query("update fitur set nyala=$1 where nama='remaja'", [x]);
+  it('mati secara bawaan, lalu hanya aktif setelah orang tua terverifikasi menyetujui', async () => {
+    const ibu = await orangBaru('Ibu Remaja', '1980-01-01', { jk: 'P', marga: 'Remajauji' }), kode = (await kirim('GET', 'aku', ibu.kuki)).d.kode, kuki = await masukkan('anakremaja@contoh.test'), minta = { nama: 'Ucok', lahir: `${y - 15}-01-01`, jk: 'L', kode }; expect((await kirim('POST', 'remaja', kuki, minta)).s).toBe(404); await nyala(true);
+    try {
+      expect((await kirim('POST', 'remaja', kuki, minta)).s).toBe(404); await tua(ibu.id); expect((await kirim('POST', 'remaja', kuki, { ...minta, lahir: `${y - 12}-12-31` })).s).toBe(422); expect((await kirim('POST', 'remaja', kuki, minta)).s).toBe(200); expect((await kirim('GET', 'aku', kuki)).d.kode).toBe('BELUM_LENGKAP');
+      const m = (await kirim('GET', 'anak', ibu.kuki)).d.minta[0]; expect(m).toMatchObject({ nama: 'Ucok', tahun: y - 15 }); const lain = await orangBaru('Orang Lain Remaja'); await tua(lain.id); expect((await kirim('POST', 'anak', lain.kuki, { akun: m.akun, setuju: true, versiTeks: '1' })).s).toBe(404);
+      await kirim('POST', 'marga', ibu.kuki, { marga: 'Remajauji' }); const orang = (await kirim('POST', 'anak', ibu.kuki, { akun: m.akun, setuju: true, versiTeks: '1' })).d.orang; expect((await kirim('GET', 'aku', kuki)).d).toMatchObject({ remaja: true, jodoh: false });
+      for (const [a, b, d] of [['GET', 'peta'], ['GET', 'jodoh'], ['GET', 'kenalan'], ['POST', 'cari', { nama: 'Ibu', marga: 'Uji' }], ['GET', 'kerabat'], ['POST', 'orang', {}], ['GET', 'marga'], ['POST', 'marga', { marga: 'X' }], ['GET', 'nikah'], ['POST', 'permintaan', {}], ['POST', 'ditemukan', {}]] as const) expect((await kirim(a, b, kuki, d)).d.kode, b).toBe('REMAJA');
+      expect((await kirim('GET', 'pohon', kuki)).d.orang).toHaveLength(2); expect((await kirim('POST', 'kode', lain.kuki, { kode: (await kirim('GET', 'aku', kuki)).d.kode })).s).toBe(404);
+      const slug = (await kirim('GET', 'remajaku', kuki)).d.marga[0].slug, c = (await kirim('POST', 'cerita', kuki, { slug, judul: 'Kakek berlayar', isi: 'Kakek berlayar dari Bugis ke Kalimantan saat masih muda sekali.', sumber: 'Cerita ibu' })).d.id; const teman = await orangBaru('Teman Semarga', '1990-01-01', { marga: 'Remajauji' }); await kirim('POST', 'marga', teman.kuki, { marga: 'Remajauji' }); expect((await kirim('GET', 'cerita', teman.kuki)).d).toEqual([]); expect((await kirim('POST', 'cerita/' + c, teman.kuki, { aksi: 'setuju' })).s).toBe(404); expect((await kirim('POST', 'cerita/' + c, ibu.kuki, { aksi: 'setuju' })).s).toBe(200); expect((await kirim('GET', 'cerita', teman.kuki)).d).toHaveLength(1);
+      expect((await kirim('POST', 'dewasa', kuki, { versiTeks: '1' })).s).toBe(422); await admin.query("update akun set lahir = current_date - interval '18 years' where remaja"); expect((await kirim('GET', 'peta', kuki)).d.kode).toBe('REMAJA'); expect((await kirim('POST', 'dewasa', kuki, { versiTeks: '1' })).s).toBe(200); expect((await kirim('GET', 'peta', kuki)).s).toBe(200); expect((await kirim('GET', 'izin', kuki)).d.izin.map((x: { tujuan: string }) => x.tujuan).sort()).toEqual(['remaja_oleh_orang_tua', 'silsilah']); expect(orang).toBeTruthy();
+    } finally { await nyala(false); }
+  });
+  it('orang tua bisa menutup akunnya, dan permintaan yang tidak dijawab dihapus', async () => {
+    await nyala(true); try { const ayah = await orangBaru('Ayah Remaja', '1980-01-01'), kode = (await kirim('GET', 'aku', ayah.kuki)).d.kode; await tua(ayah.id); const anak = (await kirim('POST', 'orang', ayah.kuki, { relasi: 'anak', terhadap: ayah.id, nama: 'Butet Remaja', jk: 'P', lahirTahun: y - 14 })).d.id, kuki = await masukkan('butet@contoh.test'); await kirim('POST', 'remaja', kuki, { nama: 'Butet', lahir: `${y - 14}-01-01`, jk: 'P', kode }); const m = (await kirim('GET', 'anak', ayah.kuki)).d; expect(m.pilihan[0].id).toBe(anak); expect((await kirim('POST', 'anak', ayah.kuki, { akun: m.minta[0].akun, setuju: true, orang: anak, versiTeks: '1' })).d.orang).toBe(anak);
+      expect((await kirim('DELETE', 'anak/' + anak, ayah.kuki, {})).s).toBe(200); expect((await kirim('GET', 'aku', kuki)).s).toBe(401); expect((await kirim('GET', 'orang/' + anak, ayah.kuki)).d.nama).toBe('Butet Remaja');
+      const k2 = await masukkan('diam@contoh.test'); await kirim('POST', 'remaja', k2, { nama: 'Diam', lahir: `${y - 14}-01-01`, jk: 'P', kode }); await admin.query("update minta_remaja set dibuat = now() - interval '31 days'"); await (await import('../src/layanan/privasi.ts')).tugasHarian(); expect((await kirim('GET', 'remaja', k2)).d.menunggu).toBe(false);
+    } finally { await nyala(false); }
+  });
+});
+
+describe('nama lain', () => { it('tersimpan saat mendaftar, dibersihkan, bisa diubah, dan ikut terhapus', async () => {
+  const a = await orangBaru('Banyak Nama', '1990-01-01', { namaLain: 'panggilan|Ucok\nmandarin|德明\nngawur|X\nadat|' }), isi = async () => (await kirim('GET', 'orang/' + a.id, a.kuki)).d; expect((await isi()).namaLain).toBe('panggilan|Ucok\nmandarin|德明'); const d = await isi(); expect((await kirim('PATCH', 'orang/' + a.id, a.kuki, { versi: d.versi, namaLain: 'lama|Budi' })).s).toBe(200); expect((await isi()).namaLain).toBe('lama|Budi'); expect((await kirim('GET', 'riwayat/' + a.id, a.kuki)).d[0].lama.nama_lain).toContain('Ucok');
+  await kirim('DELETE', 'akun', a.kuki, {}); expect((await admin.query('select nama_lain from orang where id=$1', [a.id])).rows[0]?.nama_lain ?? null).toBeNull(); }); });
+
 describe('notifikasi HP dan halaman publik (O8, E19)', () => {
   it('satu kabar didorong sekali, isi jodoh disamarkan, dan langganan mati dihapus', async () => {
     const { dorongKabar } = await import('../src/layanan/dorong.ts'), { kolamApp } = await import('../src/db.ts'), a = await orangBaru('Dorong Satu'), kunci = { p256dh: 'x', auth: 'y' }; await admin.query('update notifikasi set didorong=now()');

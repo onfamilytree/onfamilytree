@@ -8,7 +8,7 @@ import { tulisSurat } from './surat.ts';
 import { beriOrang } from './kabar.ts';
 const SITUS = () => process.env.SITUS_URL ?? 'http://localhost:3000';
 export const alamatMarga = (slug: string) => { const u = new URL(SITUS()); return u.protocol === 'https:' ? `https://${slug}.${u.host}` : `${u.origin}/marga/${slug}`; };
-const AKTIF = "o.akun_id is not null and not o.wafat and exists (select 1 from akun a where a.id = o.akun_id and a.dibekukan is null)";
+const AKTIF = "o.akun_id is not null and not o.wafat and exists (select 1 from akun a where a.id = o.akun_id and a.dibekukan is null and not a.remaja)";
 
 /** Keluarga terbesar yang sudah ikut: satu orang di tengah beserta kerabat dekatnya yang juga ikut. Minimal satu di antaranya bermarga itu. */
 async function terkumpul(k: Klien, slug: string): Promise<number> {
