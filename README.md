@@ -57,7 +57,7 @@ npm run types && npm run build
 | `app/api` | Satu pintu masuk untuk semua permintaan |
 | `db` | Tabel dan hak akses. Berkas baru dijalankan berurutan |
 | `scripts` | Pemasangan database dan pekerja surat |
-| `video` | Sumber video penjelasan di halaman depan |
+| `video` | Sumber draf video penjelasan, belum dipasang di situs |
 | `docs` | PRD, tinjauan teknis, dan rencana kerja |
 | `uji` | Uji aturan dan uji server |
 

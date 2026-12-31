@@ -86,7 +86,7 @@ Menu setelah masuk: Beranda, Pohon, Marga, Profil. Saudara dan Jodoh ditambahkan
 
 | Halaman | Isi | Tindakan utama |
 | --- | --- | --- |
-| Halaman depan | Penjelasan, video, cara kerja, pencarian marga, contoh marga per suku, dan privasi | Mulai dari tiga nama |
+| Halaman depan | Penjelasan, cara kerja, pencarian marga, contoh marga per suku, dan privasi | Mulai dari tiga nama |
 | Halaman marga | Hitungan dari 5 sebelum terbuka. Setelah terbuka: angka, cerita leluhur, kota, dan marga yang tersambung | Ikut, atau kirim ajakan |
 | Cerita leluhur | Satu cerita dengan sumbernya, di alamat marga itu | Bagikan |
 | Beranda | Langkah berikutnya, kemajuan pengakuan, permintaan yang menunggu | Lanjutkan langkah |
@@ -338,7 +338,7 @@ Belum dikerjakan sampai fungsi Wajib selesai.
 | M24 | Pilihan bahasa ikut antar alamat | Memilih bahasa Jepang di onfamilytree.com lalu membuka nasution.onfamilytree.com tetap menampilkan bahasa Jepang | Wajib |
 | M25 | Sesi hanya di alamat utama | Permintaan ke alamat marga tidak pernah memuat sesi login. Nama seperti admin, api, www, mail, dan masuk ditolak sebagai alamat marga | Wajib |
 | M26 | Contoh marga dari Indonesia | Halaman depan menampilkan contoh marga dari berbagai suku. Sebagian besar dari Indonesia, dan Tionghoa mendapat porsi yang wajar. Daftarnya diperiksa orang dari tiap suku sebelum pendaftaran umum | Wajib |
-| M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan teks. Fitur yang belum ada disebut masih dikerjakan | Wajib |
+| M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan teks. Baru dipasang setelah pemilik proyek menyetujuinya. Fitur yang belum ada disebut masih dikerjakan | Wajib |
 
 ### N. Paket budaya
 
