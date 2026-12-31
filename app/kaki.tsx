@@ -1,4 +1,7 @@
+'use client';
+import { useT } from './bahasa';
 /** Bagian bawah setiap halaman publik (M21). */
 export default function Kaki({ situs = '' }: { situs?: string }) {
-  return <footer className="kaki"><span>OnFamilyTree, open source dengan lisensi AGPL-3.0</span><nav aria-label="Bagian bawah"><a href={situs + '/tentang'}>Tentang</a><a href={situs + '/tulisan'}>Tulisan</a><a href={situs + '/hapus-data'}>Hapus dataku</a><a href="https://github.com/onfamilytree/onfamilytree" rel="noreferrer">Kode di GitHub</a></nav></footer>;
+  const t = useT();
+  return <div className="oft"><footer className="foot"><div><span className="mut sm" style={{ marginInlineEnd: 'auto' }}>{t('Untuk semua marga dan suku, dari mana pun kamu berasal.')}</span>{[['/tentang', 'Tentang proyek ini'], ['/developer', 'Developer'], ['/bantuan', 'Bantuan'], ['/hapus-data', 'Hapus dataku'], ['/dukung', 'Dukung kami'], ['/privasi', 'Privasi dan syarat']].map(([j, l]) => <a key={j} href={situs + j}>{t(l)}</a>)}</div></footer></div>;
 }

@@ -8,6 +8,7 @@ import * as P from '../../../src/layanan/pohon.ts';
 import * as V from '../../../src/layanan/verifikasi.ts';
 import * as N from '../../../src/layanan/nikah.ts';
 import * as M from '../../../src/layanan/marga.ts';
+import { alamatSah } from '../../../src/aturan/marga.ts';
 import * as C from '../../../src/layanan/cerita.ts';
 import * as T from '../../../src/layanan/petugas.ts';
 import * as I from '../../../src/layanan/rincian.ts';
@@ -18,6 +19,7 @@ import * as S from '../../../src/layanan/isi.ts';
 import * as H from '../../../src/layanan/sambung.ts';
 import * as J from '../../../src/layanan/saudara.ts';
 import * as D from '../../../src/layanan/jodoh.ts';
+import * as Y from '../../../src/layanan/publik.ts';
 import * as R from '../../../src/layanan/privasi.ts';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -99,6 +101,9 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST gabung': async (c) => { const d = await c.isi(z.object({ satu: id, dua: id })); return H.usulGabung(await c.pelaku(), d.satu, d.dua); },
   'POST gabung/:': async (c, x) => H.jawabGabung(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
   'DELETE gabung/:': async (c, x) => H.pisahkan(await c.pelaku(), x),
+  'GET pesan': async (c) => Y.daftarPesan(kolamApp(), await c.pelaku()),
+  'DELETE pesan/:': async (c, x) => Y.selesaikanPesan(kolamApp(), await c.pelaku(), x),
+  'POST bahasa': async (c) => Y.aturBahasa(kolamApp(), await c.pelaku(), (await c.isi(z.object({ bahasa: z.enum(['id', 'en', 'zh', 'de', 'ja', 'ar']) }))).bahasa),
   'GET peta': async (c) => J.peta(kolamApp(), await c.pelaku()),
   'POST ditemukan': async (c) => J.aturDitemukan(await c.pelaku(), await c.isi(z.object({ ya: z.boolean(), kontak: z.string().trim().max(200).optional(), versiTeks: z.string().min(1).max(20) }))),
   'POST kota': async (c) => J.diKota(kolamApp(), await c.pelaku(), (await c.isi(z.object({ kota: z.string().trim().min(1).max(80) }))).kota),
@@ -137,6 +142,10 @@ async function tangani(r: Request): Promise<Response> {
     if (jalur.startsWith('auth/')) return await login(r, jalur);
     if (r.method === 'GET' && jalur === 'publik/angka') return jawab((await kolamPublik().query('select marga, kota, teks from angka_publik order by marga, kota')).rows, 200, { 'cache-control': 'public, max-age=3600' });
     if (r.method === 'GET' && jalur === 'publik/alamat') return new Response(null, { status: (await M.bolehBeralamat((url.searchParams.get('domain') ?? '').toLowerCase())) ? 200 : 403 }); // hanya dari Caddy, lihat Caddyfile
+    if (r.method === 'GET' && jalur.startsWith('publik/marga/')) { const slug = jalur.slice(13); if (!alamatSah(slug)) throw tidakAda(); const m = await M.halamanMarga(kolamPublik(), slug); return jawab({ ...m, cerita: m.tahap === 'terbuka' ? (await C.ceritaTayang(kolamPublik(), slug)).slice(0, 2).map((x) => ({ id: x.id, judul: x.judul, isi: x.isi.slice(0, 320) })) : [] }, 200, { 'cache-control': 'public, max-age=60' }); }
+    const asalnya = r.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'x', surel = z.email().max(200);
+    if (r.method === 'POST' && jalur === 'publik/tunggu') return jawab(await Y.ikutTunggu(await isiJson(r)(z.object({ kota: z.string().trim().min(2).max(80), email: surel })), asalnya));
+    if (r.method === 'POST' && jalur === 'publik/pesan') return jawab(await Y.kirimPesan(await isiJson(r)(z.object({ perihal: z.string().trim().min(2).max(60), email: surel, isi: z.string().trim().min(10).max(3000) })), asalnya));
     if (r.method === 'POST' && jalur === 'undangan/tolak') { const d = await isiJson(r)(z.object({ token: z.string().min(10).max(80), panggilan: z.string().trim().min(1).max(40).optional() })); return jawab(await P.tolakUndangan(d.token, d.panggilan)); }
     if (r.method === 'POST' && jalur === 'publik/hapus') { const d = await isiJson(r)(z.object({ nama: z.string().trim().min(2).max(120), kontak: z.string().trim().min(5).max(200), cerita: z.string().trim().max(1000).optional() })); return jawab(await T.mintaDihapus(d, r.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'x')); }
     const s = await masuk().api.getSession({ headers: r.headers });

@@ -1,28 +1,46 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CONTOH_MARGA, MARGA_DUNIA, slugMarga } from '../src/aturan/marga';
+import { ajakan, alamatSah, CONTOH_MARGA, MARGA_DUNIA, PEMBUKA_MARGA, slugMarga } from '../src/aturan/marga';
 import { pasangGalaksi, type Bintang } from '../src/gambar/galaksi';
-import { isian } from './alat';
+import { api, isian } from './alat';
+import { useT } from './bahasa';
 export type Ubahan = { slug: string; nama: string; asal: string; besar: number; tampil: boolean };
 export type MargaTampil = { slug: string; nama: string; orang: number };
+export type Halaman = { nama: string; tahap: 'kosong' | 'mulai' | 'antre' | 'terbuka'; terkumpul: number; peminta: number; terdaftar: string; terverifikasi: string; kota: { kota: string; teks: string }[]; sambung: { slug: string; nama: string }[]; cerita?: { id: string; judul: string; isi: string }[] };
 /** Marga contoh dari Indonesia dan dunia, ditambah marga yang halamannya sudah terbuka. */
-const susunBintang = (buka: MargaTampil[], ubahan: Ubahan[]): Bintang[] => {
+export const susunBintang = (buka: MargaTampil[], ubahan: Ubahan[]): Bintang[] => {
   const ada = new Map(buka.map((b) => [b.slug, b])), dunia = MARGA_DUNIA.map(([nama, asal, besar]) => ({ slug: slugMarga(nama), nama, asal, besar, buka: false })), sini = CONTOH_MARGA.flatMap(([asal, m]) => m.map((nama, i) => ({ slug: slugMarga(nama), nama, asal, besar: i < 2 ? 13 : 7, buka: false })));
   const isi: Bintang[] = []; for (let i = 0; i < Math.max(dunia.length, sini.length); i++) for (const b of [sini[i], dunia[i]]) if (b && !isi.some((x) => x.slug === b.slug)) isi.push(b);
   buka.slice(0, 80).forEach((b) => { if (!isi.some((x) => x.slug === b.slug)) isi.push({ slug: b.slug, nama: b.nama, asal: '', besar: 7, buka: true }); });
   const U = new Map(ubahan.map((u) => [u.slug, u])); ubahan.forEach((u) => { if (u.tampil && !isi.some((x) => x.slug === u.slug)) isi.push({ ...u, buka: false }); });
   return isi.filter((b) => U.get(b.slug)?.tampil !== false).map((b) => { const u = U.get(b.slug); return u ? { ...b, nama: u.nama, asal: u.asal || b.asal, besar: u.besar } : b; }).map((b) => (ada.has(b.slug) ? { ...b, buka: true, besar: Math.min(22, 12 + Math.log2(1 + ada.get(b.slug)!.orang)) } : b));
 };
-export default function Galaksi({ buka, sambung, ubahan }: { buka: MargaTampil[]; ubahan: Ubahan[]; sambung: [string, string][] }) {
-  const kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<ReturnType<typeof pasangGalaksi> | null>(null), [q, setQ] = useState(''), [berhenti, setBerhenti] = useState(false), isi = useMemo(() => susunBintang(buka, ubahan), [buka, ubahan]);
-  const pergi = (slug: string) => { location.href = '/marga/' + slug; }, s = slugMarga(q), cocok = s.length > 0 ? isi.filter((b) => b.slug.startsWith(s) || b.slug.includes('-' + s)).slice(0, 5) : [];
-  useEffect(() => { alat.current = pasangGalaksi(kanvas.current!, isi, sambung, pergi); return () => alat.current?.tutup(); }, [isi, sambung]);
-  useEffect(() => { alat.current?.sorot(cocok[0]?.slug ?? ''); }, [cocok[0]?.slug]);
-  useEffect(() => { alat.current?.jeda(berhenti); }, [berhenti]);
-  return <section className="galaksi" aria-label="Galaksi marga"><canvas ref={kanvas} role="img" aria-label="Marga dari Indonesia dan negara lain sebagai bintang di satu galaksi. Daftar lengkapnya ada di bawah halaman ini." />
-    <div className="inti"><h1>Cari margamu, temukan keluargamu</h1>
-      <form role="search" onSubmit={(e) => { const x = slugMarga(isian(e).marga ?? ''); if (x) pergi(x); }}><div className="kotakcari"><input type="search" name="marga" required maxLength={40} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari marga" placeholder="Cari marga" autoComplete="off" /><button className="utama">Cari</button></div>
-        {s && <ul className="hasil">{cocok.map((b) => <li key={b.slug}><a href={'/marga/' + b.slug}><b>{b.nama}</b><span className="redup">{b.asal}</span></a></li>)}{!cocok.some((b) => b.slug === s) && s.length > 1 && <li><a href={'/marga/' + s}><b>{q.trim()}</b><span className="redup">Buka halamannya</span></a></li>}</ul>}</form>
-      <p>Silsilah yang dicatat dan diakui keluarga sendiri.</p></div>
-    <button className="jeda" onClick={() => setBerhenti(!berhenti)}>{berhenti ? 'Jalankan putaran' : 'Hentikan putaran'}</button></section>;
+/** Panel marga di samping galaksi, dari desain. Semua isinya data sungguhan. */
+function Panel({ slug, nama, tutup }: { slug: string; nama: string; tutup: () => void }) {
+  const t = useT(), [m, setM] = useState<Halaman>(), [salin, setSalin] = useState(''), kotak = useRef<HTMLDivElement>(null);
+  useEffect(() => { setM(undefined); setSalin(''); let hidup = true; void api('GET', 'publik/marga/' + slug).then((x) => { if (hidup) setM(x); }).catch(() => {}); kotak.current?.querySelector('button')?.focus({ preventScroll: true }); return () => { hidup = false; }; }, [slug]);
+  const kirim = async () => { const x = ajakan(m?.nama ?? nama, `${location.origin}/marga/${slug}`, m && m.tahap !== 'kosong' ? { terkumpul: m.terkumpul, dibuka: m.tahap === 'terbuka' } : null); try { await navigator.clipboard.writeText(x); setSalin(t('Tersalin.')); } catch { setSalin(x); } };
+  return <div className="panel" role="dialog" aria-label={nama} ref={kotak} onKeyDown={(e) => { if (e.key === 'Escape') tutup(); }}>
+    <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}><div><h2 style={{ fontSize: 27 }}>{nama}</h2><p className="mut sm" style={{ overflowWrap: 'anywhere' }}>{slug}.onfamilytree.com</p></div><button type="button" className="btn" onClick={tutup}>{t('Tutup')}</button></div>
+    {!m ? <p style={{ marginTop: 28 }}>{t('Memuat…')}</p> : m.tahap !== 'terbuka' ? <><section><h2>{t('Alamat keluarga ini belum aktif.')}</h2><p style={{ marginTop: 8 }}>{t('Kumpulkan 5 kerabat dekat untuk membukanya: orang tua, anak, paman, bibi, saudara kandung atau tiri, dan sepupu.')}</p><div style={{ display: 'flex', gap: 12, margin: '18px 0 8px' }} aria-hidden="true">{Array.from({ length: PEMBUKA_MARGA }, (_, i) => <span key={i} className={i < m.terkumpul ? 'dot gd' : 'dot'} style={{ width: 18, height: 18 }} />)}</div><p>{t('{0} dari {1} orang dari satu keluarga', m.terkumpul, PEMBUKA_MARGA)}</p></section>
+      <section><div className="row"><a className="btn gold" href={'/?marga=' + slug}>{t('Mulai dari keluargaku')}</a><button type="button" className="btn" onClick={kirim}>{t('Salin undangan')}</button></div><p aria-live="polite" className="sm" style={{ marginTop: 10, minHeight: 24, color: '#FFD23F', overflowWrap: 'anywhere' }}>{salin}</p></section></>
+    : <><section style={{ marginTop: 20 }}><dl style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 12 }}>{([['Terdaftar', m.terdaftar], ['Terverifikasi', m.terverifikasi]] as const).map(([l, v]) => <div key={l}><dt className="mut sm">{t(l)}</dt><dd style={{ fontSize: 21 }}>{t.s(v)}</dd></div>)}</dl></section>
+      <section><h3>{t('Cerita leluhur')}</h3>{m.cerita?.slice(0, 2).map((c) => <div key={c.id}><p className="snip">{c.isi}</p><p style={{ marginTop: 8 }}><a href={`/marga/${slug}/cerita/${c.id}`}>{t('Baca cerita lengkap')}</a></p></div>)}{!m.cerita?.length && <p className="mut">{t('Belum ada cerita.')}</p>}</section>
+      {!!m.sambung.length && <section><h3>{t('Tersambung lewat pernikahan')}</h3><p>{m.sambung.map((x) => x.nama).join(', ')}</p></section>}
+      {!!m.kota.length && <section><h3>{t('Tersebar di kota')}</h3><ul>{m.kota.slice(0, 6).map((k) => <li className="line" key={k.kota}><span>{k.kota}</span><span>{t.s(k.teks)}</span></li>)}</ul></section>}</>}
+    <section><a className="btn" href={'/marga/' + slug}>{t('Buka halaman marga')}</a></section></div>;
+}
+export default function Galaksi({ buka, sambung, ubahan, turun }: { buka: MargaTampil[]; ubahan: Ubahan[]; sambung: [string, string][]; turun: () => void }) {
+  const t = useT(), kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<ReturnType<typeof pasangGalaksi> | null>(null), [q, setQ] = useState(''), [berhenti, setBerhenti] = useState(false), [pilih, setPilih] = useState(''), isi = useMemo(() => susunBintang(buka, ubahan), [buka, ubahan]);
+  const s = slugMarga(q), cocok = s.length > 0 ? isi.filter((b) => b.slug.startsWith(s) || b.slug.includes('-' + s)).slice(0, 5) : [], kini = pilih || cocok[0]?.slug || '', namanya = isi.find((b) => b.slug === pilih)?.nama ?? (pilih ? pilih[0].toUpperCase() + pilih.slice(1) : ''), buka2 = (x: string) => { setPilih(x); setQ(''); };
+  useEffect(() => { alat.current = pasangGalaksi(kanvas.current!, isi, sambung, setPilih, t('Dunia')); return () => alat.current?.tutup(); }, [isi, sambung]); // eslint-disable-line
+  useEffect(() => { alat.current?.namai(t('Dunia')); }, [t]); useEffect(() => { alat.current?.sorot(kini); }, [kini]); useEffect(() => { alat.current?.jeda(berhenti); }, [berhenti]);
+  return <section className="langit" aria-label={t('Galaksi marga')}><canvas ref={kanvas} role="img" aria-label={t('Marga dari Indonesia dan negara lain sebagai bintang di satu galaksi. Daftar lengkapnya ada di halaman Marga.')} />
+    <div className="core inti2"><h1 style={{ margin: '0 0 14px', fontSize: 27 }}>{t('Cari margamu, temukan keluargamu')}</h1>
+      <form role="search" style={{ position: 'relative', margin: 0 }} onSubmit={(e) => { const x = slugMarga(isian(e).marga ?? ''); if (alamatSah(x)) buka2(x); }}><div className="bar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9D2F2" strokeWidth="2.2" strokeLinecap="round" style={{ flex: 'none' }}><circle cx="10.5" cy="10.5" r="7" /><path d="M16 16l5 5" /></svg><input type="search" className="find" name="marga" maxLength={40} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Cari marga')} placeholder={t('Cari marga')} autoComplete="off" /><button className="go">{t('Cari')}</button></div>
+        {s && <div className="drop">{cocok.map((b) => <button type="button" className="hit" key={b.slug} onClick={() => buka2(b.slug)} style={{ background: 'none' }}><span aria-hidden="true" className={b.buka ? 'dot on' : 'dot'} /><span>{b.nama}</span><span className="mut sm">{t(b.asal)}</span></button>)}{!cocok.some((b) => b.slug === s) && alamatSah(s) && <button type="button" className="hit" style={{ background: 'none' }} onClick={() => buka2(s)}><span aria-hidden="true" className="dot" /><span>{q.trim()}</span><span className="mut sm">{t('Ajukan marga baru')}</span></button>}</div>}</form>
+      <p style={{ margin: '12px 0 0', color: '#C9D2F2' }}>{t('Silsilah yang dicatat dan diakui keluarga sendiri.')}</p></div>
+    <div className="base"><button type="button" className="more" onClick={turun}><span>{t('Yang bisa kamu lakukan di sini')}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#FFD23F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6l5 5 5-5" /></svg></button>
+      <div className="keys"><button type="button" className="round" onClick={() => setBerhenti(!berhenti)} aria-label={berhenti ? t('Gerakkan jaring') : t('Hentikan gerakan')} title={berhenti ? t('Gerakkan jaring') : t('Hentikan gerakan')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d={berhenti ? 'M4 2l10 6-10 6z' : 'M3 2h4v12H3zM9 2h4v12H9z'} /></svg></button></div></div>
+    {pilih && <Panel slug={pilih} nama={namanya} tutup={() => setPilih('')} />}</section>;
 }
