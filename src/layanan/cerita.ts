@@ -13,7 +13,7 @@ export async function daftarCerita(k: Klien, p: Pelaku) {
   return (await k.query(`select c.id, c.slug, c.judul, c.isi, c.sumber, c.penulis = $1 milikku, case when c.ditahan is not null then 'ditahan' when c.tayang is not null then 'tayang' else 'menunggu' end keadaan
     from cerita c join marga_ikut i on i.slug = c.slug and i.orang = $1 order by c.dibuat desc limit 100`, [p.orang])).rows;
 }
-/** Nama lengkap orang hidup di pohon penulis tidak boleh ikut terbit (M20). */
+/** Nama lengkap orang hidup di pohon penulis tidak boleh ikut terbit (G13). */
 async function sebutOrangHidup(k: Klien, p: Pelaku, teks: string) {
   return !!(await k.query("select 1 from orang where id in (select jangkauan($1, 14)) and not wafat and nama like '% %' and position(lower(nama) in lower($2)) > 0 limit 1", [p.orang, teks])).rowCount;
 }

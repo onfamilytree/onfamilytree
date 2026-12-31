@@ -1,121 +1,135 @@
 # PRD OnFamilyTree
 
-31 Desember 2026. Nama orang di dokumen ini hanya contoh.
+Versi 1.0, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
 
-OnFamilyTree membantu anak muda menemukan jodoh dan saudara jauh, dengan silsilah yang diakui keluarganya sendiri sebagai tiket masuk. Versi 0.1, draf untuk disetujui sebelum pembangunan dimulai.
+OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya diakui oleh keluarganya sendiri. Setiap marga bisa punya alamat sendiri, misalnya nasution.onfamilytree.com.
 
-## Yang masih perlu diputuskan
+| Hal | Isi |
+| --- | --- |
+| Bentuk | Web yang nyaman di HP dan bisa dipasang di layar utama |
+| Bahasa | Indonesia lebih dulu, lalu Inggris, Mandarin, Jerman, Jepang, dan Arab |
+| Pemakai pertama | Satu keluarga uji, lalu 5 marga pertama |
+| Kode | Terbuka, lisensi AGPL-3.0, di github.com/onfamilytree/onfamilytree |
+| Biaya | Paling banyak Rp1 juta per bulan sampai ada keputusan lain |
+| Keadaan | Masa uji. Pohon, undangan, pengakuan, halaman marga, dan cerita leluhur sudah berjalan. Pendaftaran belum bisa dipakai karena email situs belum tersambung |
 
-Nama utama aplikasi masih bisa berubah. Yang bertanda “Diputuskan” sudah selesai. PRD ini memakai usulan di kolom kedua sampai ada keputusan.
+## Keputusan yang berlaku
 
-| Hal | Usulan yang dipakai | Kalau salah |
+| Hal | Keputusan | Risiko yang dijaga |
 | --- | --- | --- |
-| Klaim di promosi | Diputuskan: “Capek kenalan, ternyata dia sudah menikah? Di sini, status lajangnya dikonfirmasi keluarganya sendiri.” Kata “pasti lajang” tidak dipakai. Keluarga bisa ikut menutupi, dan nikah siri atau nikah di luar negeri bisa tidak tercatat | Satu kasus bohong merusak kepercayaan dan bisa jadi tuntutan |
-| Poligami di fitur jodoh | Diputuskan: dibuka dengan syarat. Pria menyatakan agamanya mengizinkan, istrinya mengonfirmasi, dan profilnya selalu bertanda “Sudah menikah” (E12 sampai E15) | Istri bisa ditekan untuk setuju, dan pencari yang lajang bisa merasa tertipu bila tandanya tidak jelas |
-| Jodoh semarga | Diputuskan: pengguna memilih sendiri. Awalnya yang semarga disembunyikan | Sebagian keluarga Tionghoa dan Batak menganggap nikah semarga tabu |
-| Batas “masih saudara” | Diputuskan: patokannya kebiasaan 3 generasi. Saudara dekat disembunyikan. Yang lebih jauh boleh tampil, dengan hubungan dan alasannya dijelaskan (bab 8) | Terlalu sempit terasa tidak aman, terlalu lebar mengosongkan pilihan |
-| Orang hidup yang belum setuju | Diputuskan: ia tetap ada di pohon, juga bila menolak atau tidak menjawab. Yang tampil hanya nama panggilan dan tanda “belum terverifikasi”, dan hanya untuk keluarga dekat (B26) | Melanggar aturan data pribadi |
-| Usia pengguna | Diputuskan: akun penuh untuk 18 tahun ke atas. Remaja 13 sampai 17 tahun boleh punya akun khusus silsilah dengan izin orang tua, tanpa jodoh, chat, dan peta. Di bawah 13 tahun hanya dicatat orang tuanya | Data anak wajib izin orang tua yang diverifikasi |
-| Preferensi pasangan | Diputuskan: versi pertama mencocokkan laki-laki dan perempuan. Saringannya umur, kota, dan tujuan. Agama boleh diisi atau dikosongkan (E16, E17) | Aturan pencocokan dan ambang buka kota berubah |
+| Pusat situs | Silsilah keluarga. Saudara jauh dan jodoh adalah manfaat lanjutan dari pohon yang sama | Orang mengira ini aplikasi kencan |
+| Halaman marga | Terbuka otomatis setelah 5 orang dari satu keluarga dekat ikut. Dari orang ketiga masuk daftar tunggu (G5, G8, G14) | Satu orang membuka marga dengan keluarga karangan |
+| Kerabat yang menolak atau menghapus akun | Tetap ada di pohon dengan nama panggilan, hanya terlihat keluarga dekat, dan tidak bisa dihubungi (B26). Yang belum tersambung ke keluarga hilang seluruhnya (J3) | Aturan data pribadi. Perlu diperiksa konsultan hukum |
+| Cerita leluhur | Terbuka untuk umum setelah satu anggota lain setuju (G13) | Cerita palsu dan nama orang hidup ikut terbit |
+| Usia | Akun penuh untuk 18 tahun ke atas. Usia 13 sampai 17 memakai akun khusus silsilah dengan izin orang tua. Di bawah 13 hanya dicatat orang tuanya | Aturan data anak |
+| Jodoh | Laki-laki dengan perempuan. Saudara dekat disembunyikan, dan yang semarga hanya tampil bila keduanya mau. Pria menikah hanya dengan syarat E12 sampai E15 | Pencari lajang merasa tertipu |
+| Janji promosi | “Status lajangnya dikonfirmasi keluarganya sendiri.” Kata “pasti lajang” tidak dipakai | Satu kebohongan merusak kepercayaan |
+| Contoh nama | Sebagian besar dari Indonesia, dengan suku yang beragam. Galaksi marga memuat seluruh dunia | Situs terasa hanya untuk satu suku |
+| Chat | Terenkripsi. Bila percobaan enkripsinya gagal, chat ditunda dan fitur lain tetap berjalan | Isi pesan terbaca pihak lain |
 
 ## 1. Masalah
 
-- **Anak muda lajang:** di aplikasi kencan, siapa saja bisa mengaku belum menikah. Tidak ada cara mengecek apakah kenalan baru masih saudara.
-- **Generasi muda:** banyak yang tidak lagi tahu nama Mandarin kakek atau asal keluarganya. Silsilah saja tidak cukup menarik untuk membuat mereka mengisi.
-- **Orang yang bepergian:** punya saudara jauh di kota lain, misalnya Shenzhen, tetapi tidak tahu orangnya.
-- **Keluarga dan perkumpulan marga:** catatan silsilah tersebar di buku, kertas, dan ingatan orang tua.
+- **Generasi muda:** banyak yang tidak tahu nama kakek buyutnya, padahal baru tiga generasi.
+- **Keluarga besar:** catatan silsilah tersebar di buku, kertas, dan ingatan orang tua. Anak-anaknya merantau, dan yang hafal tinggal sedikit.
+- **Marga dan suku:** tidak ada satu tempat bersama untuk melihat siapa saja anggotanya dan bagaimana marga itu tersambung ke marga lain.
+- **Orang yang bepergian:** punya saudara jauh di kota lain, misalnya Makassar, tetapi tidak tahu orangnya.
+- **Orang lajang:** di aplikasi kencan, siapa saja bisa mengaku belum menikah, dan tidak ada cara mengecek apakah kenalan baru masih saudara.
 
 ## 2. Tujuan
 
-**Tujuan akhir:** satu pohon keluarga dunia yang menghubungkan 8 miliar orang. Semua data berada di satu pohon. Halaman marga dan halaman cabang hanya cara menampilkannya.
+**Tujuan akhir:** satu pohon keluarga yang menghubungkan semua orang di dunia. Semua data berada di satu pohon. Halaman marga hanya cara menampilkannya.
 
-Angka di bawah adalah target awal, belum berdasarkan data pengguna.
+Angka di bawah adalah target awal, belum berdasarkan data pengguna. Waktunya dihitung sejak pendaftaran umum dibuka.
 
-1. Minimal 60% pendaftar mengisi syarat pohon (3 dari 6 leluhur) dalam 7 hari.
-2. Setengah dari anggota terverifikasi selesai diverifikasi dalam 7 hari atau kurang.
-3. Fitur jodoh kota pertama terbuka dalam 90 hari sejak promosi pertama di Threads.
-4. Laporan “ternyata sudah menikah” yang terbukti di bawah 0,5% dari profil jodoh aktif.
-5. Minimal 20% anggota terverifikasi terhubung dengan satu saudara yang sebelumnya tidak dikenal dalam 90 hari.
-
-Bentuk: web yang nyaman di HP dan bisa dipasang di layar utama. Bahasa: Indonesia, Inggris, Mandarin, Jerman, Jepang, dan Arab. Uji pertama: satu keluarga, lalu anak muda di kota pertama.
+1. Minimal 60% pendaftar mengisi tiga nama pertama dalam 7 hari.
+2. Lima halaman marga terbuka dalam 90 hari.
+3. Setengah dari anggota terverifikasi selesai diverifikasi dalam 7 hari atau kurang sejak permintaan pertamanya.
+4. Minimal 30% pendaftar baru datang dari tautan yang dibagikan anggota atau temannya.
+5. Setelah saudara jauh dibuka, minimal 20% anggota terverifikasi terhubung dengan satu saudara yang sebelumnya tidak dikenal dalam 90 hari.
+6. Setelah jodoh dibuka, laporan “ternyata sudah menikah” yang terbukti di bawah 0,5% dari profil aktif.
 
 ## 3. Pengguna dan hak akses
 
 Hak akses diperiksa di server. Menyembunyikan tombol saja tidak cukup.
 
-| Tindakan | Tamu | Anggota | Terverifikasi | Relawan marga | Moderator |
+| Tindakan | Tamu | Anggota | Terverifikasi | Relawan | Moderator |
 | --- | --- | --- | --- | --- | --- |
-| Lihat halaman marga dan jumlah anggota | Ya | Ya | Ya | Ya | Ya |
-| Isi pohon keluarga sendiri | Tidak | Ya | Ya | Ya | Tidak |
-| Lihat nama orang hidup | Tidak | Hanya kerabat yang sudah setuju | Hanya kerabat yang sudah setuju | Hanya berkas yang ditugaskan | Hanya berkas yang dilaporkan |
-| Mengakui anggota lain | Tidak | Tidak | Kerabat yang memenuhi syarat | Marga tugasnya, bukan keluarga intinya | Tidak |
-| Pakai jodoh, chat, dan cari saudara | Tidak | Tidak | Ya, bila syaratnya terpenuhi | Ya, sebagai anggota | Tidak |
-| Baca isi chat | Tidak | Chat sendiri | Chat sendiri | Chat sendiri | Hanya pesan yang dilaporkan |
+| Lihat halaman marga dan cerita yang tayang | Ya | Ya | Ya | Ya | Ya |
+| Kirim ajakan marga | Ya | Ya | Ya | Ya | Ya |
+| Isi pohon keluarga sendiri | Tidak | Ya | Ya | Ya, sebagai anggota | Ya, sebagai anggota |
+| Lihat nama lengkap orang hidup | Tidak | Kerabat yang sudah setuju | Kerabat yang sudah setuju | Berkas yang ditugaskan | Berkas yang dilaporkan |
+| Lihat nama panggilan kerabat yang menolak | Tidak | Keluarga dekatnya | Keluarga dekatnya | Tidak | Berkas yang dilaporkan |
+| Ikut membuka halaman marga | Tidak | Marga sendiri, atau marga kerabat dekatnya | Sama | Sama | Sama |
+| Menulis dan menyetujui cerita | Tidak | Marga yang diikuti | Marga yang diikuti | Marga yang diikuti | Semua, untuk memeriksa laporan |
+| Mengakui anggota lain | Tidak | Tidak | Kerabat yang memenuhi syarat | Bukan keluarga intinya | Tidak |
+| Pakai jodoh, chat, dan saudara jauh | Tidak | Tidak | Ya, bila syaratnya terpenuhi | Ya, sebagai anggota | Tidak |
 | Bekukan akun | Tidak | Tidak | Tidak | Tidak | Ya |
 
-Anggota yang belum terverifikasi bisa mencari kerabat untuk dimintai verifikasi. Hasilnya hanya nama, marga, dan generasi orang yang mengizinkan dirinya dicari. Admin mengangkat relawan dan moderator serta mengatur sistem. Chat terenkripsi, jadi admin tidak bisa membacanya. Dokumen hanya bisa dibuka dengan alasan yang tercatat.
+Admin mengangkat relawan, moderator, dan peneliti, serta mengatur isi situs. Admin tidak bisa membaca chat. Petugas hanya bisa membuka berkas dengan alasan yang tercatat.
 
 ## 4. Cakupan
 
-**Masuk versi pertama:** silsilah lintas marga, verifikasi keluarga, status nikah, jodoh, saudara jauh, peta dunia, halaman per marga, chat teks, pelaporan, dan kendali privasi.
+**Dibuka lebih dulu:** silsilah, undangan, pengakuan keluarga, halaman marga, cerita leluhur, ajakan, tulisan budaya, moderasi, dan kendali privasi.
 
-**Tidak masuk versi pertama:**
+**Menyusul:** enam bahasa, akun remaja, galaksi, peta, saudara jauh, chat, status lajang, dan jodoh.
+
+**Tidak dibuat di versi ini:**
 
 - Aplikasi App Store dan Play Store: web lebih cepat diuji dan diubah.
-- Rekaman suara kakek nenek dan kalender keluarga: berharga, tetapi bukan alasan orang mendaftar pertama kali.
-- Pemeriksaan izin poligami dari pengadilan: aplikasi hanya mengingatkan bahwa izin itu diperlukan sebelum menikah.
-- Tes DNA, panggilan video, dan pembayaran: menambah risiko dan biaya sebelum manfaat utama terbukti.
+- Tes DNA dan pembayaran: menambah risiko dan biaya sebelum manfaat utama terbukti.
+- Pemeriksaan izin poligami dari pengadilan: aplikasi hanya mengingatkan bahwa izin itu diperlukan.
 - Lokasi langsung: kota saja sudah cukup dan jauh lebih aman.
 
 ## 5. Halaman
 
-Menu bawah di HP berisi lima tombol: Beranda, Pohon, Jodoh, Saudara, Profil.
+Menu setelah masuk: Beranda, Pohon, Marga, Profil. Saudara dan Jodoh ditambahkan saat fiturnya dibuka.
 
 | Halaman | Isi | Tindakan utama |
 | --- | --- | --- |
-| Halaman depan | Galaksi marga dengan pencarian di tengah, lalu lima cerita yang mengembang saat digulir: jodoh, saudara jauh, pohon keluarga, halaman marga, dan tulisan budaya | Daftar |
-| Beranda | Langkah berikutnya, permintaan yang menunggu, kemajuan verifikasi | Lanjutkan langkah |
-| Pohon | Keluarga besar yang bisa dibuka per generasi, keluarga dekat satu orang, pencarian nama, dan jalur ke saudara jauh | Tambah keluarga |
-| Verifikasi | Siapa sudah mengakui, sisa yang dibutuhkan, dan pencarian kerabat di marga ayah atau ibu | Minta bantuan verifikasi |
-| Jodoh | Syarat untuk mulai, calon, permintaan, chat, dan pengaturan, atau daftar tunggu kota | Kirim permintaan kenal |
-| Saudara | Peta dunia, daftar saudara yang mau ditemukan | Connect |
+| Halaman depan | Penjelasan, video, cara kerja, pencarian marga, contoh marga per suku, dan privasi | Mulai dari tiga nama |
+| Halaman marga | Hitungan dari 5 sebelum terbuka. Setelah terbuka: angka, cerita leluhur, kota, dan marga yang tersambung | Ikut, atau kirim ajakan |
+| Cerita leluhur | Satu cerita dengan sumbernya, di alamat marga itu | Bagikan |
+| Beranda | Langkah berikutnya, kemajuan pengakuan, permintaan yang menunggu | Lanjutkan langkah |
+| Pohon | Keluarga besar yang bisa dibuka per generasi, pencarian nama, dan jalur ke saudara jauh | Tambah atau undang keluarga |
+| Marga (setelah masuk) | Marga sendiri dan marga kerabat dekat, ajakan, dan cerita | Minta halaman margaku |
+| Verifikasi | Siapa yang sudah mengakui dan siapa yang bisa diminta | Kirim permintaan |
+| Profil | Kode keluarga, pernikahan, unduh data, dan hapus akun | Atur data |
+| Tulisan budaya | Artikel tentang marga dan suku, terbuka tanpa akun | Baca |
+| Saudara | Peta dan daftar saudara yang mau ditemukan | Kirim permintaan |
+| Jodoh | Syarat, calon, permintaan, dan pengaturan, atau daftar tunggu kota | Kirim permintaan kenal |
 | Chat | Percakapan yang sudah saling setuju | Kirim, blokir, laporkan |
-| Halaman marga | Panel cerita keluarga bergambar, jumlah terdaftar dan terverifikasi, sebaran kota | Gabung |
-| Profil dan privasi | Nama, status, izin, unduh dan hapus data | Atur siapa bisa melihat |
-| Ruang relawan | Antrean verifikasi marga | Setujui atau tolak dengan alasan |
-| Ruang moderator | Antrean laporan dan sengketa | Putuskan dengan alasan |
+| Ruang relawan dan moderator | Antrean verifikasi, laporan, dan cerita yang ditahan | Putuskan dengan alasan |
 
 ## 6. Fungsi
 
-Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
+Hanya fungsi Wajib yang menjadi syarat selesai. Kode yang tidak ada di daftar sudah digabung ke fungsi lain dan tidak dipakai lagi. Keadaan tiap fungsi dicatat di `STATUS.md`.
 
 ### A. Akun
+
+A6 sampai A9 khusus akun remaja.
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
 | A1 | Daftar dan masuk lewat email atau Google | Kode email berlaku 10 menit. Kode salah 5 kali mengunci percobaan 15 menit | Wajib |
 | A2 | Batas usia | Akun penuh menolak usia di bawah 18 tahun. Usia 13 sampai 17 diarahkan ke akun remaja, dan di bawah 13 ditolak. Tahun lahir ikut dikonfirmasi keluarga saat verifikasi | Wajib |
 | A3 | Hak akses per peran | Membuka alamat atau data milik peran lain menghasilkan “Tidak punya akses” | Wajib |
-| A4 | Pilih bahasa | Semua menu berubah ke Indonesia, Inggris, Mandarin, Jerman, Jepang, atau Arab tanpa teks yang tertinggal | Wajib |
+| A4 | Pilih bahasa | Semua kalimat berubah ke Indonesia, Inggris, Mandarin, Jerman, Jepang, atau Arab tanpa teks yang tertinggal. Bahasa Arab tersusun dari kanan ke kiri | Wajib |
 | A5 | Verifikasi nomor HP sebelum jodoh | Satu nomor hanya bisa dipakai satu akun | Diinginkan |
-| A10 | Foto profil | Foto boleh dilewati saat mendaftar. Bila masih kosong, pengingat tampil sebelum permintaan verifikasi pertama. File yang bukan gambar atau lebih dari 5 MB ditolak dengan alasan | Wajib |
-| A11 | Pulihkan akun saat email hilang | Email diganti setelah 2 kerabat terverifikasi atau 1 moderator mengonfirmasi. Email lama diberi tahu, dan perubahan berlaku setelah 72 jam | Wajib |
-
-**Akun remaja**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
 | A6 | Izin orang tua | Akun remaja baru aktif setelah orang tua yang terverifikasi di pohon yang sama menyetujui dari akunnya. Orang tua bisa menutup akun itu kapan saja | Wajib |
 | A7 | Isi akun remaja | Bisa melihat pohon dan cerita keluarganya serta menulis cerita kakek nenek, yang tampil setelah disetujui orang tua. Jodoh, chat, connect, peta, dan sponsor tidak tersedia, termasuk bila alamatnya dibuka langsung | Wajib |
 | A8 | Remaja tidak bisa ditemukan | Akun remaja tidak muncul di pencarian, peta, atau jumlah kota, dan tidak bisa mengakui orang lain | Wajib |
 | A9 | Pindah ke akun penuh | Saat berusia 18 tahun, pemilik akun memberi persetujuan baru atas namanya sendiri. Jodoh dan peta tetap mati sampai ia menyalakannya | Wajib |
+| A10 | Foto profil | Foto boleh dilewati saat mendaftar. Bila masih kosong, pengingat tampil sebelum permintaan verifikasi pertama. File yang bukan gambar atau lebih dari 5 MB ditolak dengan alasan | Wajib |
+| A11 | Pulihkan akun saat email hilang | Email diganti setelah 2 kerabat terverifikasi atau 1 moderator mengonfirmasi. Email lama diberi tahu, dan perubahan berlaku setelah 72 jam | Wajib |
 
 ### B. Silsilah
+
+B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus akunnya.
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
 | B1 | Tambah orang tua, pasangan, dan anak | Orang baru langsung tersambung di pohon dengan hubungan yang benar | Wajib |
-| B2 | Nama dalam beberapa bentuk | Nama Mandarin, Indonesia, dan asing tersimpan. Mencari salah satunya menemukan orang yang sama | Wajib |
+| B2 | Nama dalam beberapa bentuk | Nama lengkap, gelar atau nama adat, dan nama dalam aksara lain tersimpan. Mencari salah satunya menemukan orang yang sama | Wajib |
 | B3 | Undang kerabat hidup | Kerabat menerima tautan dan bisa setuju atau menolak tanpa membuat akun | Wajib |
 | B4 | Kerabat belum menjawab | Sejak undangan dikirim, nama lengkapnya tidak tampil ke siapa pun, termasuk pengundang. Keluarga dekat melihat nama panggilannya, dan kerabat lain melihat “Belum ditampilkan”. Tampilannya sama saat menunggu, menolak, atau lewat waktu. Undangan diingatkan pada hari ke-30, 180, dan 330. Hari ke-366, atau saat ia menolak, nama lengkap, tahun lahir, marga, dan kotanya terhapus | Wajib |
 | B5 | Catat kerabat yang sudah wafat | Nama tampil di pohon, dan kerabat terverifikasi lain bisa mengajukan koreksi | Wajib |
@@ -129,6 +143,8 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | B13 | Tolak data mustahil | Anak lahir sebelum orang tua, atau orang menjadi leluhur dirinya sendiri, tidak bisa disimpan | Wajib |
 | B14 | Riwayat perubahan | Setiap perubahan mencatat siapa, kapan, isi lama dan baru, dan bisa dikembalikan | Wajib |
 | B15 | Impor file silsilah GEDCOM | File contoh 200 orang masuk tanpa hubungan yang hilang | Nanti |
+| B16 | Data yang diisi | Wajib: nama, jenis kelamin, orang tua, dan hidup atau wafat. Tahun lahir disarankan. Pilihan: tanggal lahir, kota, pasangan, foto, cerita, serta tahun wafat dan makam. NIK, alamat lengkap, dan nomor HP publik tidak punya kolom | Wajib |
+| B17 | Profil kenangan | Setelah 3 kerabat terverifikasi mengonfirmasi wafat, akun keluar dari jodoh dan peta, chat ditutup, dan cerita tetap ada. Pemilik akun yang masih hidup bisa membatalkan dengan masuk. Pengurus profil bisa ditunjuk lebih dulu | Wajib |
 | B18 | Lihat keluarga siapa pun di pohon | Satu orang berada di tengah dengan orang tua, kakek nenek, saudara, pasangan, dan anaknya. Memilih “Lihat keluarga Hendra” memindahkan Hendra ke tengah dan menampilkan semua anak serta saudaranya, sesuai izin B4 | Wajib |
 | B19 | Tambah saudara | Saudara kandung, seayah, dan seibu bisa ditambahkan. Saudara seayah hanya tersambung ke ayah | Wajib |
 | B20 | Dua orang mengubah bersamaan | Simpanan yang memakai versi lama ditolak. Layar menampilkan kedua isian, dan tidak ada isian yang hilang | Wajib |
@@ -139,13 +155,6 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | B25 | Kode keluarga | Setiap akun punya satu kode 8 huruf dan angka yang tidak pernah sama, misalnya 4H7K-9Q2M. Kode dipakai untuk menunjuk pasangan atau kerabat yang tepat. Sebelum memilih, pengguna melihat nama, tahun lahir, kota, dan orang tuanya. Percobaan ke-21 dalam satu jam ditolak | Wajib |
 | B26 | Kerabat yang menolak atau menghapus akun tetap ada di pohon | Yang tampil hanya nama panggilan, hubungan, dan “belum terverifikasi”. Yang melihatnya hanya orang tua, kakek nenek, anak, cucu, saudara, paman, bibi, keponakan, sepupu, dan pasangan. Ia bisa memilih nama panggilannya saat menolak atau menghapus akun. Namanya tidak muncul di pencarian, peta, jodoh, halaman marga, dan unduhan, dan tidak ada yang bisa menghubunginya atau mendapat kabar tentangnya lewat aplikasi. Anak di bawah 18 tahun tidak bisa diundang | Wajib |
 
-**Isi data dan profil kenangan**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
-| B16 | Data yang diisi | Wajib: nama, jenis kelamin, orang tua, dan hidup atau wafat. Tahun lahir disarankan. Pilihan: tanggal lahir, kota, pasangan, foto, cerita, serta tahun wafat dan makam. NIK, alamat lengkap, dan nomor HP publik tidak punya kolom | Wajib |
-| B17 | Profil kenangan | Setelah 3 kerabat terverifikasi mengonfirmasi wafat, akun keluar dari jodoh dan peta, chat ditutup, dan cerita tetap ada. Pemilik akun yang masih hidup bisa membatalkan dengan masuk. Pengurus profil bisa ditunjuk lebih dulu | Wajib |
-
 ### C. Verifikasi
 
 | Kode | Fungsi | Lulus jika | Prioritas |
@@ -153,7 +162,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | C1 | Syarat pengakuan | Status berubah menjadi terverifikasi tepat saat aturan bab 8 terpenuhi | Wajib |
 | C2 | Siapa yang boleh mengakui | Hanya kerabat terverifikasi yang segenerasi atau satu generasi di atas. Yang lain ditolak dengan alasan | Wajib |
 | C3 | Relawan sebagai pengganti | Relawan hanya mengisi kekurangan sesuai bab 8, dan ditolak bila orang itu keluarga intinya | Wajib |
-| C4 | Cari kerabat yang sudah terdaftar | Pencarian mencakup marga ayah dan marga ibu, kerabat terdekat di urutan atas. Contoh: Zhang dengan ibu Lim menemukan ibunya di marga Lim | Wajib |
+| C4 | Cari kerabat yang sudah terdaftar | Pencarian mencakup keluarga ayah dan keluarga ibu, kerabat terdekat di urutan atas. Contoh: Budi Nasution dengan ibu bermarga Lubis menemukan ibunya di marga Lubis | Wajib |
 | C5 | Kirim permintaan verifikasi | Penerima mendapat permintaan berisi nama pengirim dan hubungan yang diakui. Layar pengirim menampilkan “1 dari 5” setelah ibunya mengakui | Wajib |
 | C6 | Email permintaan verifikasi | Email terkirim dalam 5 menit berjudul “\[Nama\] butuh bantuan verifikasimu”, hanya memuat nama, foto, dan hubungan yang diakui pengirim, dengan tombol “Lihat siapa dia” dan “Bukan kerabatku”. Data lain tidak dikirim lewat email karena alamatnya bisa salah. Jawaban baru sah setelah masuk akun | Wajib |
 | C7 | Email pengingat | Permintaan yang menunggu digabung dalam satu email per minggu, paling banyak 2 pengingat, dan bisa dimatikan | Wajib |
@@ -182,6 +191,8 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 
 ### E. Jodoh
 
+E12 sampai E15 khusus pria yang sudah menikah. Yang sengaja tidak dipakai: geser kiri atau kanan, jumlah orang yang menyukai, bayaran supaya tampil di atas, dan tanda terakhir aktif.
+
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
 | E1 | Syarat masuk | Hanya terbuka bila terverifikasi, syarat pohon bab 8 terpenuhi, dan lajang terkonfirmasi atau memenuhi E12 | Wajib |
@@ -195,20 +206,10 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | E9 | Chat teks | Pesan sampai dalam 2 detik. Saat koneksi putus, pesan menunggu lalu terkirim sekali | Wajib |
 | E10 | Blokir | Keduanya langsung tidak saling terlihat di jodoh, peta, pencarian, dan chat | Wajib |
 | E11 | Daftar tunggu kota | Sebelum ambang bab 8 tercapai, pengguna melihat kemajuan kotanya, bukan halaman kosong | Wajib |
-
-**Jodoh untuk pria yang sudah menikah**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
 | E12 | Syarat poligami | Terbuka hanya bila pria menjawab “Ya” pada “Apakah agama Anda mengizinkan poligami?” dan semua istrinya mengonfirmasi. Nama agama tidak ditanyakan. Layar mengingatkan bahwa menikah lagi perlu izin pengadilan | Wajib |
 | E13 | Konfirmasi istri | Istri menjawab dari akunnya sendiri yang terverifikasi. Persetujuan berlaku 180 hari dan bisa dicabut kapan saja, lalu profil hilang dalam 1 menit. Suami hanya melihat “Syarat belum terpenuhi” | Wajib |
 | E14 | Tanda “Sudah menikah” | Tampil di hasil pencarian, profil, permintaan kenal, dan bagian atas chat. Pemilik profil tidak bisa menyembunyikannya | Wajib |
 | E15 | Pilihan pencari | Profil yang sudah menikah hanya tampil ke orang yang menyalakan “Bersedia melihat yang sudah menikah”. Awalnya mati | Wajib |
-
-**Saringan calon**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
 | E16 | Saring umur, kota, dan tujuan | Hasil hanya memuat laki-laki untuk perempuan dan sebaliknya. Jenis kelamin diambil dari data pohon, jadi tidak ditanyakan di saringan. Umur dipilih dari 18 sampai 80 tahun. Tujuan berisi “Serius menikah” atau “Kenalan dulu” | Wajib |
 | E17 | Agama sebagai isian pilihan | Profil tetap bisa aktif bila agama dikosongkan. Isinya hanya terlihat di profil jodoh, punya izin sendiri, dan bisa dihapus kapan saja | Wajib |
 | E18 | Cek ulang saat pohon berubah | Setelah pohon berubah atau digabung, hubungan semua pasangan yang sudah berkenalan dihitung ulang dalam 5 menit. Bila ternyata saudara dekat, keduanya melihat “Kalian tercatat masih saudara” dan chat pindah ke bagian saudara | Wajib |
@@ -222,8 +223,6 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | E26 | Pemeriksaan foto wajah | Pengguna mengambil foto dengan gaya yang diminta. Moderator mencocokkannya dengan foto profil, lalu foto itu dihapus dalam 7 hari | Nanti |
 | E27 | Panggilan video | Bisa dimulai setelah keduanya setuju, tanpa membuka nomor HP | Nanti |
 
-**Yang sengaja tidak dipakai:** geser kiri atau kanan, jumlah orang yang menyukai, bayaran supaya tampil di atas, dan tanda terakhir aktif. Fitur itu mendorong orang menilai cepat dan terus kembali, sedangkan tujuan di sini adalah mengenal satu orang dengan serius.
-
 ### F. Saudara jauh dan peta
 
 | Kode | Fungsi | Lulus jika | Prioritas |
@@ -234,67 +233,37 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | F4 | Connect | Kontak dan chat terbuka hanya setelah diterima. Permintaan yang ditolak tidak bisa dikirim ulang selama 90 hari | Wajib |
 | F5 | Kota saja | Alamat dan koordinat orang tidak pernah diminta atau dikirim ke layar | Wajib |
 | F6 | Rencana perjalanan | Memilih kota dan tanggal menampilkan saudara di sana yang mau ditemukan | Diinginkan |
-
-**Berteman**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
 | F7 | Semua orang boleh berteman | Anggota terverifikasi bisa mengirim permintaan berteman ke siapa pun yang bersedia ditemukan, termasuk saudara dekat. Hubungannya diberitahukan, misalnya “Kalian sepupu”. Batas saudara di bab 8 hanya berlaku di jodoh | Wajib |
 
-### G. Halaman marga
+### G. Marga
+
+Halaman marga dan ajakan lewat teman adalah cara utama situs ini menyebar.
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
-| G1 | Alamat per marga | lin.onfamilytree.com dan nasution.onfamilytree.com membuka marga yang benar, dengan syarat M10 | Wajib |
-| G2 | Ejaan yang sama | Lim, Liem, dan Lin dengan karakter 林 mengarah ke satu marga, dan ejaan asli orangnya tetap tersimpan | Wajib |
-| G3 | Angka dan sebaran | Terdaftar, terverifikasi, dan sebaran per kota sama dengan data, setelah pembulatan | Wajib |
-| G4 | Halaman sejarah marga | Suntingan relawan dan peneliti tersimpan dengan sumber dan riwayat, seperti Wikipedia | Wajib |
-| G13 | Cerita leluhur di halaman marga | Siapa pun yang ikut di marga itu bisa menulis cerita, dan sumbernya wajib diisi. Cerita tayang untuk umum setelah satu orang lain yang ikut membacanya dan setuju. Nama lengkap kerabat yang masih hidup ditolak. Cerita yang dilaporkan langsung disembunyikan sampai moderator memeriksanya | Wajib |
-| G5 | Ajukan marga baru | Anggota meminta marganya sendiri. Halamannya langsung ada dengan hitungan “1 dari 5”, tanpa menunggu admin. Dari orang ketiga, marga masuk daftar tunggu | Wajib |
+| G1 | Alamat per marga | nasution.onfamilytree.com dan wowor.onfamilytree.com membuka marga yang benar dengan HTTPS. Marga yang belum diminta tetap punya halaman di onfamilytree.com/marga/ | Wajib |
+| G2 | Ejaan yang berhubungan | Setiap ejaan memakai alamatnya sendiri, misalnya lim. dan liem.onfamilytree.com. Bila keduanya marga yang sama, kedua halaman saling menautkan. Ejaan asli orangnya tidak pernah diganti | Wajib |
+| G3 | Angka dan sebaran | Jumlah terdaftar, terverifikasi, dan sebaran per kota sama dengan data setelah pembulatan bab 8. Dihitung ulang saat ada yang ikut dan setiap malam | Wajib |
+| G4 | Sejarah marga | Penjelasan umum tentang marga, dengan sumber dan riwayat suntingan. Ditulis relawan atau peneliti (G11) | Diinginkan |
+| G5 | Minta halaman marga | Anggota meminta marganya sendiri, tanpa menunggu admin. Halamannya langsung menghitung 1 dari 5. Orang yang marganya berbeda bisa ikut setelah kerabat dekatnya yang bermarga itu ikut lebih dulu | Wajib |
+| G6 | Isi halaman marga | Urutannya: angka, cerita leluhur, foto lama, kota, cabang, marga yang tersambung, dan ajakan. Bagian yang belum punya isi tidak tampil, kecuali ajakan menulis cerita | Wajib |
+| G7 | Foto di cerita | Foto lama tampil dengan keterangan dan sumber. Foto orang hidup baru tampil setelah orangnya setuju | Wajib |
+| G8 | Terbuka otomatis di orang kelima | Halaman terbuka saat 5 orang dari satu keluarga dekat ikut dari akunnya masing-masing (bab 8). Semua yang ikut menerima email. Orang dari keluarga lain tidak menambah hitungan | Wajib |
+| G9 | Halaman cabang keluarga | Di bawah halaman marga ada cabang, misalnya “Keluarga Hasan, Padang Sidempuan”. Hanya anggota terverifikasi dari cabang itu yang bisa menulis ceritanya | Diinginkan |
+| G10 | Cabang yang ternyata terhubung | Setelah dua pohon digabung lewat B10, kedua halaman cabang saling menautkan dan menampilkan leluhur bersamanya. Cerita masing-masing tetap utuh | Diinginkan |
+| G11 | Peran peneliti | Peneliti yang diangkat admin bisa menyunting sejarah marga dengan sumber wajib diisi. Ia tidak bisa membuka data orang hidup atau mengubah cerita keluarga | Diinginkan |
+| G13 | Cerita leluhur | Siapa pun yang ikut di marga itu bisa menulis cerita, dan sumbernya wajib diisi. Cerita tayang untuk umum setelah halaman marga terbuka dan satu orang lain yang ikut menyetujuinya. Nama lengkap kerabat hidup di pohon penulis ditolak. Cerita yang dilaporkan langsung disembunyikan sampai moderator memeriksanya | Wajib |
+| G14 | Daftar tunggu | Dari orang ketiga, halaman marga menampilkan “Masuk daftar tunggu” dan jumlah yang masih kurang dari satu keluarga | Wajib |
+| G15 | Ajak teman yang semarga | Setiap halaman marga punya teks ajakan berisi nama marga, sisa orang yang dibutuhkan, dan tautannya. Bisa disalin atau dikirim lewat WhatsApp oleh siapa pun, termasuk yang marganya berbeda dan belum punya akun | Wajib |
 
-**Halaman cerita keluarga**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
-| G6 | Panel “Tentang keluarga” | Membuka zhang.onfamilytree.com menampilkan panel cerita di sisi kiri pada desktop dan di bagian atas pada HP. Isinya asal-usul, cerita leluhur, tokoh, dan garis waktu | Wajib |
-| G7 | Gambar di cerita | Foto dan gambar lama tampil dengan keterangan dan sumber. Foto orang hidup baru tampil setelah orangnya setuju | Wajib |
-| G8 | Hanya untuk marga terverifikasi | Panel terbuka sendiri setelah 5 kerabat dekat dari satu keluarga ikut dari akunnya masing-masing. Yang dihitung: orang tua, anak, paman, bibi, saudara kandung, saudara tiri seayah atau seibu, dan sepupu. Kerabat yang marganya berbeda, misalnya ibu, ikut dihitung | Wajib |
-
-**Halaman cabang dan peneliti**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
-| G9 | Halaman cabang keluarga | Di bawah halaman marga ada cabang, misalnya “Keluarga Wenhai, Surabaya”. Hanya anggota terverifikasi dari cabang itu yang bisa menulis ceritanya | Wajib |
-| G10 | Cabang yang ternyata terhubung | Setelah dua pohon digabung lewat B10, kedua halaman cabang saling menautkan dan menampilkan leluhur bersamanya. Cerita masing-masing tetap utuh | Wajib |
-| G11 | Peran peneliti | Peneliti yang diangkat admin bisa menyunting halaman marga dengan sumber wajib diisi. Ia tidak bisa membuka data orang hidup atau menyunting halaman cabang | Wajib |
-
-**Dua domain**
+### H. Cerita dan ajakan lain
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
-| G12 | Domain kedua diarahkan ke domain utama | Membuka onfamilytree.com atau chang.onfamilytree.com langsung membuka halaman yang sama di domain utama, termasuk tautan undangan lama | Wajib |
-
-Contoh alamat di dokumen ini masih memakai onfamilytree.com sampai nama utama final.
-
-### H. Cerita dan ajakan
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
-| H1 | Cerita tertulis keluarga | Cerita tersimpan di profil dan hanya dilihat kerabat | Diinginkan |
+| H1 | Cerita khusus keluarga | Cerita tersimpan di profil dan hanya dilihat kerabat. Berbeda dari G13 yang terbuka untuk umum | Diinginkan |
 | H2 | Kartu untuk Threads | Gambar siap bagi tidak memuat nama orang lain | Diinginkan |
 | H3 | Rekaman suara kakek nenek | Rekaman 10 menit bisa diputar di HP | Nanti |
-| H4 | Kalender keluarga | Ulang tahun, Imlek, dan Ceng Beng muncul di tanggal yang benar | Nanti |
-
-**Kalimat promosi per masalah**
-
-| Sasaran | Masalah | Kalimat |
-| --- | --- | --- |
-| Perempuan dan laki-laki lajang | Kenalan ternyata sudah menikah | “Capek kenalan, ternyata dia sudah menikah? Di sini, status lajangnya dikonfirmasi keluarganya sendiri.” |
-| Siapa pun yang takut penipuan cinta | Akun palsu yang akhirnya minta transfer | “Foto bisa dicuri. Pengakuan keluarga lebih susah dipalsukan.” |
-| Orang tua | Tidak tahu asal-usul kenalan anaknya | “Anak kenalan online? Setidaknya di sini, keluarganya mengakui dia.” |
-| Orang yang mau bepergian | Tidak punya kenalan di kota tujuan | “Ternyata ada sepupu jauhku di Shenzhen. Kakek kami bersaudara.” |
-
-Promosi tidak menjanjikan bebas penipuan. Verifikasi keluarga mempersulit akun palsu, tetapi sekelompok orang masih bisa saling mengakui.
+| H4 | Kalender keluarga | Ulang tahun, hari peringatan, dan hari besar pilihan keluarga itu muncul di tanggal yang benar | Nanti |
 
 ### I. Moderasi
 
@@ -313,13 +282,15 @@ Promosi tidak menjanjikan bebas penipuan. Verifikasi keluarga mempersulit akun p
 | J1 | Bukti persetujuan | Tersimpan versi teks, waktu, dan tujuan untuk tiap izin. Izin jodoh terpisah dari izin silsilah | Wajib |
 | J2 | Unduh data sendiri | File JSON dan GEDCOM tersedia paling lambat 3 x 24 jam setelah identitas dicek | Wajib |
 | J3 | Tarik izin dan hapus akun | Akun, email, nama lengkap, dan data lain hilang paling lambat 3 x 24 jam. Bila orang itu belum tersambung ke kerabat lain yang punya akun, namanya hilang seluruhnya. Bila sudah tersambung, nama panggilannya tetap ada mengikuti B26. Hal ini diberitahukan saat mendaftar dan sebelum akun dihapus | Wajib |
-| J4 | Sembunyi dari orang tertentu | Bisa dipilih untuk kerabat tertentu atau semua orang. Mereka tidak bisa menemukan akun, kota, atau statusnya, dan tidak mendapat tanda bahwa mereka disembunyikan. Pilihan ini juga ditawarkan di halaman undangan sebelum orang itu menyetujui apa pun | Wajib |
+| J4 | Sembunyi dari orang tertentu | Bisa dipilih untuk kerabat tertentu atau semua orang. Mereka tidak bisa menemukan akun, kota, atau statusnya, tidak bisa menghubunginya, dan tidak mendapat tanda bahwa mereka disembunyikan. Pilihan ini juga ditawarkan di halaman undangan | Wajib |
 | J5 | Penanganan kebocoran | Simulasi menghasilkan daftar orang terdampak dan draf pemberitahuan dalam 24 jam | Wajib |
-| J6 | Hapus nama tanpa akun | Orang yang dicatat orang lain bisa meminta namanya dihapus tanpa membuat akun. Ia mendapat nomor permintaan, dan permintaan selesai paling lambat 3 x 24 jam setelah identitas dicek | Wajib |
+| J6 | Minta dihapus tanpa akun | Orang yang dicatat orang lain bisa meminta datanya dihapus tanpa membuat akun. Ia mendapat nomor permintaan, dan permintaan selesai paling lambat 3 x 24 jam setelah identitas dicek. Nama panggilannya mengikuti B26 | Wajib |
 | J7 | Hapus sampai riwayat dan cadangan | Setelah data dihapus, namanya tidak ada lagi di riwayat perubahan dan catatan petugas. Saat cadangan lama dipulihkan, daftar hapus dijalankan sebelum aplikasi dibuka. Kebijakan privasi menyebut cadangan hilang setelah 30 hari | Wajib |
 | J8 | Catatan pemrosesan data | Setiap jenis data punya tujuan, dasar hukum, lama simpan, dan penerimanya. Kolom baru tanpa catatan ini gagal di pemeriksaan otomatis | Wajib |
 
 ### K. Keamanan chat
+
+Berlaku untuk chat jodoh dan chat saudara.
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
@@ -329,16 +300,13 @@ Promosi tidak menjanjikan bebas penipuan. Verifikasi keluarga mempersulit akun p
 | K4 | Peringatan penipuan di HP | Kata seperti kode OTP, transfer, nomor rekening, dan investasi memunculkan peringatan ke penerima. Isi pesan tidak dikirim ke server | Wajib |
 | K5 | Laporkan pesan | Pelapor memilih pesan yang ingin dikirim. Moderator hanya melihat pesan pilihan itu | Wajib |
 | K6 | Pindah atau hilang HP | Riwayat chat kembali dengan kode pemulihan milik pengguna. Tanpa kode, riwayat hilang dan petugas tidak bisa memulihkannya | Wajib |
+| K7 | Tips aman bertemu | Tampil saat chat jodoh atau saudara pertama kali terbuka, dan bisa dibuka lagi dari menu chat: bertemu di tempat umum, beri tahu orang terdekat, jangan mengirim uang | Wajib |
 | K8 | Periksa lagi di perangkat penerima | Tautan yang dikirim dari aplikasi yang diubah dalam 7 hari pertama tetap tidak tampil di penerima | Wajib |
 | K9 | Bukti pesan dan perangkat baru | Laporan dengan pesan yang diubah pelapor bertanda “Belum bisa dipastikan”. Lawan bicara diberi tahu saat perangkat baru dipakai di akun itu | Wajib |
 
-**Bertemu langsung**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
-| K7 | Tips aman bertemu | Tampil saat chat jodoh atau saudara pertama kali terbuka, dan bisa dibuka lagi dari menu chat: bertemu di tempat umum, beri tahu orang terdekat, jangan mengirim uang | Wajib |
-
 ### L. Sponsor dan iklan
+
+Belum dikerjakan sampai fungsi Wajib selesai.
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
@@ -346,57 +314,42 @@ Promosi tidak menjanjikan bebas penipuan. Verifikasi keluarga mempersulit akun p
 | L2 | Iklan tanpa data pribadi | Iklan dipilih dari kota dan halaman saja. Pemeriksaan jaringan menunjukkan nama, marga, status nikah, dan aktivitas jodoh tidak terkirim ke pengiklan | Nanti |
 | L3 | Persetujuan sponsor | Admin menyetujui setiap sponsor sebelum tampil. Judi, pinjaman online, dan investasi ditolak | Nanti |
 
-### M. Halaman utama dan akses tanpa akun
-
-Acuan tampilan: desain halaman utama.
+### M. Halaman publik
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
-| M1 | Galaksi marga satu layar | Halaman dibuka dengan Dunia di tengah dan beberapa marga besar dari berbagai negara. Marga lain ditemukan lewat pencarian dan halaman Marga. Daftar yang tampil diatur admin | Wajib |
-| M2 | Marga mekar saat disentuh | Mengarahkan atau menyentuh marga memunculkan nama, anggota, dan garis hubungannya. Klik membuka panel marga, dan pengguna bisa pindah ke marga yang tersambung | Wajib |
-| M3 | Pencarian marga | Mengetik ejaan lain atau karakter menemukan marga yang sama. Contoh: “teo”, “zhang”, dan "张" menemukan Zhang. Marga yang belum ada menawarkan pengajuan | Wajib |
+| M1 | Galaksi marga | Marga dari seluruh dunia tampil sebagai titik yang bisa digeser dan dipilih, dengan Dunia di tengah. Daftar yang tampil diatur admin | Wajib |
+| M3 | Cari marga | Mengetik marga membuka halamannya, juga bila belum ada yang meminta. Ejaan yang berhubungan (G2) ikut ditawarkan | Wajib |
 | M4 | Artikel budaya dan sejarah | Semua artikel terbuka penuh tanpa akun dan bisa ditemukan mesin pencari. Setiap artikel mencantumkan sumber dan pemeriksanya | Wajib |
 | M5 | Batas data publik | Tanpa akun terlihat: jumlah anggota yang dibulatkan, generasi, kota, marga yang tersambung, dan cerita leluhur wafat. Nama orang hidup tidak pernah dikirim server, bukan hanya diburamkan | Wajib |
 | M6 | Ganti bahasa di tempat | Bahasa dipilih dari satu menu. Keenam bahasa di A4 mengubah seluruh halaman tanpa memuat ulang, dan pilihan diingat. Bahasa lain bisa ditambah, dan bagian yang belum diterjemahkan tampil dalam bahasa Inggris. Bahasa Arab tersusun dari kanan ke kiri | Wajib |
 | M7 | Gerakan jaring | Jaring bergerak pelan terus. Ada tombol berhenti, dan jaring diam bila perangkat meminta gerakan dikurangi | Wajib |
-
-**Alamat per marga**
-
-| Kode | Fungsi | Lulus jika | Prioritas |
-| --- | --- | --- | --- |
-| M8 | Alamat awal | Membuka onfamilytree.com langsung menuju world.onfamilytree.com, dengan Dunia di tengah jaring | Wajib |
-| M9 | Jaring mulai dari marga | Klik marga Zhang membuka zhang.onfamilytree.com dengan Zhang di tengah. Cabang keluarga mengelilinginya, lalu marga yang tersambung lewat cabang itu, dan tombol kembali ke Dunia | Wajib |
-| M10 | Alamat hanya untuk marga terverifikasi | Halaman terbuka otomatis saat orang kelima ikut. Membuka alamat marga yang belum aktif menampilkan M11, bukan halaman kosong | Wajib |
-| M11 | Marga belum terverifikasi | Lingkarannya bergaris putus-putus. Klik menampilkan “Belum terverifikasi”, jumlah kerabat dari 5, dan ajakan mengumpulkan 5 kerabat terdekat | Wajib |
-| M12 | Undangan siap salin | Teks undangan memuat nama marga dan sisa kerabat yang dibutuhkan. Tombol salin berfungsi di HP dan desktop | Wajib |
-| M13 | Ejaan lain diarahkan | chang., teo., dan thio.onfamilytree.com menuju zhang.onfamilytree.com. Bila satu ejaan dipakai beberapa karakter, misalnya Xu untuk 许 dan 徐, muncul halaman pilihan | Wajib |
-| M14 | Pencarian di pusat galaksi | Kotak pencarian berada di tengah saat halaman dibuka, lalu pindah ke atas setelah marga dibuka. Bintang yang lewat di belakangnya memudar | Wajib |
-| M15 | Cerita fitur yang mengembang | Di komputer, bagian ini menempel di layar dan hanya satu cerita yang terbuka. Menggulir balik menutupnya dan membuka cerita sebelumnya. Di HP, kelima cerita tersusun biasa ke bawah | Wajib |
-| M16 | Pratinjau tautan | Tautan yang dibagikan ke WhatsApp dan Threads menampilkan judul dan gambar sesuai halaman, marga, atau tulisannya, tanpa nama orang hidup | Wajib |
+| M8 | Halaman depan | onfamilytree.com menjelaskan cara kerja, alamat marga, dan privasi tanpa perlu akun. Orang yang sudah masuk langsung menuju berandanya | Wajib |
+| M9 | Jaring mulai dari marga | Di alamat marga, jaring dimulai dari marga itu. Cabang keluarga mengelilinginya, lalu marga yang tersambung lewat pernikahan | Wajib |
+| M10 | Alamat marga tidak pernah kosong | Membuka marga yang belum terbuka menampilkan hitungan dari 5, cara ikut, dan ajakan (G15), bukan halaman galat | Wajib |
+| M13 | Satu ejaan untuk beberapa marga | Bila satu ejaan dipakai beberapa marga yang berbeda, misalnya Ng atau Xu, muncul halaman pilihan | Diinginkan |
+| M14 | Pencarian di pusat galaksi | Kotak pencarian berada di tengah saat galaksi dibuka, lalu pindah ke atas setelah satu marga dipilih | Diinginkan |
+| M16 | Pratinjau tautan | Tautan yang dibagikan ke WhatsApp dan Threads menampilkan judul sesuai halaman, marga, atau ceritanya, tanpa nama orang hidup | Wajib |
 | M17 | Alamat tiap halaman | Setiap halaman dan tulisan punya alamat sendiri, dan tombol kembali di browser menuju halaman sebelumnya | Wajib |
 | M18 | Laporan donasi | Pemasukan dan pengeluaran per bulan tampil di halaman Dukung kami. Tombol donasi bisa dinyalakan dan dimatikan admin | Diinginkan |
-| M19 | Isi bawaan panel marga | Urutannya: angka, cerita singkat, foto dan benda lama, saudara yang diburamkan, perjalanan keluarga, cabang, marga yang tersambung, kota, dan ajakan menulis. Bagian yang belum punya isi tidak tampil. Bagian buram memakai teks pengganti, bukan nama asli | Wajib |
-| M20 | Halaman cerita marga | “Baca cerita lengkap” membuka halaman sendiri di alamat marga itu. Isinya hanya menyebut nama leluhur yang sudah wafat dan mencantumkan sumber | Wajib |
 | M21 | Halaman tentang proyek | Memuat tujuan proyek dan tautan ke kodenya di GitHub, tanpa menyebut pembuat, keluarga asal, atau kota asal. Bisa dibuka dari bagian bawah setiap halaman | Wajib |
 | M22 | Isi situs bisa diubah tanpa kode | Admin bisa menambah, mengubah, mengurutkan, dan menyembunyikan tulisan, marga, kalimat, terjemahan, dan cerita fitur. Kategori muncul sendiri saat ada isinya dan hilang saat kosong. Setiap perubahan tercatat dan bisa dikembalikan | Wajib |
 | M23 | Tombol kembali | Semua halaman selain halaman depan punya tombol kembali di kiri atas yang menuju halaman sebelumnya. Bila pengunjung datang langsung dari tautan luar, tombol itu menuju halaman depan | Wajib |
-| M24 | Pilihan ikut antar alamat | Memilih bahasa Jepang di world.onfamilytree.com lalu membuka zhang.onfamilytree.com tetap menampilkan bahasa Jepang | Wajib |
+| M24 | Pilihan bahasa ikut antar alamat | Memilih bahasa Jepang di onfamilytree.com lalu membuka nasution.onfamilytree.com tetap menampilkan bahasa Jepang | Wajib |
 | M25 | Sesi hanya di alamat utama | Permintaan ke alamat marga tidak pernah memuat sesi login. Nama seperti admin, api, www, mail, dan masuk ditolak sebagai alamat marga | Wajib |
-
-Alamat marga Tionghoa memakai ejaan Mandarin. Lim, misalnya, menuju lin.onfamilytree.com. Jumlah marga bertambah sendiri setiap kali ada keluarga baru yang mencapai 5 orang.
+| M26 | Contoh marga dari Indonesia | Halaman depan menampilkan contoh marga dari berbagai suku. Sebagian besar dari Indonesia, dan Tionghoa mendapat porsi yang wajar. Daftarnya diperiksa orang dari tiap suku sebelum pendaftaran umum | Wajib |
+| M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan teks. Fitur yang belum ada disebut masih dikerjakan | Wajib |
 
 ### N. Paket budaya
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
 | N1 | Aturan garis keluarga per budaya | Anak Minang mengikuti suku ibu, dan anak Batak mengikuti marga ayah, tanpa mengubah data orang tuanya | Wajib |
-| N2 | Kolom per budaya | Paket Tionghoa menambah nama generasi dan kampung asal. Paket Batak menambah tarombo. Budaya lain tidak melihat kolom itu | Diinginkan |
+| N2 | Kolom per budaya | Paket Batak menambah tarombo. Paket Minangkabau menambah suku dan nagari. Paket Tionghoa menambah nama generasi dan kampung asal. Budaya lain tidak melihat kolom itu | Diinginkan |
 | N3 | Usulan perubahan paket | Siapa pun bisa mengusulkan. Perubahan baru berlaku setelah penjaga paket dari komunitas itu menyetujui | Diinginkan |
 | N4 | Cara menamai cabang | Bawaannya nama leluhur dengan kota sebagai keterangan. Relawan tiap marga bisa memilih cara lain, dan perubahannya hanya berlaku untuk marga itu | Wajib |
 
 ### O. Dasar teknis
-
-Alasan dan hasil ukurnya ada di tab Tinjauan teknis.
 
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
@@ -412,28 +365,45 @@ Alasan dan hasil ukurnya ada di tab Tinjauan teknis.
 
 ## 7. Alur utama
 
-*Diagram: Silsilah yang diakui keluarga membuka jodoh dan saudara jauh (alur utama · dari daftar sampai jodoh dan saudara jauh)*
+Mencatat keluarga menghasilkan pohon. Dari pohon itu halaman marga terbuka dan anggota terverifikasi. Saudara jauh dan jodoh menyusul dari pohon yang sama.
 
-Daftar · 18 tahun ke atas\
-Isi pohon keluarga · Minimal 3 dari 6 leluhur\
-Minta verifikasi · Email ke ibu, paman, sepupu\
-Keluarga mengakui · 5 orang, atau dibantu relawan\
-Terverifikasi\
-Saudara jauh dan peta · Bila mau ditemukan\
-Jodoh · Bila 2 kerabat sebut lajang\
-Belum terverifikasi · Cari kerabat lain atau banding\
-tidak dikenal
+### Mencatat keluarga
 
-### Minta verifikasi ke keluarga
+1. Budi Nasution mendaftar, lalu menulis nama ayah dan ibunya. Ibunya bermarga Lubis.
+2. Budi menambah kakek, nenek, paman, dan sepupu. Yang belum diketahui dibiarkan kosong.
+3. Budi mengundang ibunya lewat tautan. Sejak itu nama lengkap ibunya tidak tampil sampai ibunya setuju.
+4. Ibunya membuka tautan, mendaftar, dan tersambung di pohon yang sama.
 
-1. Budi Zhang mengisi orang tua dan kakek neneknya. Ibunya bermarga Lim.
-2. Budi membuka Verifikasi dan mencari ibunya. Ibunya sudah terverifikasi di marga Lim.
-3. Budi memilih “Ini ibu saya” lalu mengirim permintaan.
-4. Ibunya menerima email “Budi butuh bantuan verifikasimu”, masuk, lalu memilih “Ya, saya kenal”.
-5. Layar Budi menampilkan 1 dari 5. Aplikasi menyarankan paman, bibi, kakak, dan sepupu yang bisa diminta berikutnya.
-6. Setelah syarat terpenuhi, Budi terverifikasi.
+**Bila ibunya menolak:** nama lengkap dan datanya dihapus. Keluarga dekat tetap melihat nama panggilannya dengan tanda “belum terverifikasi”.
 
-**Bila ditolak:** Budi melihat “Belum bisa diakui” tanpa nama penolak. Ia bisa meminta kerabat lain, atau banding ke moderator satu kali.
+### Membuka halaman marga
+
+1. Budi meminta halaman marga Nasution. Halamannya langsung menghitung 1 dari 5.
+2. Ayah, ibu, dan kakaknya ikut dari akun masing-masing. Hitungannya menjadi 4 dari 5, dan marga itu sudah masuk daftar tunggu.
+3. Maria Wowor, teman Budi, mengirim ajakan ke Rahmat Nasution. Rahmat ikut, tetapi hitungan keluarga Budi tetap 4 karena mereka bukan keluarga dekat.
+4. Sepupu Budi ikut. Halamannya terbuka, dan semua yang ikut menerima email.
+
+### Menerbitkan cerita leluhur
+
+1. Budi menulis cerita kakek buyutnya dan mengisi sumbernya, “Cerita nenek”.
+2. Kerabatnya yang ikut di marga itu menerima email, membaca, lalu menyetujui.
+3. Cerita tayang di nasution.onfamilytree.com dan bisa dibagikan.
+
+**Bila dilaporkan:** cerita langsung disembunyikan sampai moderator memeriksanya.
+
+### Meminta pengakuan keluarga
+
+1. Budi memilih kerabat yang sudah terverifikasi, lalu mengirim permintaan.
+2. Kerabatnya menerima email “Budi butuh bantuan verifikasimu”, masuk, melihat siapa Budi, lalu menjawab.
+3. Layar Budi menampilkan jumlah yang sudah mengakui. Setelah syarat bab 8 terpenuhi, Budi terverifikasi.
+
+**Bila tidak dikenal:** Budi tidak melihat siapa yang menolak. Ia bisa meminta kerabat lain, atau banding ke moderator satu kali.
+
+### Bertemu saudara jauh
+
+1. Pengguna membuka peta dan memilih Makassar.
+2. Muncul saudara yang mau ditemukan, dengan penjelasan “Kakek kalian bersaudara”.
+3. Pengguna mengirim permintaan. Aplikasi menyarankan bertemu di tempat umum.
 
 ### Berkenalan lewat jodoh
 
@@ -441,27 +411,29 @@ tidak dikenal
 2. Pengguna menyalakan jodoh dan memilih boleh semarga atau tidak.
 3. Sistem membuang saudara dekat, yang diblokir, dan yang statusnya kedaluwarsa.
 4. Pengguna mengirim permintaan. Chat terbuka bila diterima.
-5. Bila salah satu tercatat menikah, profil jodohnya langsung mati. Profil pria bisa dibuka lagi dengan tanda “Sudah menikah” setelah syarat E12 terpenuhi.
 
-### Bertemu saudara jauh
-
-1. Pengguna membuka peta dan memilih Shenzhen.
-2. Muncul saudara yang mau ditemukan, dengan penjelasan “Kakek kalian bersaudara”.
-3. Pengguna mengirim permintaan connect. Aplikasi menyarankan bertemu di tempat umum.
-
-### Sengketa status
-
-1. Seseorang melaporkan bahwa pemilik profil sudah menikah.
-2. Profil jodoh disembunyikan saat itu juga, dan pemiliknya diminta menjelaskan.
-3. Moderator memutuskan dalam 72 jam. Laporan palsu berulang membuat pelapor dibatasi.
+**Bila dilaporkan sudah menikah:** profilnya disembunyikan saat itu juga. Moderator memutuskan dalam 72 jam.
 
 ## 8. Aturan hitungan
 
-Semua angka batas disimpan sebagai pengaturan dengan tanggal berlaku, sehingga bisa diubah tanpa mengubah kode.
+Semua angka batas disimpan di satu tempat dalam kode, dengan ujinya, supaya mudah diperiksa dan diubah.
+
+### Pembuka halaman marga
+
+Ambil satu orang yang ikut, lalu hitung kerabat dekatnya yang juga ikut, ditambah dirinya. Ulangi untuk semua orang yang ikut, dan pakai jumlah terbesar. Halaman terbuka saat jumlahnya 5.
+
+- **Kerabat dekat di hitungan ini:** orang tua, anak, saudara kandung atau tiri, paman, bibi, keponakan, dan sepupu.
+- Minimal satu di antaranya bermarga itu. Marga yang lain boleh berbeda, misalnya ibu.
+- Setiap orang ikut dari akunnya sendiri. Satu akun dihitung satu kali.
+- Halaman yang sudah terbuka tetap terbuka walau ada yang keluar.
+
+### Siapa yang melihat nama panggilan
+
+Orang tua, kakek nenek, anak, cucu, saudara, paman, bibi, keponakan, sepupu, dan pasangan. Kerabat lain melihat “Belum ditampilkan”. Orang di luar pohon tidak melihat apa pun.
 
 ### Syarat terverifikasi
 
-Kerabat yang memenuhi syarat adalah kerabat terverifikasi, berusia 18 tahun ke atas, dan segenerasi atau satu generasi di atas pemohon. Marga ayah dan marga ibu sama nilainya.
+Kerabat yang memenuhi syarat adalah kerabat terverifikasi, berusia 18 tahun ke atas, dan segenerasi atau satu generasi di atas pemohon. Keluarga ayah dan keluarga ibu sama nilainya.
 
 | Kerabat memenuhi syarat | Pengakuan kerabat | Tambahan relawan |
 | --- | --- | --- |
@@ -486,13 +458,13 @@ Hitung langkah naik dari tiap orang ke leluhur bersama terdekat, lalu jumlahkan.
 
 Batas ini lebih lebar daripada larangan di UU Perkawinan. Hubungan sepersusuan tidak bisa dideteksi, jadi pengguna diingatkan untuk mengeceknya sendiri.
 
-**Kenapa 3 generasi.** Diri sendiri dihitung generasi pertama, orang tua kedua, kakek nenek ketiga. Dua orang yang kakek neneknya sama masih dalam 3 generasi. Hukum Tiongkok melarang pernikahan dalam batas ini. Dari sisi kesehatan, anak dari pasangan sepupu satu punya tambahan risiko kelainan bawaan sekitar 1,7 sampai 2,8 poin persen, dan kesamaan gen mengecil bila hubungannya makin jauh.
+**Patokan 3 generasi.** Diri sendiri dihitung generasi pertama, orang tua kedua, kakek nenek ketiga. Dua orang yang kakek neneknya sama masih dalam 3 generasi. Anak dari pasangan sepupu satu punya tambahan risiko kelainan bawaan sekitar 1,7 sampai 2,8 poin persen, dan kesamaan gen mengecil bila hubungannya makin jauh.
 
 Teks di aplikasi: “Kakek kalian bersaudara. Banyak keluarga memakai patokan 3 generasi, dan hubungan kalian sudah di luar batas itu. Aturan agama dan adat bisa berbeda, jadi bicarakan dengan keluarga. Untuk pertanyaan kesehatan, tanyakan ke dokter.”
 
-### Angka di peta
+### Angka di halaman marga dan peta
 
-Kota tanpa anggota tidak tampil. Isi 1 sampai 4 ditulis “kurang dari 5”. Selebihnya dibulatkan ke bawah ke kelipatan 5. Total dunia memakai angka yang sudah dibulatkan, supaya kota kecil tidak bisa ditebak dari selisihnya.
+Kota tanpa anggota tidak tampil. Aturan ini juga berlaku untuk jumlah terdaftar dan terverifikasi. Isi 1 sampai 4 ditulis “kurang dari 5”. Selebihnya dibulatkan ke bawah ke kelipatan 5. Total dunia memakai angka yang sudah dibulatkan, supaya kota kecil tidak bisa ditebak dari selisihnya.
 
 ### Masa lajang dan pembukaan kota
 
@@ -502,6 +474,13 @@ Konfirmasi lajang berlaku 180 hari. Fitur jodoh di satu kota terbuka saat ada mi
 
 | Kasus | Masukan | Hasil |
 | --- | --- | --- |
+| Ayah, ibu, anak, kakak, dan adik ikut | 5 kerabat dekat | Halaman marga terbuka |
+| Empat dari satu keluarga dan satu orang lain | 4, seluruhnya 5 orang | Belum terbuka, tertulis 4 dari 5 |
+| Tiga orang dari tiga keluarga | 1, seluruhnya 3 orang | Daftar tunggu, tertulis 1 dari 5 |
+| Ibu melihat anaknya yang menolak | Orang tua | Nama panggilan |
+| Cucu dari adik kakek melihat orang yang sama | Bukan keluarga dekat | “Belum ditampilkan” |
+| Hapus akun, belum ada kerabat lain yang punya akun | Belum tersambung | Nama hilang seluruhnya |
+| Hapus akun, ibunya punya akun | Tersambung | Nama panggilan tetap ada |
 | Sepupu satu | 2 + 2 = 4 | Disembunyikan di jodoh |
 | Kakek bersaudara | 3 + 3 = 6 | Boleh tampil, dengan penjelasan hubungan |
 | Sepupu tingkat tiga | 4 + 4 = 8 | Boleh tampil, dengan penjelasan hubungan |
@@ -521,109 +500,99 @@ Konfirmasi lajang berlaku 180 hari. Fitur jodoh di satu kota terbuka saat ada mi
 
 | Bagian | Pilihan | Alasan |
 | --- | --- | --- |
-| Web | Next.js 16 dan TypeScript | Satu kode untuk HP dan desktop, mudah dicari kontributornya |
-| Database | PostgreSQL | Versi 18. Dengan sejuta orang buatan, jarak saudara dua orang dihitung dalam 10 milidetik, jadi database khusus belum perlu |
-| Server dan file | Satu VPS kecil di pusat data Indonesia, dengan cadangan terus-menerus di tempat terpisah (O4) | Muat di batas Rp1 juta per bulan dan data tersimpan di Indonesia. Dipindah ke server lebih besar bila pengguna bertambah |
-| Peta | MapLibre dengan data OpenStreetMap, disimpan sebagai satu file PMTiles di server sendiri | Terbuka, tanpa biaya per tampilan dari penyedia peta besar |
-| Email | Amazon SES wilayah Jakarta sebagai usulan | Permintaan verifikasi bergantung pada email yang masuk ke kotak utama |
+| Web | Next.js 16 dan TypeScript | Satu kode untuk HP dan komputer, mudah dicari kontributornya |
+| Database | PostgreSQL 18, SQL langsung | Dengan sejuta orang buatan, jarak saudara dua orang dihitung dalam 10 milidetik |
+| Server | Satu VPS kecil di Indonesia, dengan Docker | Muat di batas biaya dan data tersimpan di Indonesia |
+| Alamat dan HTTPS | Caddy. Sertifikat marga dipasang saat alamatnya pertama kali dibuka | Penerbit sertifikat membatasi 50 alamat baru per minggu, jadi aplikasi mengizinkan paling banyak 45 |
+| Email | Kotak surat di penyedia domain lebih dulu. Pindah ke layanan email massal bila jumlahnya bertambah | Biaya awal kecil |
 | Login | Better Auth | Kode email dan Google tersedia, dan data login tetap di database sendiri |
-| Tugas terjadwal | pg-boss | Pengingat dan penghapusan otomatis berjalan di PostgreSQL yang sama |
-| Isi situs | Payload | Halaman admin, riwayat, dan terjemahan untuk M22 tidak perlu dibuat dari nol |
-| Chat terenkripsi | matrix-sdk-crypto-wasm atau OpenMLS | Keduanya sudah diaudit. Dipilih setelah percobaan 2 minggu di iPhone dan Android |
+| Tugas terjadwal | pg-boss | Pengingat dan penghapusan berjalan di database yang sama |
+| Peta | MapLibre dengan data OpenStreetMap | Terbuka, tanpa biaya per tampilan |
+| Chat terenkripsi | matrix-sdk-crypto-wasm atau OpenMLS | Dipilih setelah percobaan 2 minggu di iPhone dan Android |
 
-**Kode server tahap awal** sudah dibuat pada 31 Desember 2026: login, pohon, verifikasi, kode keluarga, pernikahan, unduh data, dan hapus akun. Status tiap fungsi ada di `STATUS.md` di dalam paket kode. Kodenya memakai SQL langsung, jadi Drizzle belum diperlukan.
-
-Kode dibuka dengan lisensi AGPL-3.0. Data, kunci rahasia, domain, dan aturan deteksi penipuan tetap tertutup. Kontributor memakai data buatan, tidak pernah data asli. Hitungan bab 8 ditulis terpisah dari tampilan supaya bisa diuji otomatis.
+Data, kunci rahasia, dan aturan deteksi penipuan tetap tertutup. Kontributor memakai data buatan. Aturan bab 8 ditulis terpisah dari tampilan supaya bisa diuji otomatis. Alasan dan hasil ukurnya ada di Tinjauan teknis.
 
 ## 10. Data
 
 | Tabel | Isi utama | Aturan |
 | --- | --- | --- |
-| akun | email, bahasa, peran, tanggal lahir | Satu email satu akun |
-| orang | tahun lahir, hidup atau wafat, kota, status izin | Satu akun terhubung ke satu orang |
-| nama\_orang | bentuk nama, bahasa, karakter, ejaan | Satu orang bisa punya banyak nama |
-| marga, ejaan\_marga | karakter, alamat web, ejaan | Satu ejaan bisa mengarah ke beberapa marga |
-| hubungan\_anak | orang tua, anak, jenis hubungan | Tidak boleh berputar |
-| pernikahan | dua orang, mulai, berakhir, konfirmasi | Aktif setelah kedua pihak setuju |
-| permintaan\_verifikasi | pengirim, penerima, hubungan, status, waktu email | Satu permintaan aktif per pasangan orang |
-| pengakuan | pemohon, pengaku, jenis, waktu, dicabut | Satu orang satu pengakuan |
-| konfirmasi\_lajang | orang, pengaku, berlaku sampai | Butuh dua yang masih berlaku |
-| profil\_jodoh | foto, cerita, pilihan semarga | Terpisah dari data silsilah. Menyimpan tujuan, jawaban poligami, persetujuan istri, dan agama bila diisi |
-| koneksi, pesan, blokir | dua orang, jenis, status | Isi pesan tersimpan terenkripsi dan dihapus saat akun dihapus |
+| akun | tanggal lahir, bahasa, peran, kode keluarga | Satu email satu akun |
+| orang | nama, nama panggilan, tahun lahir, hidup atau wafat, marga, kota, izin | Satu akun terhubung ke satu orang |
+| hubungan_anak | orang tua, anak, jenis hubungan | Tidak boleh berputar |
+| pernikahan, permintaan_nikah | dua orang, tanggal, status | Aktif setelah kedua pihak setuju |
+| undangan | orang, pengundang, masa berlaku | Hanya sidik tautannya yang disimpan |
+| permintaan, pengakuan | pemohon, penerima, jawaban, waktu | Satu orang satu pengakuan |
+| marga, marga_ikut | alamat, nama, siapa yang ikut, kapan terbuka | Satu orang dihitung sekali per marga |
+| cerita | marga, penulis, isi, sumber, penyetuju, waktu tayang | Penyetuju bukan penulisnya. Ikut terhapus saat penulis menghapus akun |
+| marga_publik, marga_kota, marga_sambung, cerita_tayang | angka yang sudah dibulatkan dan cerita yang tayang | Halaman publik hanya bisa membaca bagian ini |
 | persetujuan | tujuan, versi teks, waktu, ditarik | Tidak bisa ditimpa |
-| laporan, jejak\_audit | pelaku, tindakan, alasan, waktu | Tidak bisa dihapus petugas |
-| orang\_sama | dua catatan orang, penyetuju, waktu, dibatalkan | Penggabungan B10 dicatat di sini. Data kedua orang tidak dilebur, jadi bisa dipisah lagi |
-| daftar\_hapus | nomor data, jenis, waktu | Tanpa nama. Dijalankan lagi setiap cadangan dipulihkan |
-| angka\_publik | marga, kota, jumlah yang sudah dibulatkan | Dihitung sekali sehari. Halaman publik hanya membaca tabel ini dan isi situs |
-| perangkat, kunci\_publik | akun, perangkat, kunci publik, cadangan kunci terenkripsi | Kunci rahasia dan kode pemulihan tidak pernah dikirim ke server |
+| riwayat | perubahan data, isi lama dan baru | Dikosongkan saat orangnya dihapus |
+| jejak_petugas, daftar_hapus | tindakan petugas, nomor data yang dihapus | Tidak bisa dihapus petugas. Daftar hapus dijalankan setiap cadangan dipulihkan |
+| surat | antrean email | Isi dikosongkan setelah terkirim |
 
-Bila email gagal terkirim, sistem mencoba 3 kali, lalu pengirim melihat “Email tidak sampai” dan bisa membagikan tautan. Permintaan tetap ada di aplikasi.
+Tabel untuk nama dalam beberapa bentuk, status lajang, profil jodoh, chat, laporan, dan penggabungan pohon dibuat bersama fiturnya.
+
+Bila email gagal terkirim, sistem mencoba 3 kali. Permintaannya tetap ada di aplikasi, dan pengirim bisa membagikan tautannya sendiri.
 
 ## 11. Tampilan
 
-- Hangat dan modern, terasa seperti aplikasi sosial, bukan arsip. Bahasa santai dan sopan.
-- Satu tema latar malam di semua halaman. Titik penuh berarti terverifikasi, lingkaran kosong belum, dan kuning untuk hal penting atau yang bisa diklik. Status selalu disertai kata, tidak hanya bentuk atau warna.
-- Kotak kosong di pohon tampil biasa, tanpa tanda tanya atau kata “tidak diketahui”.
-- Setiap halaman kosong memberi satu langkah berikutnya, misalnya “Tambah ibu”.
-- Huruf minimal 16 px di HP, karena orang tua dan kakek nenek ikut memakai.
+- Hangat dan modern, tidak terasa seperti arsip. Bahasanya santai dan sopan.
+- Satu tema latar malam. Titik penuh berarti sudah, lingkaran kosong berarti belum, dan kuning untuk hal penting atau yang bisa diklik. Status selalu disertai kata.
+- Kotak kosong di pohon tampil sebagai ajakan, misalnya “Tambah ibu”, tanpa tanda tanya.
+- Setiap halaman kosong memberi satu langkah berikutnya.
+- Huruf isi minimal 16 px di HP, dan tombol minimal 44 px, karena kakek nenek ikut memakai.
+- Situs tidak menyebut siapa pembuatnya. Yang ditulis hanya tujuannya.
 
 ## 12. Mutu dan keamanan
 
-- Halaman utama tampil dalam 3 detik di HP menengah dengan jaringan 4G.
-- Data dienkripsi saat dikirim dan disimpan. Enkripsi chat memakai pustaka terbuka yang sudah diaudit, tidak dibuat sendiri. Petugas wajib memakai verifikasi dua langkah.
+- Halaman depan tampil dalam 3 detik di HP menengah dengan jaringan 4G.
+- Data dienkripsi saat dikirim dan disimpan. Petugas wajib memakai verifikasi dua langkah.
 - Penilaian dampak data pribadi selesai sebelum orang di luar keluarga uji mendaftar.
-- Perubahan dicadangkan terus-menerus dan disimpan 30 hari, dengan kehilangan paling banyak 5 menit. Pemulihan diuji tiap 3 bulan, termasuk menjalankan daftar hapus (J7).
+- Perubahan dicadangkan terus-menerus dan disimpan 30 hari. Pemulihan diuji tiap 3 bulan.
 - Uji keamanan oleh pihak luar dilakukan sebelum jodoh dibuka.
-- Foto maksimal 5 MB, dan data lokasi di dalam foto dihapus saat diunggah.
+- Foto maksimal 5 MB, dan data lokasi di dalamnya dihapus saat diunggah.
 
 ## 13. Urutan kerja
 
 Tahap berikutnya dimulai setelah semua fungsi Wajib di tahap sebelumnya lulus.
 
-1. **Fondasi dan pohon:** A1 sampai A4, A10, B1 sampai B14, B16, B18 sampai B25, J1, N1, O1 sampai O3, O5 sampai O7, O9. Diuji dengan data buatan.
-2. **Verifikasi dan privasi:** A6 sampai A9, A11, B17, C1 sampai C16, I1 sampai I5, J2 sampai J8, O4, O8. Diuji bersama keluarga uji.
-3. **Marga, peta, dan saudara jauh:** G1 sampai G12, F1 sampai F5, F7, M1 sampai M17, M19 sampai M25, N4, E9, E10, K1 sampai K9. Promosi Threads dimulai di sini, dengan daftar tunggu jodoh (E11).
-4. **Status nikah dan jodoh:** D1 sampai D8, E1 sampai E8, E12 sampai E18, E20 sampai E22, E25. Dibuka per kota setelah ambang tercapai.
-5. **Tambahan:** A5, E19, E23, E24, F6, H1, H2, M18, N2, N3, lalu fungsi Nanti.
-
-**Diputuskan 31 Desember 2026:**
-
-- Pembukaan dimulai dari 5 marga yang relawannya sudah siap. Marga lain bisa diajukan (G5) dan masuk antrean sampai relawannya ada.
-- Bila percobaan enkripsi chat gagal, chat (E9 dan K1 sampai K9) ditunda. Fitur lain tetap berjalan, dan pengguna bertukar kontak setelah saling setuju.
-- Dua orang yang sudah berkenalan dan ternyata saudara dekat sama-sama diberi tahu (E18).
-
-Jodoh menjadi alasan orang mendaftar sejak promosi pertama, walau baru dibuka di tahap 4. Waktu tunggu itu dipakai untuk mengisi pohon dan mengumpulkan pengakuan.
+1. **Pohon dan marga:** A1 sampai A3, B1, B3, B4, B6, B13, B14, B18 sampai B26, C1 sampai C3, C5, C6, C9 sampai C12, C14, C15, D1, G1, G3, G5, G6, G8, G13 sampai G15, J1 sampai J3, J7, M3, M5, M8, M10, M16, M25, M26, O1 sampai O3, O5, O6, O9. Sebagian besar sudah berjalan di onfamilytree.com untuk masa uji. Yang belum tercatat di `STATUS.md`. Tahap ini selesai setelah satu keluarga uji memakainya dari awal sampai halaman marganya terbuka.
+2. **Siap dibuka untuk umum:** A10, A11, B5, B7 sampai B9, B11, B12, B16, B17, C4, C7, C8, C13, C16, G7, I1 sampai I5, J4 sampai J6, J8, M4, M17, M21 sampai M23, M27, N1, O4, O7, O8. Pendaftaran umum baru dibuka setelah semua ini lulus, kebijakan privasi diperiksa konsultan hukum, dan pemulihan cadangan sudah dicoba.
+3. **Seluruh dunia:** A4, A6 sampai A9, B2, B10, E9, E10, F1 sampai F5, F7, G2, K1 sampai K9, M1, M6, M7, M9, M24, N4. Enam bahasa, akun remaja, galaksi, peta, saudara jauh, dan chat.
+4. **Status nikah dan jodoh:** D2 sampai D8, E1 sampai E8, E11 sampai E18, E20 sampai E22, E25. Dibuka per kota setelah ambang di bab 8 tercapai. Sebelum itu tersedia sebagai daftar tunggu.
+5. **Tambahan:** semua fungsi Diinginkan, lalu fungsi Nanti.
 
 ## 14. Selesai jika
 
-- Semua fungsi Wajib lulus dan statusnya tercatat di `STATUS.md`.
+- Semua fungsi Wajib lulus dan keadaannya tercatat di `STATUS.md`.
 - Semua contoh di bab 8 cocok lewat uji otomatis.
-- Keempat alur di bab 7 berjalan di Android dan iPhone.
-- Email verifikasi masuk ke kotak utama Gmail, bukan spam.
+- Semua alur di bab 7 berjalan di Android dan iPhone.
+- Email masuk ke kotak utama Gmail, bukan spam.
 - Panduan menjalankan aplikasi dan panduan relawan tersedia.
 
 ## 15. Sumber aturan
 
-Bagian ini bukan nasihat hukum. Konsultan hukum perlu memeriksanya sebelum pengguna umum mendaftar. Semua dicek 30 Desember 2026.
+Bagian ini bukan nasihat hukum. Konsultan hukum perlu memeriksanya sebelum pendaftaran umum dibuka. Yang punya tautan dicek 30 Desember 2026.
 
 | Aturan | Dampak ke aplikasi | Sumber |
 | --- | --- | --- |
 | PP 33/2026, berlaku 16 Januari 2027 | Anak harus dikenali, dan izin orang tua harus diverifikasi | [Katadata](https://katadata.co.id/finansial/makro/6a9979b7c5745/pp-pelindungan-data-pribadi-berlaku-januari-2027-ini-aturan-baru-data-anak) |
-| PP 33/2026, hak pengguna | Permintaan akses, salinan, dan tarik izin dipenuhi dalam 3 x 24 jam. Denda sampai 2% pendapatan tahunan | [SIP Law Firm](https://siplawfirm.id/resources/pp-33-2026-pelindungan-data-pribadi) |
+| PP 33/2026, hak pengguna | Permintaan akses, salinan, dan tarik izin dipenuhi dalam 3 x 24 jam. Nama panggilan di B26 perlu diuji terhadap hak hapus ini. Denda sampai 2% pendapatan tahunan | [SIP Law Firm](https://siplawfirm.id/resources/pp-33-2026-pelindungan-data-pribadi) |
 | UU Perkawinan Pasal 8 | Hubungan yang dilarang menikah harus disembunyikan | [Hukumonline](https://www.hukumonline.com/klinik/a/pasal-8-uu-perkawinan-tentang-perkawinan-yang-dilarang-lt66f36a81527b4/) |
 | UU Perkawinan Pasal 5 | Poligami perlu izin pengadilan. Persetujuan istri disyaratkan, dengan pengecualian tertentu | [Hukumonline](https://www.hukumonline.com/berita/a/simak-begini-prosedur-poligami-yang-sah-lt60d1e6bc38a3f?page=all) |
 | PP 17/2025 tentang pelindungan anak di platform digital | Akun remaja: batas usia, verifikasi usia, dan izin orang tua. Wajib dicek sebelum akun remaja dibuka | Belum terverifikasi |
 | Pendaftaran penyelenggara sistem elektronik | Kemungkinan wajib daftar sebelum dibuka untuk umum | Belum terverifikasi |
-| Aturan negara lain, misalnya Tiongkok | Berlaku bila ada pengguna di sana, termasuk soal akses situs | Belum terverifikasi |
+| Aturan data pribadi negara lain | Berlaku bila ada pengguna di sana | Belum terverifikasi |
 
-Dasar penjelasan 3 generasi: [KUH Perdata Tiongkok Pasal 1048](https://www.chinajusticeobserver.com/law/x/civil-code-of-china-part-v-marriage-and-family-20200528/enchn), [cara menghitung generasi](https://blogs.loc.gov/law/2017/08/how-degrees-of-kinship-are-calculated-under-chinese-law/) dari Library of Congress, dan [risiko kesehatan sepupu satu](https://washington.edu/news/2002/04/03/first-cousins-face-lower-risk-of-having-children-with-genetic-conditions-than-is-widely-perceived) dari University of Washington.
+Dasar patokan 3 generasi: [cara menghitung generasi](https://blogs.loc.gov/law/2017/08/how-degrees-of-kinship-are-calculated-under-chinese-law/) dari Library of Congress dan [risiko kesehatan sepupu satu](https://washington.edu/news/2002/04/03/first-cousins-face-lower-risk-of-having-children-with-genetic-conditions-than-is-widely-perceived) dari University of Washington.
 
-## Asumsi dan pertanyaan terbuka
+## Pertanyaan terbuka
 
 | Pertanyaan | Penjawab | Dampak |
 | --- | --- | --- |
-| Siapa 10 orang pertama dari keluarga uji yang ikut uji coba? | Pengelola | Tahap 2 tidak bisa mulai |
-| Siapa relawan dan moderator pertama, dan apakah dibayar? | Pengelola | Verifikasi dan laporan menumpuk |
-| Kapan batas Rp1 juta per bulan boleh dinaikkan? | Pengelola | Pilihan server dan email |
-| 5 marga mana yang dibuka pertama, dan siapa relawan di tiap marga? | Pengelola | Jumlah relawan dan data awal |
-| Apakah dasar hukum mencatat kerabat yang belum setuju, menolak, atau menghapus akun dengan nama panggilan sudah cukup? | Konsultan hukum | Batas 1 tahun bisa jadi harus dipersingkat, dan nama panggilan bisa jadi harus dihapus bila orangnya meminta |
+| Siapa saja keluarga uji pertama? | Pengelola | Tahap 1 tidak bisa dinyatakan selesai |
+| 5 marga mana yang diajak pertama, dan siapa yang memulai di tiap marga? | Pengelola | Tujuan 2 tidak bisa dikejar |
+| Siapa relawan dan moderator pertama? | Pengelola | Orang pertama di setiap keluarga tidak bisa terverifikasi, dan laporan tidak ada yang memeriksa |
+| Bolehkah nama panggilan orang yang menolak atau menghapus akun tetap disimpan? | Konsultan hukum | Bila tidak, B26 dan J3 kembali menjadi kotak tanpa nama |
+| Bolehkah kerabat yang belum menjawab dicatat sampai 1 tahun? | Konsultan hukum | Batasnya bisa jadi harus dipersingkat |
+| Apakah contoh marga per suku di halaman depan sudah benar? | Orang dari tiap suku | Salah kelompok bisa menyinggung |

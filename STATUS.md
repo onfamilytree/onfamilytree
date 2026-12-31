@@ -23,9 +23,10 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | J1 | Sebagian | Persetujuan silsilah tercatat, halaman izinnya belum ada |
 | J2, J3, J7 | Lulus | |
 | M5, O2 | Lulus | |
-| G1, G8, M10, M11, M12 | Lulus | Halaman terbuka saat orang kelima dari satu keluarga dekat ikut. Dari orang ketiga masuk daftar tunggu |
+| G1, G5, G8, G14, G15, M10 | Lulus | Halaman terbuka saat orang kelima dari satu keluarga dekat ikut. Dari orang ketiga masuk daftar tunggu |
 | G3 | Lulus sebagian | Terdaftar, terverifikasi, dan kota, dengan pembulatan. Dihitung ulang saat ada yang ikut dan setiap malam |
-| G13, M20 | Lulus | Tayang setelah satu orang lain setuju |
+| G13 | Lulus | Tayang setelah satu orang lain setuju |
+| M3, M8 | Lulus sebagian | Pencarian marga dan halaman depan berjalan. Ejaan yang berhubungan belum ada |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O5 | Belum diuji | |
