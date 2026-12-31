@@ -42,6 +42,8 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | F1, F2, F3, F5, F7 | Lulus | |
 | F4 | Lulus sebagian | Setelah diterima yang terbuka baru kontak, karena chat belum ada |
 | M4, M22 | Lulus sebagian | Tulisan dan marga galaksi diatur admin di Ruang petugas. Kalimat halaman lain masih di kode |
+| D2, D3, D4, D7, E1 sampai E8, E11, E16, E17, E18, E20, E21, E22 | Lulus | Dibuat dan diuji, tetapi dimatikan. Admin menyalakannya di Ruang petugas setelah uji keamanan dari luar dan pemeriksaan hukum. Karena chat belum ada, yang terbuka setelah saling setuju adalah kontak |
+| D6, E25 | Lulus sebagian | Pernikahan dengan orang yang tercatat wafat tidak dihitung lagi, dan foto buram dari server. Akta kematian dan rencana bertemu belum |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O4 | Lulus sebagian | Cadangan harian disimpan 14 hari di server yang sama, dan pemulihannya sudah dilatih di komputer uji. Salinan di luar server belum ada, jadi data hilang bisa sampai satu hari |
@@ -49,4 +51,4 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
 
-Belum dibuat di server: enam bahasa, chat, akun remaja, status lajang dan cerai, jodoh, ejaan marga, jaring di alamat marga, notifikasi HP, dan cadangan di luar server.
+Belum dibuat di server: enam bahasa, chat terenkripsi, akun remaja, cerai lewat akta (D5), pernikahan lebih dari satu (D8, E12 sampai E15), ejaan marga, jaring di alamat marga, notifikasi HP, dan cadangan di luar server.

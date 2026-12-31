@@ -7,15 +7,15 @@ import { beri } from './kabar.ts';
 import { rapikan } from './nikah.ts';
 import { kosongkan, type Pelaku } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
-export type Alasan = 'ancaman' | 'uang' | 'palsu' | 'lain';
+export type Alasan = 'ancaman' | 'uang' | 'palsu' | 'sudah_menikah' | 'lain';
 const wajib = (p: Pelaku, ...peran: string[]) => { if (!peran.includes(p.peran)) throw tidakAda(); };
 /** I5: setiap berkas yang dibuka petugas tercatat dengan alasannya, dan catatannya tidak bisa dihapus. */
 const jejak = (k: Klien, p: Pelaku, tindakan: string, berkas: string, alasan: string) => k.query('insert into jejak_petugas (akun_id, tindakan, berkas, alasan) values ($1,$2,$3,$4)', [p.akun, tindakan, berkas, alasan]);
 const NOMOR = (n: string | number) => 'L-' + String(n).padStart(5, '0');
 
-export async function lapor(p: Pelaku, d: { jenis: 'orang' | 'cerita' | 'permintaan'; sasaran: string; alasan: Alasan; isi?: string }) {
+export async function lapor(p: Pelaku, d: { jenis: 'orang' | 'cerita' | 'permintaan' | 'jodoh'; sasaran: string; alasan: Alasan; isi?: string }) {
   return transaksi(async (k) => {
-    const q = { orang: 'select akun_id from orang where id=$1 and id <> $2 and (id in (select jangkauan($2, 14)) or exists (select 1 from bisa_ditemukan t where t.orang=orang.id) or exists (select 1 from kenalan n where n.dari=orang.id and n.ke=$2))', cerita: 'select o.akun_id from cerita c join orang o on o.id=c.penulis where c.id=$1 and (exists (select 1 from marga_ikut i where i.slug=c.slug and i.orang=$2) or exists (select 1 from cerita_tayang t where t.id=c.id))', permintaan: 'select o.akun_id from permintaan m join orang o on o.id=m.pemohon where m.id=$1 and m.penerima=$2' }[d.jenis];
+    const q = { orang: 'select akun_id from orang where id=$1 and id <> $2 and (id in (select jangkauan($2, 14)) or exists (select 1 from bisa_ditemukan t where t.orang=orang.id) or exists (select 1 from kenalan n where n.dari=orang.id and n.ke=$2))', cerita: 'select o.akun_id from cerita c join orang o on o.id=c.penulis where c.id=$1 and (exists (select 1 from marga_ikut i where i.slug=c.slug and i.orang=$2) or exists (select 1 from cerita_tayang t where t.id=c.id))', permintaan: 'select o.akun_id from permintaan m join orang o on o.id=m.pemohon where m.id=$1 and m.penerima=$2', jodoh: "select o.akun_id from jodoh_profil j join orang o on o.id=j.orang where j.id=$1 and j.orang<>$2 and exists (select 1 from fitur where nama='jodoh' and nyala) and exists (select 1 from jodoh_profil a where a.orang=$2)" }[d.jenis];
     const s = await k.query(q, [d.sasaran, p.orang]); if (!s.rowCount) throw tidakAda();
     await jaga(k, 'lapor:' + p.akun, 10, 1440, 'Kamu sudah mengirim 10 laporan hari ini. Coba lagi besok.');
     const n = (await k.query('insert into laporan (pelapor, terlapor, jenis, sasaran, alasan, isi) values ($1,$2,$3,$4,$5,$6) returning nomor', [p.akun, s.rows[0].akun_id, d.jenis, d.sasaran, d.alasan, d.isi ?? ''])).rows[0].nomor;
@@ -44,6 +44,7 @@ export async function putuskanLaporan(p: Pelaku, id: string, putusan: 'abaikan' 
     if (l.terlapor === p.akun || l.pelapor === p.akun) throw new Galat(403, 'BERKAS_SENDIRI', 'Laporan ini menyangkut kamu, jadi petugas lain yang memutuskan.');
     if (putusan === 'bekukan') { if (!l.terlapor) throw new Galat(422, 'TANPA_AKUN', 'Orang ini tidak punya akun.'); const r = (await k.query('select peran from akun where id=$1', [l.terlapor])).rows[0]; if (r.peran === 'admin' && p.peran !== 'admin') throw tidakAda(); await bekukan(k, l.terlapor); }
     if (l.jenis === 'cerita') { if (putusan === 'abaikan') await k.query('update cerita set ditahan=null where id=$1 and not exists (select 1 from laporan where sasaran=$1 and id<>$2 and diputus is null)', [l.sasaran, id]); else await k.query('delete from cerita where id=$1', [l.sasaran]); }
+    if (l.jenis === 'jodoh' && putusan !== 'abaikan') await k.query('delete from jodoh_profil where id=$1', [l.sasaran]);
     await k.query('update laporan set diputus=now(), putusan=$2, oleh=$3 where id=$1', [id, putusan, p.akun]); await jejak(k, p, 'putuskan: ' + putusan, id, alasan);
     await beri(k, l.pelapor, `Laporanmu ${NOMOR(l.nomor)} sudah diperiksa.`, '', 'laporan:' + id); return { tercatat: true };
   });
