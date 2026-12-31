@@ -137,7 +137,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | B23 | Jalur ke saudara jauh | Memilih seseorang menyalakan garis dari pengguna ke leluhur bersama lalu ke orang itu, dengan sebutan dan jumlah langkahnya. Contoh: “Kakek kalian bersaudara. Jaraknya 6 langkah”. Orang yang belum setuju tampil dengan nama panggilan untuk keluarga dekatnya, dan “Belum ditampilkan” untuk yang lain | Wajib |
 | B24 | Cari nama di pohon | Memilih hasil membuka generasi yang diperlukan dan memusatkan pohon ke orang itu. Nama orang yang belum setuju tidak muncul di hasil | Wajib |
 | B25 | Kode keluarga | Setiap akun punya satu kode 8 huruf dan angka yang tidak pernah sama, misalnya 4H7K-9Q2M. Kode dipakai untuk menunjuk pasangan atau kerabat yang tepat. Sebelum memilih, pengguna melihat nama, tahun lahir, kota, dan orang tuanya. Percobaan ke-21 dalam satu jam ditolak | Wajib |
-| B26 | Kerabat yang menolak tetap ada di pohon | Yang tampil hanya nama panggilan, hubungan, dan “belum terverifikasi”. Yang melihatnya hanya orang tua, kakek nenek, anak, cucu, saudara, paman, bibi, keponakan, sepupu, dan pasangan. Ia bisa memilih nama panggilannya saat menolak. Namanya tidak muncul di pencarian, peta, jodoh, halaman marga, dan unduhan, dan tidak ada yang bisa menghubunginya atau mendapat kabar tentangnya lewat aplikasi. Anak di bawah 18 tahun tidak bisa diundang | Wajib |
+| B26 | Kerabat yang menolak atau menghapus akun tetap ada di pohon | Yang tampil hanya nama panggilan, hubungan, dan “belum terverifikasi”. Yang melihatnya hanya orang tua, kakek nenek, anak, cucu, saudara, paman, bibi, keponakan, sepupu, dan pasangan. Ia bisa memilih nama panggilannya saat menolak atau menghapus akun. Namanya tidak muncul di pencarian, peta, jodoh, halaman marga, dan unduhan, dan tidak ada yang bisa menghubunginya atau mendapat kabar tentangnya lewat aplikasi. Anak di bawah 18 tahun tidak bisa diundang | Wajib |
 
 **Isi data dan profil kenangan**
 
@@ -312,7 +312,7 @@ Promosi tidak menjanjikan bebas penipuan. Verifikasi keluarga mempersulit akun p
 | --- | --- | --- | --- |
 | J1 | Bukti persetujuan | Tersimpan versi teks, waktu, dan tujuan untuk tiap izin. Izin jodoh terpisah dari izin silsilah | Wajib |
 | J2 | Unduh data sendiri | File JSON dan GEDCOM tersedia paling lambat 3 x 24 jam setelah identitas dicek | Wajib |
-| J3 | Tarik izin dan hapus akun | Data hilang paling lambat 3 x 24 jam, termasuk nama panggilan. Pohon menyisakan kotak kosong tanpa nama | Wajib |
+| J3 | Tarik izin dan hapus akun | Akun, email, nama lengkap, dan data lain hilang paling lambat 3 x 24 jam. Bila orang itu belum tersambung ke kerabat lain yang punya akun, namanya hilang seluruhnya. Bila sudah tersambung, nama panggilannya tetap ada mengikuti B26. Hal ini diberitahukan saat mendaftar dan sebelum akun dihapus | Wajib |
 | J4 | Sembunyi dari orang tertentu | Bisa dipilih untuk kerabat tertentu atau semua orang. Mereka tidak bisa menemukan akun, kota, atau statusnya, dan tidak mendapat tanda bahwa mereka disembunyikan. Pilihan ini juga ditawarkan di halaman undangan sebelum orang itu menyetujui apa pun | Wajib |
 | J5 | Penanganan kebocoran | Simulasi menghasilkan daftar orang terdampak dan draf pemberitahuan dalam 24 jam | Wajib |
 | J6 | Hapus nama tanpa akun | Orang yang dicatat orang lain bisa meminta namanya dihapus tanpa membuat akun. Ia mendapat nomor permintaan, dan permintaan selesai paling lambat 3 x 24 jam setelah identitas dicek | Wajib |
@@ -626,4 +626,4 @@ Dasar penjelasan 3 generasi: [KUH Perdata Tiongkok Pasal 1048](https://www.china
 | Siapa relawan dan moderator pertama, dan apakah dibayar? | Pengelola | Verifikasi dan laporan menumpuk |
 | Kapan batas Rp1 juta per bulan boleh dinaikkan? | Pengelola | Pilihan server dan email |
 | 5 marga mana yang dibuka pertama, dan siapa relawan di tiap marga? | Pengelola | Jumlah relawan dan data awal |
-| Apakah dasar hukum mencatat kerabat yang belum setuju sudah cukup? | Konsultan hukum | Batas 1 tahun bisa jadi harus dipersingkat |
+| Apakah dasar hukum mencatat kerabat yang belum setuju, menolak, atau menghapus akun dengan nama panggilan sudah cukup? | Konsultan hukum | Batas 1 tahun bisa jadi harus dipersingkat, dan nama panggilan bisa jadi harus dihapus bila orangnya meminta |

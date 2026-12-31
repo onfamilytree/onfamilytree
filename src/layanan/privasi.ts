@@ -26,19 +26,24 @@ export function gedcom(t: Awaited<ReturnType<typeof pohon>>): string {
   F.forEach((f, i) => { b.push(`0 @F${i + 1}@ FAM`); const w = f.o.find((x) => jk.get(x) === 'P'), h = f.o.find((x) => x !== w); if (h) b.push(`1 HUSB ${no.get(h)}`); if (w) b.push(`1 WIFE ${no.get(w)}`); f.a.forEach((x) => b.push(`1 CHIL ${no.get(x)}`)); });
   return [...b, '0 TRLR', ''].join('\r\n');
 }
-export async function hapusAkun(p: Pelaku) {
+/** Tersambung berarti ada kerabat lain yang punya akun di pohon yang sama. */
+export const terhubung = async (k: Klien, orang: string) => !!(await k.query('select 1 from orang where id in (select jangkauan($1, 14)) and id <> $1 and akun_id is not null limit 1', [orang])).rowCount;
+/** J3: akun, email, dan data lengkap selalu hilang. Kalau sudah tersambung ke keluarga, nama panggilannya tetap ada untuk keluarga dekat (B26). */
+export async function hapusAkun(p: Pelaku, panggilan?: string) {
   return transaksi(async (k) => {
     const email = (await k.query('select email from "user" where id=$1', [p.akun])).rows[0]?.email;
+    const tetap = await terhubung(k, p.orang);
+    if (tetap && panggilan) await k.query('update orang set panggilan=$2 where id=$1', [p.orang, panggilan]);
     await k.query('delete from cerita where penulis=$1', [p.orang]);
     const marga = (await k.query('delete from marga_ikut where orang=$1 returning slug', [p.orang])).rows;
-    await kosongkan(k, p.orang, 'tolak', true);
+    await kosongkan(k, p.orang, 'tolak', !tetap);
     for (const m of marga) await segarkan(k, m.slug);
-    await k.query('update orang set jk=null where id=$1', [p.orang]);
+    if (!tetap) await k.query('update orang set jk=null where id=$1', [p.orang]);
     await k.query('update riwayat set akun_id=null where akun_id=$1', [p.akun]);
     if (email) { await k.query('delete from surat where ke=$1', [email]); await k.query('delete from verification where identifier like $1', ['%' + email.replace(/[\\%_]/g, '\\$&')]); }
     await k.query("insert into daftar_hapus (jenis, nomor) values ('akun',$1) on conflict do nothing", [p.akun]);
     await k.query('delete from "user" where id=$1', [p.akun]);
-    return { terhapus: true };
+    return { terhapus: true, panggilanTetapAda: tetap };
   });
 }
 /** Wajib dijalankan setelah cadangan dipulihkan dan sebelum aplikasi dibuka (J7). `nomor` diambil dari salinan daftar hapus terbaru. */

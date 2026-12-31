@@ -18,7 +18,7 @@ const jawab = (isi: unknown, status = 200, h: Record<string, string> = {}) => Re
 type Konteks = { akun: string; pelaku: () => Promise<P.Pelaku>; isi: <T extends z.ZodType>(s: T) => Promise<z.infer<T>>; url: URL };
 const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST profil': async (c) => P.daftar(c.akun, await c.isi(z.object({ nama, lahir: z.iso.date(), jk, marga: z.string().trim().max(60).optional(), kota: z.string().trim().max(80).optional(), undangan: z.string().max(80).optional(), versiTeks: z.string().min(1).max(20) }))),
-  'GET aku': async (c) => { const p = await c.pelaku(); const k = (await kolamApp().query('select kode from akun where id=$1', [p.akun])).rows[0].kode; return { orang: p.orang, peran: p.peran, kode: N.tulis(k), verifikasi: await V.keadaan(kolamApp(), p.orang) }; },
+  'GET aku': async (c) => { const p = await c.pelaku(); const k = (await kolamApp().query('select kode from akun where id=$1', [p.akun])).rows[0].kode; return { orang: p.orang, peran: p.peran, kode: N.tulis(k), terhubung: await R.terhubung(kolamApp(), p.orang), verifikasi: await V.keadaan(kolamApp(), p.orang) }; },
   'GET pohon': async (c) => { const p = await c.pelaku(); return P.pohon(kolamApp(), p, id.parse(c.url.searchParams.get('pusat') ?? p.orang), z.coerce.number().int().min(1).max(12).parse(c.url.searchParams.get('naik') ?? 2)); },
   'POST orang': async (c) => P.tambah(await c.pelaku(), await c.isi(z.object({ relasi: z.enum(['ayah', 'ibu', 'anak', 'saudara', 'pasangan']), terhadap: id, nama, jk: jk.optional(), lahirTahun: tahun.optional(), wafat: z.boolean().optional(), marga: z.string().trim().max(60).optional(), lewat: z.enum(['kandung', 'seayah', 'seibu']).optional(), pasangan: id.optional(), jenis: z.enum(['kandung', 'tiri', 'angkat']).optional() }))),
   'PATCH orang/:': async (c, x) => { const { versi, ...d } = await c.isi(z.object({ versi: z.number().int(), nama: nama.optional(), lahirTahun: tahun.nullable().optional(), wafat: z.boolean().optional(), kota: z.string().trim().max(80).nullable().optional(), marga: z.string().trim().max(60).nullable().optional() })); return P.ubah(await c.pelaku(), x, versi, d); },
@@ -42,7 +42,7 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'GET relawan': async (c) => V.antrean(kolamApp(), await c.pelaku()),
   'POST relawan/:': async (c, x) => { const d = await c.isi(z.object({ setuju: z.boolean(), alasan })); return V.akuiRelawan(await c.pelaku(), x, d.setuju, d.alasan); },
   'GET data': async (c) => R.unduh(kolamApp(), await c.pelaku()),
-  'DELETE akun': async (c) => R.hapusAkun(await c.pelaku()),
+  'DELETE akun': async (c) => R.hapusAkun(await c.pelaku(), (await c.isi(z.object({ panggilan: z.string().trim().min(1).max(40).optional() }))).panggilan),
 };
 const isiJson = (r: Request) => async <T extends z.ZodType>(s: T) => { const t = await r.text(); if (t.length > 20_000) throw new Galat(413, 'TERLALU_BESAR', 'Isian terlalu panjang.'); let j: unknown; try { j = JSON.parse(t || '{}'); } catch { throw new Galat(400, 'ISIAN', 'Isian tidak bisa dibaca.'); } return s.parse(j) as z.infer<T>; };
 
