@@ -1,0 +1,41 @@
+x-app: &app
+  build: .
+  image: onfamilytree
+  restart: unless-stopped
+  environment: &env
+    SITUS_URL: ${SITUS_URL}
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?isi di .env}
+    DATABASE_URL: postgres://oft_app:${SANDI_APP:?isi di .env}@db:5432/oft
+    DATABASE_PUBLIK_URL: postgres://oft_publik:${SANDI_PUBLIK:?isi di .env}@db:5432/oft
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment: { POSTGRES_PASSWORD: "${SANDI_ADMIN:?isi di .env}", POSTGRES_DB: oft }
+    volumes: [data:/var/lib/postgresql]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d oft"], interval: 5s, retries: 20 }
+  pasang:
+    <<: *app
+    restart: "no"
+    command: npm run db
+    environment: { DATABASE_ADMIN_URL: "postgres://postgres:${SANDI_ADMIN}@db:5432/oft", SANDI_APP: "${SANDI_APP}", SANDI_PUBLIK: "${SANDI_PUBLIK}" }
+    depends_on: { db: { condition: service_healthy } }
+  situs:
+    <<: *app
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { pasang: { condition: service_completed_successfully } }
+  pekerja:
+    <<: *app
+    command: npm run kerja
+    environment: { <<: *env, DATABASE_ADMIN_URL: "postgres://postgres:${SANDI_ADMIN}@db:5432/oft", SMTP_URL: "${SMTP_URL:-}", SURAT_DARI: "${SURAT_DARI:-}" }
+    depends_on: { pasang: { condition: service_completed_successfully } }
+  # Menerima pengunjung, memasang sertifikat, dan meneruskan alamat internet pengunjung ke aplikasi
+  pintu:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "sertifikat:/data"]
+    depends_on: [situs]
+volumes: { data: {}, sertifikat: {} }

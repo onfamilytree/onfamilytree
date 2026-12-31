@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import * as fc from 'fast-check';
+import { gambar, kalimatJalur, susun, type DariServer } from '../src/gambar/gambar.ts';
+const o = (id: string, jk: 'L' | 'P', ortu: string[] = [], x: Partial<DariServer> = {}): DariServer => ({ id, nama: id, tersembunyi: false, jk, wafat: false, lahirTahun: null, terverifikasi: false, versi: 1, aku: id === 'Budi', ortu, ...x });
+const keluarga = [o('Wenhai', 'L'), o('Deming', 'L', ['Wenhai']), o('Deguang', 'L', ['Wenhai']), o('Hendra', 'L', ['Deming']), o('Lina', 'P'), o('Budi', 'L', ['Lina', 'Hendra']), o('Wei', 'L', ['Deguang']), o('Mei', 'P', ['Wei'])];
+describe('gambar pohon (B22, B23)', () => {
+  it('ayah dan ibu tidak tertukar walau urutannya terbalik', () => { const t = susun(keluarga, [{ a: 'Hendra', b: 'Lina' }]); expect(t.fam.me.p).toEqual(['Hendra', 'Lina']); expect(t.S.rel('Lina')[0]).toBe('Ibu'); });
+  it('jalur ke saudara jauh', () => { const t = susun(keluarga, []), g = gambar(t.S, t.fam, t.pairs, 3, 'me', 'Mei', 124); expect(kalimatJalur(t.S, t.fam, g.jalur!)).toEqual({ rantai: ['Kamu', 'Hendra', 'Deming', 'Wenhai', 'Deguang', 'Wei', 'Mei'], kalimat: 'Kakek kalian bersaudara. Jaraknya 6 langkah lewat Wenhai.' }); expect(g.emas).not.toBe(''); });
+  it('naik satu generasi membuka cabang baru', () => { const t = susun(keluarga, []); expect(Object.keys(gambar(t.S, t.fam, t.pairs, 2, 'me', '', 124).at)).not.toContain('Mei'); expect(Object.keys(gambar(t.S, t.fam, t.pairs, 3, 'me', '', 124).at)).toContain('Mei'); });
+  it('tidak ada dua orang di tempat yang sama, untuk pohon acak', () => fc.assert(fc.property(fc.array(fc.tuple(fc.nat(), fc.nat(), fc.boolean()), { minLength: 1, maxLength: 60 }), (acak) => {
+    const L: DariServer[] = [o('Budi', 'L', ['a', 'b']), o('a', 'L'), o('b', 'P')], N: { a: string; b: string }[] = []; acak.forEach(([i, j, laki], n) => { const id = 'n' + n, x = L[i % L.length]; if (j % 3 === 0 && x.ortu.length < 2 && x.id !== 'Budi') { x.ortu = [...x.ortu, id]; L.push(o(id, laki ? 'L' : 'P')); } else if (j % 7 === 0) { L.push(o(id, laki ? 'L' : 'P')); N.push({ a: x.id, b: id }); } else L.push(o(id, laki ? 'L' : 'P', [x.id])); });
+    const t = susun(L, N), at = Object.values(gambar(t.S, t.fam, t.pairs, 12, 'me', '', 124).at); for (let i = 0; i < at.length; i++) for (let k = i + 1; k < at.length; k++) if (at[i][2] === at[k][2] && Math.abs(at[i][0] - at[k][0]) < 120) return false; return true;
+  }), { numRuns: 400 }));
+});

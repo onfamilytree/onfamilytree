@@ -1,0 +1,155 @@
+import type { Klien } from '../db.ts';
+import { transaksi } from '../db.ts';
+import { Galat, tidakAda } from '../galat.ts';
+import { jenisAkun } from '../aturan/index.ts';
+import { randomBytes, createHash } from 'node:crypto';
+import { tulisSurat } from './surat.ts';
+import { kodeBaru } from './nikah.ts';
+
+export type Pelaku = { akun: string; orang: string; peran: string };
+type Baris = { id: string; akun_id: string | null; nama: string | null; jk: 'L' | 'P' | null; lahir_tahun: number | null; wafat: boolean; marga: string | null; kota: string | null; izin: string; dibuat_oleh: string | null; versi: number; terverifikasi_pada: Date | null };
+export type Simpul = { id: string; nama: string | null; tersembunyi: boolean; jk: string | null; wafat: boolean; lahirTahun: number | null; terverifikasi: boolean; versi: number; aku: boolean };
+const KOLOM = 'id, akun_id, nama, jk, lahir_tahun, wafat, marga, kota, izin, dibuat_oleh, versi, terverifikasi_pada';
+export const hariIni = () => new Date().toISOString().slice(0, 10);
+export const sidik = (t: string) => createHash('sha256').update(t).digest('hex');
+
+export async function pelaku(k: Klien, akun: string): Promise<Pelaku> {
+  const r = await k.query('select a.id akun, a.peran, a.dibekukan, o.id orang from akun a join orang o on o.akun_id = a.id where a.id = $1', [akun]);
+  if (!r.rowCount) throw new Galat(409, 'BELUM_LENGKAP', 'Isi nama dan tanggal lahirmu dulu.');
+  if (r.rows[0].dibekukan) throw new Galat(403, 'DIBEKUKAN', 'Akun ini dibekukan. Kamu bisa mengajukan banding satu kali.');
+  return { akun, orang: r.rows[0].orang, peran: r.rows[0].peran };
+}
+const anakDiBawahUmur = (o: Baris) => !o.wafat && o.lahir_tahun !== null && new Date().getUTCFullYear() - o.lahir_tahun < 18;
+
+/** Satu-satunya tempat yang memutuskan nama siapa yang boleh keluar dari server. null berarti orang itu tidak boleh terlihat sama sekali. */
+export function saring(o: Baris, p: Pelaku, ortu: string[]): Simpul | null {
+  const aku = o.id === p.orang;
+  if (!aku && anakDiBawahUmur(o) && !ortu.includes(p.orang)) return null;
+  const boleh = aku || o.wafat || o.izin === 'setuju' || (o.izin === 'belum' && o.dibuat_oleh === p.akun) || (anakDiBawahUmur(o) && ortu.includes(p.orang));
+  // B4: menunggu, menolak, dan lewat waktu harus tampak persis sama, termasuk nomor versinya
+  const sembunyi = !boleh && (o.nama !== null || ['diundang', 'tolak', 'lewat'].includes(o.izin));
+  return { id: o.id, nama: boleh ? o.nama : null, tersembunyi: sembunyi, jk: boleh || sembunyi ? o.jk : null, wafat: o.wafat, lahirTahun: boleh ? o.lahir_tahun : null, terverifikasi: boleh && !!o.terverifikasi_pada, versi: sembunyi ? 0 : o.versi, aku };
+}
+async function ambil(k: Klien, p: Pelaku, id: string, kunci = false): Promise<Baris> {
+  const r = await k.query(`select ${KOLOM} from orang where id = $1 and id in (select jangkauan($2, 14)) ${kunci ? 'for update' : ''}`, [id, p.orang]);
+  if (!r.rowCount) throw tidakAda();
+  return r.rows[0];
+}
+const ortuDari = async (k: Klien, id: string) => (await k.query('select o.id, o.jk from hubungan_anak h join orang o on o.id = h.ortu where h.anak = $1', [id])).rows as { id: string; jk: string | null }[];
+const catatRiwayat = (k: Klien, orang: string, akun: string, tindakan: string, lama: unknown, baru: unknown) => k.query('insert into riwayat (orang_id, akun_id, tindakan, lama, baru) values ($1,$2,$3,$4,$5)', [orang, akun, tindakan, lama, baru]);
+
+export async function daftar(akun: string, d: { nama: string; lahir: string; jk: 'L' | 'P'; marga?: string; kota?: string; undangan?: string; versiTeks: string }) {
+  const j = jenisAkun(d.lahir, hariIni());
+  if (d.lahir > hariIni()) throw new Galat(422, 'TANGGAL', 'Tanggal ini belum terjadi.');
+  if (j === 'ditolak') throw new Galat(422, 'USIA', 'Aplikasi ini untuk usia 13 tahun ke atas.');
+  if (j === 'remaja') throw new Galat(422, 'REMAJA', 'Usia 13 sampai 17 tahun perlu izin orang tua.');
+  return transaksi(async (k) => {
+    if ((await k.query('select 1 from akun where id = $1', [akun])).rowCount) throw new Galat(409, 'SUDAH_ADA', 'Akun ini sudah punya profil.');
+    for (let i = 0; ; i++) { const r = await k.query('insert into akun (id, lahir, kode) values ($1,$2,$3) on conflict (kode) do nothing', [akun, d.lahir, kodeBaru()]); if (r.rowCount) break; if (i > 9) throw new Error('KODE_PENUH'); }
+    await k.query("insert into persetujuan (akun_id, tujuan, versi_teks) values ($1,'silsilah',$2)", [akun, d.versiTeks]);
+    const isi = [akun, d.nama, d.jk, +d.lahir.slice(0, 4), d.marga ?? null, d.kota ?? null];
+    if (d.undangan) {
+      const u = await k.query('update undangan u set dipakai = now() from orang o where u.sidik = $1 and u.dipakai is null and u.kedaluwarsa > now() and o.id = u.orang_id and o.akun_id is null returning u.orang_id', [sidik(d.undangan)]);
+      if (!u.rowCount) throw new Galat(410, 'UNDANGAN', 'Undangan ini sudah dipakai atau kedaluwarsa. Minta undangan baru.');
+      await k.query("update orang set akun_id=$1, nama=$2, jk=$3, lahir_tahun=$4, marga=coalesce($5,marga), kota=$6, izin='setuju', versi=versi+1 where id=$7", [...isi, u.rows[0].orang_id]);
+      return { orang: u.rows[0].orang_id as string };
+    }
+    const r = await k.query("insert into orang (akun_id, nama, jk, lahir_tahun, marga, kota, izin, dibuat_oleh) values ($1,$2,$3,$4,$5,$6,'setuju',$1) returning id", isi);
+    return { orang: r.rows[0].id as string };
+  });
+}
+
+export type Baru = { relasi: 'ayah' | 'ibu' | 'anak' | 'saudara' | 'pasangan'; terhadap: string; nama: string; jk?: 'L' | 'P'; lahirTahun?: number; wafat?: boolean; marga?: string; lewat?: 'kandung' | 'seayah' | 'seibu'; pasangan?: string; jenis?: 'kandung' | 'tiri' | 'angkat' };
+export async function tambah(p: Pelaku, d: Baru) {
+  return transaksi(async (k) => {
+    await ambil(k, p, d.terhadap, true);
+    const buat = async (nama: string | null, jk: string | null) => (await k.query('insert into orang (nama, jk, lahir_tahun, wafat, marga, dibuat_oleh) values ($1,$2,$3,$4,$5,$6) returning id', [nama, jk, nama ? d.lahirTahun ?? null : null, nama ? !!d.wafat : false, nama ? d.marga ?? null : null, p.akun])).rows[0].id as string;
+    const garis = (ortu: string, anak: string) => k.query('insert into hubungan_anak (ortu, anak, jenis) values ($1,$2,$3)', [ortu, anak, d.jenis ?? 'kandung']);
+    const nikah = (a: string, b: string) => k.query('insert into pernikahan (a, b) values (least($1::uuid,$2::uuid), greatest($1::uuid,$2::uuid)) on conflict do nothing', [a, b]);
+    const ortu = await ortuDari(k, d.terhadap);
+    let id: string;
+    if (d.relasi === 'ayah' || d.relasi === 'ibu') {
+      const jk = d.relasi === 'ayah' ? 'L' : 'P', ada = ortu.find((o) => o.jk === jk);
+      if (ada) {
+        const kosong = await k.query('update orang set nama=$1, lahir_tahun=$2, wafat=$3, marga=$4, versi=versi+1, dibuat_oleh=$5 where id=$6 and nama is null and akun_id is null and izin = $7 returning id', [d.nama, d.lahirTahun ?? null, !!d.wafat, d.marga ?? null, p.akun, ada.id, 'belum']);
+        if (!kosong.rowCount) throw new Galat(409, 'SUDAH_ADA', d.relasi === 'ayah' ? 'Ayahnya sudah tercatat.' : 'Ibunya sudah tercatat.');
+        id = ada.id;
+      } else { id = await buat(d.nama, jk); await garis(id, d.terhadap); if (ortu[0]) await nikah(id, ortu[0].id); }
+    } else if (d.relasi === 'anak') {
+      id = await buat(d.nama, d.jk ?? null); await garis(d.terhadap, id);
+      if (d.pasangan) { await ambil(k, p, d.pasangan); await garis(d.pasangan, id); await nikah(d.terhadap, d.pasangan); }
+    } else if (d.relasi === 'saudara') {
+      const perlu = d.lewat === 'seayah' ? ['L'] : d.lewat === 'seibu' ? ['P'] : ortu.length ? ortu.map((o) => o.jk ?? '') : ['L', 'P'], ke: string[] = [];
+      for (const jk of perlu) { let o = ortu.find((x) => (x.jk ?? '') === jk)?.id; if (!o) { o = await buat(null, jk || null); await garis(o, d.terhadap); } ke.push(o); }
+      if (ke.length === 2) await nikah(ke[0], ke[1]);
+      id = await buat(d.nama, d.jk ?? null); for (const o of ke) await garis(o, id);
+    } else { id = await buat(d.nama, d.jk ?? null); await nikah(d.terhadap, id); }
+    await catatRiwayat(k, id, p.akun, 'tambah', null, { nama: d.nama, relasi: d.relasi });
+    return { id };
+  });
+}
+
+/** B21: orang hidup yang punya akun hanya diubah oleh dirinya. Orang wafat diubah kerabat dekat yang terverifikasi, atau pencatatnya. */
+export async function bolehUbah(k: Klien, p: Pelaku, o: Baris): Promise<boolean> {
+  if (o.akun_id) return o.akun_id === p.akun;
+  if (['diundang', 'tolak', 'lewat'].includes(o.izin)) return false; // isinya milik orang yang diundang
+  if (o.dibuat_oleh === p.akun) return true;
+  if (!o.wafat) return false;
+  return !!(await k.query(`select 1 from orang me where me.id = $1 and me.terverifikasi_pada is not null and (
+    exists (select 1 from leluhur(me.id, 2) l where l.id = $2 and l.d > 0)
+    or exists (select 1 from pernikahan n where (n.a, n.b) in ((least($1::uuid,$2::uuid), greatest($1::uuid,$2::uuid))))
+    or exists (select 1 from hubungan_anak x join hubungan_anak y on x.ortu = y.ortu where x.anak = $1 and y.anak = $2))`, [p.orang, o.id])).rowCount;
+}
+export async function ubah(p: Pelaku, id: string, versi: number, d: { nama?: string; lahirTahun?: number | null; wafat?: boolean; kota?: string | null; marga?: string | null }) {
+  return transaksi(async (k) => {
+    const o = await ambil(k, p, id, true);
+    if (!(await bolehUbah(k, p, o))) throw tidakAda();
+    // B20: simpanan lama ditolak dan isian terbaru dikirim supaya pengguna bisa memilih
+    if (o.versi !== versi) throw Object.assign(new Galat(409, 'VERSI_LAMA', 'Data ini baru diubah orang lain. Bandingkan dulu sebelum menyimpan.'), { terbaru: { nama: o.nama, lahirTahun: o.lahir_tahun, wafat: o.wafat, versi: o.versi } });
+    const b = { nama: d.nama ?? o.nama, lahir_tahun: d.lahirTahun === undefined ? o.lahir_tahun : d.lahirTahun, wafat: d.wafat ?? o.wafat, kota: d.kota === undefined ? o.kota : d.kota, marga: d.marga === undefined ? o.marga : d.marga };
+    await k.query('update orang set nama=$1, lahir_tahun=$2, wafat=$3, kota=$4, marga=$5, versi=versi+1 where id=$6', [b.nama, b.lahir_tahun, b.wafat, b.kota, b.marga, id]);
+    await catatRiwayat(k, id, p.akun, 'ubah', { nama: o.nama, lahir_tahun: o.lahir_tahun, wafat: o.wafat, kota: o.kota, marga: o.marga }, b);
+    return { versi: o.versi + 1 };
+  });
+}
+
+/** Satu orang di tengah, dengan leluhur sampai `naik` generasi beserta semua keturunan mereka. */
+export async function pohon(k: Klien, p: Pelaku, pusat: string, naik: number) {
+  await ambil(k, p, pusat);
+  const r = await k.query(`with g as (select id from sekeluarga($1, $2) union select n.b from pernikahan n join sekeluarga($1, $2) s on s.id = n.a union select n.a from pernikahan n join sekeluarga($1, $2) s on s.id = n.b)
+    select ${KOLOM}, array(select h.ortu from hubungan_anak h where h.anak = orang.id) ortu from orang where id in (select id from g)`, [pusat, naik]);
+  const orang: (Simpul & { ortu: string[] })[] = [], ada = new Set<string>();
+  for (const o of r.rows) { const s = saring(o, p, o.ortu); if (s) { orang.push({ ...s, ortu: o.ortu }); ada.add(s.id); } }
+  for (const o of orang) o.ortu = o.ortu.filter((x) => ada.has(x));
+  const n = await k.query('select a, b, status from pernikahan where a = any($1) and b = any($1)', [[...ada]]);
+  return { pusat, orang, pasangan: n.rows };
+}
+export async function undang(p: Pelaku, id: string, email?: string) {
+  return transaksi(async (k) => {
+    const o = await ambil(k, p, id, true);
+    // Jawaban yang sama untuk menunggu, menolak, dan lewat waktu, supaya penolakan tidak bisa ditebak
+    if (!o.akun_id && ['diundang', 'tolak', 'lewat'].includes(o.izin)) throw new Galat(409, 'SUDAH_DIUNDANG', 'Undangan sudah dibuat. Bagikan lagi tautan yang sama.');
+    if (o.akun_id || o.wafat || !o.nama || o.dibuat_oleh !== p.akun || o.izin !== 'belum') throw tidakAda();
+    const token = randomBytes(24).toString('base64url');
+    await k.query("insert into undangan (sidik, orang_id, dari, kedaluwarsa) values ($1,$2,$3, now() + interval '365 days')", [sidik(token), id, p.akun]);
+    await k.query("update orang set izin='diundang', diundang_pada=coalesce(diundang_pada, now()) where id=$1", [id]);
+    const tautan = `${process.env.SITUS_URL ?? 'http://localhost:3000'}/?undangan=${token}`;
+    if (email) await tulisSurat(k, { ke: email, judul: 'Undangan pohon keluarga', isi: `Kerabatmu mencatatmu di pohon keluarganya. Namamu belum tampil ke siapa pun.\n\nLihat dan pilih setuju atau tolak:\n${tautan}\n\nTautan berlaku satu tahun dan hanya bisa dipakai sekali.` });
+    return { tautan };
+  });
+}
+/** Menolak tidak perlu akun. Pengundang tidak diberi tahu (B4). */
+export async function tolakUndangan(token: string) {
+  return transaksi(async (k) => {
+    const u = await k.query('update undangan set dipakai = now() where sidik = $1 and dipakai is null and kedaluwarsa > now() returning orang_id', [sidik(token)]);
+    if (!u.rowCount) throw new Galat(410, 'UNDANGAN', 'Undangan ini sudah dipakai atau kedaluwarsa.');
+    await kosongkan(k, u.rows[0].orang_id, 'tolak');
+    return { selesai: true };
+  });
+}
+/** J7: nama hilang dari tabel orang dan riwayat, dan nomornya masuk daftar hapus supaya cadangan lama tidak memunculkannya lagi. */
+export async function kosongkan(k: Klien, id: string, izin: 'tolak' | 'lewat') {
+  await k.query("update orang set nama=null, lahir_tahun=null, marga=null, kota=null, akun_id=null, dibuat_oleh=null, terverifikasi_pada=null, izin=$2, versi=versi+1 where id=$1", [id, izin]);
+  await k.query('update riwayat set lama=null, baru=null where orang_id=$1', [id]);
+  await k.query("insert into daftar_hapus (jenis, nomor) values ('orang',$1) on conflict do nothing", [id]);
+}

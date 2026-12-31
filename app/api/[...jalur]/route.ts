@@ -1,0 +1,73 @@
+import { z } from 'zod';
+import { kolamApp, kolamPublik } from '../../../src/db.ts';
+import { masuk } from '../../../src/masuk.ts';
+import { Galat, bacaGalat, tidakAda } from '../../../src/galat.ts';
+import { catat, hitung, jaga } from '../../../src/layanan/batas.ts';
+import * as P from '../../../src/layanan/pohon.ts';
+import * as V from '../../../src/layanan/verifikasi.ts';
+import * as N from '../../../src/layanan/nikah.ts';
+import * as R from '../../../src/layanan/privasi.ts';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const id = z.uuid(), nama = z.string().trim().min(1).max(120), tahun = z.number().int().min(1000).max(2200), alasan = z.string().trim().min(5).max(500), jk = z.enum(['L', 'P']);
+const jawab = (isi: unknown, status = 200, h: Record<string, string> = {}) => Response.json(isi, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...h } });
+type Konteks = { akun: string; pelaku: () => Promise<P.Pelaku>; isi: <T extends z.ZodType>(s: T) => Promise<z.infer<T>>; url: URL };
+const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
+  'POST profil': async (c) => P.daftar(c.akun, await c.isi(z.object({ nama, lahir: z.iso.date(), jk, marga: z.string().trim().max(60).optional(), kota: z.string().trim().max(80).optional(), undangan: z.string().max(80).optional(), versiTeks: z.string().min(1).max(20) }))),
+  'GET aku': async (c) => { const p = await c.pelaku(); const k = (await kolamApp().query('select kode from akun where id=$1', [p.akun])).rows[0].kode; return { orang: p.orang, peran: p.peran, kode: N.tulis(k), verifikasi: await V.keadaan(kolamApp(), p.orang) }; },
+  'GET pohon': async (c) => { const p = await c.pelaku(); return P.pohon(kolamApp(), p, id.parse(c.url.searchParams.get('pusat') ?? p.orang), z.coerce.number().int().min(1).max(12).parse(c.url.searchParams.get('naik') ?? 2)); },
+  'POST orang': async (c) => P.tambah(await c.pelaku(), await c.isi(z.object({ relasi: z.enum(['ayah', 'ibu', 'anak', 'saudara', 'pasangan']), terhadap: id, nama, jk: jk.optional(), lahirTahun: tahun.optional(), wafat: z.boolean().optional(), marga: z.string().trim().max(60).optional(), lewat: z.enum(['kandung', 'seayah', 'seibu']).optional(), pasangan: id.optional(), jenis: z.enum(['kandung', 'tiri', 'angkat']).optional() }))),
+  'PATCH orang/:': async (c, x) => { const { versi, ...d } = await c.isi(z.object({ versi: z.number().int(), nama: nama.optional(), lahirTahun: tahun.nullable().optional(), wafat: z.boolean().optional(), kota: z.string().trim().max(80).nullable().optional(), marga: z.string().trim().max(60).nullable().optional() })); return P.ubah(await c.pelaku(), x, versi, d); },
+  'POST undang/:': async (c, x) => P.undang(await c.pelaku(), x, (await c.isi(z.object({ email: z.email().optional() }))).email),
+  'GET kerabat': async (c) => V.kandidat(kolamApp(), await c.pelaku()),
+  'GET permintaan': async (c) => V.kotakMasuk(kolamApp(), await c.pelaku()),
+  'POST permintaan': async (c) => V.minta(await c.pelaku(), (await c.isi(z.object({ penerima: id }))).penerima),
+  'POST permintaan/:': async (c, x) => V.jawab(await c.pelaku(), x, (await c.isi(z.object({ jawaban: z.enum(['ya', 'salah', 'tidak_kenal', 'lapor']) }))).jawaban),
+  'DELETE pengakuan/:': async (c, x) => V.cabut(await c.pelaku(), x, (await c.isi(z.object({ alasan }))).alasan),
+  'POST kode': async (c) => N.cariKode(await c.pelaku(), (await c.isi(z.object({ kode: z.string().max(20) }))).kode),
+  'GET nikah': async (c) => N.daftarNikah(kolamApp(), await c.pelaku()),
+  'POST nikah': async (c) => { const d = await c.isi(z.object({ kode: z.string().max(20), tanggal: z.iso.date().optional() })); return N.mintaNikah(await c.pelaku(), d.kode, d.tanggal); },
+  'POST nikah/:': async (c, x) => N.jawabNikah(await c.pelaku(), x, (await c.isi(z.object({ setuju: z.boolean() }))).setuju),
+  'GET relawan': async (c) => V.antrean(kolamApp(), await c.pelaku()),
+  'POST relawan/:': async (c, x) => { const d = await c.isi(z.object({ setuju: z.boolean(), alasan })); return V.akuiRelawan(await c.pelaku(), x, d.setuju, d.alasan); },
+  'GET data': async (c) => R.unduh(kolamApp(), await c.pelaku()),
+  'DELETE akun': async (c) => R.hapusAkun(await c.pelaku()),
+};
+const isiJson = (r: Request) => async <T extends z.ZodType>(s: T) => { const t = await r.text(); if (t.length > 20_000) throw new Galat(413, 'TERLALU_BESAR', 'Isian terlalu panjang.'); let j: unknown; try { j = JSON.parse(t || '{}'); } catch { throw new Galat(400, 'ISIAN', 'Isian tidak bisa dibaca.'); } return s.parse(j) as z.infer<T>; };
+
+async function tangani(r: Request): Promise<Response> {
+  const url = new URL(r.url), jalur = url.pathname.replace(/^\/api\//, '').replace(/\/$/, '');
+  try {
+    if (r.method !== 'GET') { const asal = r.headers.get('origin'), situs = new URL(process.env.SITUS_URL ?? 'http://localhost:3000').origin; if (asal !== situs) throw new Galat(403, 'ASAL', 'Permintaan ditolak.'); }
+    if (jalur.startsWith('auth/')) return await login(r, jalur);
+    if (r.method === 'GET' && jalur === 'publik/angka') return jawab((await kolamPublik().query('select marga, kota, teks from angka_publik order by marga, kota')).rows, 200, { 'cache-control': 'public, max-age=3600' });
+    if (r.method === 'POST' && jalur === 'undangan/tolak') return jawab(await P.tolakUndangan((await isiJson(r)(z.object({ token: z.string().min(10).max(80) }))).token));
+    const s = await masuk().api.getSession({ headers: r.headers });
+    if (!s) throw new Galat(401, 'MASUK', 'Masuk dulu.');
+    const [a, b, lebih] = jalur.split('/'), kunci = `${r.method} ${a}${b ? '/:' : ''}`, f = RUTE[kunci];
+    if (!f || lebih) throw tidakAda();
+    if (b && !id.safeParse(b).success) throw tidakAda();
+    if (await hitung(kolamApp(), 'api:' + s.user.id, 1) >= 240) throw new Galat(429, 'TERLALU_SERING', 'Terlalu banyak permintaan. Tunggu satu menit.');
+    await catat(kolamApp(), 'api:' + s.user.id);
+    return jawab(await f({ akun: s.user.id, pelaku: () => P.pelaku(kolamApp(), s.user.id), isi: isiJson(r), url }, b ?? ''));
+  } catch (e) {
+    if (e instanceof z.ZodError) return jawab({ kode: 'ISIAN', pesan: 'Periksa lagi isianmu.', kolom: e.issues.map((x) => x.path.join('.')) }, 422);
+    const g = bacaGalat(e);
+    if (g) return jawab({ kode: g.kode, pesan: g.message, ...('terbaru' in g ? { terbaru: g.terbaru } : {}) }, g.status);
+    console.error('galat', r.method, jalur.split('/')[0], (e as { code?: string })?.code ?? (e as Error)?.name); // O5: tanpa isi permintaan
+    return jawab({ kode: 'GANGGUAN', pesan: 'Ada gangguan. Coba lagi sebentar lagi.' }, 500);
+  }
+}
+/** Batas A1 dan O9 di depan Better Auth: 5 kode per email per jam, dan 5 kode salah mengunci 15 menit. */
+async function login(r: Request, jalur: string) {
+  const k = kolamApp(), otp = jalur === 'auth/email-otp/send-verification-otp', cek = jalur === 'auth/sign-in/email-otp';
+  if (!otp && !cek) return masuk().handler(r);
+  const isi = await r.clone().json().catch(() => ({})), email = String(isi.email ?? '').trim().toLowerCase();
+  if (otp) await jaga(k, 'kode:' + email, 5, 60, 'Terlalu banyak kode. Coba lagi dalam satu jam.');
+  if (cek && (await hitung(k, 'salah:' + email, 15)) >= 5) throw new Galat(429, 'TERKUNCI', 'Percobaan habis. Coba lagi setelah 15 menit.');
+  const h = await masuk().handler(r);
+  if (cek && !h.ok) await catat(k, 'salah:' + email);
+  return h;
+}
+export { tangani as GET, tangani as POST, tangani as PATCH, tangani as DELETE };

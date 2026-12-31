@@ -1,0 +1,5 @@
+# Alamat marga (kim.onfamilytree.com) butuh sertifikat bintang lewat DNS. Lihat README.
+onfamilytree.com, www.onfamilytree.com {
+	encode zstd gzip
+	reverse_proxy situs:3000
+}
