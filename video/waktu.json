@@ -1,0 +1,142 @@
+{
+"total": 75.825,
+"s": [
+{
+"a": 0.6,
+"b": 8.594,
+"k": [
+{
+"t": "OnFamilyTree itu tempat mencatat pohon keluarga.",
+"a": 0.6,
+"b": 4.252
+},
+{
+"t": "Bedanya, isinya diakui oleh keluargamu sendiri.",
+"a": 4.532,
+"b": 7.864
+}
+]
+},
+{
+"a": 8.594,
+"b": 21.152,
+"k": [
+{
+"t": "Cara kerjanya begini.",
+"a": 8.594,
+"b": 10.16
+},
+{
+"t": "Pertama, tulis tiga nama: kamu, ayahmu, dan ibumu.",
+"a": 10.44,
+"b": 14.399
+},
+{
+"t": "Dari situ kamu bisa naik ke kakek-nenek, atau melebar ke paman, bibi, dan sepupu.",
+"a": 14.679,
+"b": 20.422
+}
+]
+},
+{
+"a": 21.152,
+"b": 34.47,
+"k": [
+{
+"t": "Kedua, undang mereka. Cukup kirim satu tautan.",
+"a": 21.152,
+"b": 24.708
+},
+{
+"t": "Kalau mereka bilang, “Iya, ini keluarga saya,” hubungan kalian diakui.",
+"a": 24.988,
+"b": 29.924
+},
+{
+"t": "Jadi orang asing nggak bisa asal mengaku sepupumu.",
+"a": 30.204,
+"b": 33.74
+}
+]
+},
+{
+"a": 34.47,
+"b": 45.49,
+"k": [
+{
+"t": "Ketiga, lihat hubungannya.",
+"a": 34.47,
+"b": 36.538
+},
+{
+"t": "Pilih siapa pun di pohon, dan kamu langsung tahu dia siapamu.",
+"a": 36.818,
+"b": 41.427
+},
+{
+"t": "Misalnya, kakek kalian ternyata bersaudara.",
+"a": 41.707,
+"b": 44.76
+}
+]
+},
+{
+"a": 45.49,
+"b": 56.274,
+"k": [
+{
+"t": "Soal privasi, tenang.",
+"a": 45.49,
+"b": 47.266
+},
+{
+"t": "Nama orang yang masih hidup baru tampil setelah dia setuju.",
+"a": 47.546,
+"b": 51.798
+},
+{
+"t": "Datamu juga bisa kamu unduh atau hapus kapan saja.",
+"a": 52.078,
+"b": 55.544
+}
+]
+},
+{
+"a": 56.274,
+"b": 66.315,
+"k": [
+{
+"t": "Berikutnya, kami sedang menyiapkan dua hal:",
+"a": 56.274,
+"b": 58.883
+},
+{
+"t": "mencari saudara jauh di kota lain,",
+"a": 59.033,
+"b": 61.508
+},
+{
+"t": "dan mencari jodoh yang statusnya dikonfirmasi keluarganya.",
+"a": 61.788,
+"b": 65.585
+}
+]
+},
+{
+"a": 66.315,
+"b": 73.625,
+"k": [
+{
+"t": "Kodenya terbuka, jadi siapa saja bisa memeriksa cara kerjanya.",
+"a": 66.315,
+"b": 70.536
+},
+{
+"t": "Yuk, mulai dari tiga nama.",
+"a": 70.816,
+"b": 72.895
+}
+]
+}
+]
+}

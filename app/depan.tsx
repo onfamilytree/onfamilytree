@@ -1,0 +1,22 @@
+const LANGKAH = [
+  ['Tulis tiga nama', 'Kamu, ayahmu, dan ibumu. Dari situ pohonnya bisa naik ke kakek nenek atau melebar ke paman, bibi, dan sepupu.'],
+  ['Undang mereka', 'Kirim satu tautan. Hubungan kalian diakui setelah kerabatmu menjawab bahwa kamu keluarganya.'],
+  ['Lihat hubungannya', 'Pilih siapa pun di pohon. Kamu langsung tahu dia siapamu dan lewat siapa kalian terhubung.'],
+];
+const PRIVASI = [
+  ['Nama orang hidup tampil setelah ia setuju', 'Kalau ia menolak, atau tidak menjawab selama satu tahun, namanya dihapus.'],
+  ['Datamu bisa kamu bawa atau hapus', 'Unduh pohonmu kapan saja. Menghapus akun juga menghapus namamu.'],
+  ['Kodenya terbuka', 'Siapa saja bisa memeriksa cara data keluarga disimpan.'],
+];
+export default function Depan({ mulai, masaUji }: { mulai: () => void; masaUji: boolean }) {
+  return <div className="depan">
+    <section className="pembuka"><h1>Pohon keluarga yang diakui keluarganya sendiri</h1><p>Catat silsilahmu, lalu biarkan kerabatmu yang memastikan isinya benar.</p>
+      <div className="baris"><button className="utama besar" onClick={mulai}>Mulai dari tiga nama</button><a href="#cara">Lihat cara kerjanya</a></div>
+      {masaUji && <p className="redup kecil">Masih masa uji. Baru email yang sudah didaftarkan yang bisa masuk.</p>}</section>
+    <figure><video controls playsInline preload="none" poster="/video/sampul.jpg" width={1920} height={1080} aria-label="Video penjelasan OnFamilyTree, 76 detik, dengan teks"><source src="/video/onfamilytree.mp4" type="video/mp4" /></video><figcaption className="redup kecil">Penjelasan 76 detik, dengan teks. Semua nama di video ini hanya contoh.</figcaption></figure>
+    <section id="cara"><h2>Cara kerjanya</h2><ol>{LANGKAH.map(([j, i]) => <li key={j}><div><h3>{j}</h3><p>{i}</p></div></li>)}</ol></section>
+    <section><h2>Privasi keluargamu</h2><dl>{PRIVASI.map(([j, i]) => <div key={j}><dt>{j}</dt><dd>{i}</dd></div>)}</dl></section>
+    <section><h2>Sedang disiapkan</h2><p>Dari pohon yang sama, nanti kamu bisa mencari saudara jauh di kota lain. Kamu juga bisa mencari jodoh yang statusnya dikonfirmasi keluarganya. Keduanya belum bisa dipakai.</p></section>
+    <section className="ajakan"><h2>Mulai malam ini</h2><p>Telepon orang tertua di keluargamu, lalu tanyakan satu nama yang belum kamu tahu.</p><button className="utama besar" onClick={mulai}>Mulai dari tiga nama</button></section>
+    <footer><span>OnFamilyTree, open source dengan lisensi AGPL-3.0</span><a href="https://github.com/onfamilytree/onfamilytree" rel="noreferrer">Lihat kodenya di GitHub</a></footer></div>;
+}
