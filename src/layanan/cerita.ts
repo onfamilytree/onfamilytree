@@ -5,6 +5,7 @@ import { alamatMarga } from './marga.ts';
 import { jaga } from './batas.ts';
 import type { Pelaku } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
+import { beriOrang } from './kabar.ts';
 const ikut = async (k: Klien, p: Pelaku, slug: string) => !!(await k.query('select 1 from marga_ikut where slug = $1 and orang = $2', [slug, p.orang])).rowCount;
 export const ceritaTayang = async (k: Klien, slug: string) => (await k.query('select id, judul, isi, sumber, tayang from cerita_tayang where slug = $1 order by tayang limit 50', [slug])).rows as { id: string; judul: string; isi: string; sumber: string; tayang: Date }[];
 export const satuCerita = async (k: Klien, slug: string, id: string) => (await k.query('select id, judul, isi, sumber, tayang from cerita_tayang where slug = $1 and id = $2', [slug, id])).rows[0] as Awaited<ReturnType<typeof ceritaTayang>>[number] | undefined;
@@ -28,15 +29,15 @@ export async function tulisCerita(p: Pelaku, d: { slug: string; judul: string; i
     return { id };
   });
 }
-export async function nilaiCerita(p: Pelaku, id: string, aksi: 'setuju' | 'lapor') {
+export async function nilaiCerita(p: Pelaku, id: string, aksi: 'setuju') {
   return transaksi(async (k) => {
     const c = (await k.query('select slug, penulis, tayang, ditahan from cerita where id = $1 for update', [id])).rows[0];
-    const petugas = p.peran === 'moderator';
+    const petugas = ['moderator', 'admin'].includes(p.peran);
     if (!c || !(petugas || (await ikut(k, p, c.slug)))) throw tidakAda();
-    if (aksi === 'lapor') { await k.query('update cerita set ditahan = now() where id = $1', [id]); return { keadaan: 'ditahan' }; }
     if (c.penulis === p.orang) throw new Galat(403, 'PENULIS', 'Ceritamu perlu dibaca orang lain dulu.');
     if (c.ditahan && !petugas) throw new Galat(403, 'DITAHAN', 'Cerita ini sedang diperiksa moderator.');
     await k.query('update cerita set penyetuju = $2, tayang = coalesce(tayang, now()), ditahan = null where id = $1', [id, p.orang]);
+    if (!c.tayang) await beriOrang(k, c.penulis, 'Ceritamu sudah dibaca dan disetujui.', 'marga');
     return { keadaan: 'tayang', alamat: `${alamatMarga(c.slug)}/cerita/${id}` };
   });
 }

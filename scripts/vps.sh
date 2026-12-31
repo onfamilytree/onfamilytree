@@ -3,6 +3,7 @@
 #   vps.sh                      pasang atau perbarui
 #   vps.sh izinkan a@b.c ...    menambah email yang boleh masuk selama masa uji
 #   vps.sh email halo@b.c       menyambungkan kotak surat Hostinger, kata sandinya ditanyakan dan tidak terlihat
+#   vps.sh admin a@b.c          menjadikan pemilik email ini admin, setelah ia mendaftar di situs
 # Kata sandi dibuat di server ini, disimpan di .env, dan tidak pernah ditampilkan.
 set -euo pipefail
 main() {
@@ -17,6 +18,13 @@ main() {
       [[ ",$lama," == *",$e,"* ]] || sed -i "s|^EMAIL_UJI=.*|EMAIL_UJI=$lama,$e|" .env
     done
     docker compose up -d situs; echo "Selesai. Email yang diizinkan sudah diperbarui."; return
+  fi
+  if [ "${1:-}" = admin ]; then
+    [[ "${2:-}" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Tulis emailnya, misalnya: vps.sh admin nama@contoh.com"; exit 1; }
+    cd "$arah"; local n
+    n=$(docker compose exec -T db psql -U postgres oft -tAc "with x as (update akun set peran='admin' where id=(select id from \"user\" where lower(email)=lower('$2')) returning 1) select count(*) from x")
+    if [ "$n" = 1 ]; then echo "Selesai. $2 sekarang admin."; else echo "Email ini belum punya akun di situs."; exit 1; fi
+    return
   fi
   if [ "${1:-}" = email ]; then
     local kotak="${2:-}" sandi aman

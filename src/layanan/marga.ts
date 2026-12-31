@@ -5,6 +5,7 @@ import { tampilanKota } from '../aturan/index.ts';
 import { alamatSah, MARGA_UMUM, namaDariSlug, PEMBUKA_MARGA, slugMarga, tahapMarga } from '../aturan/marga.ts';
 import type { Pelaku } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
+import { beriOrang } from './kabar.ts';
 const SITUS = () => process.env.SITUS_URL ?? 'http://localhost:3000';
 export const alamatMarga = (slug: string) => { const u = new URL(SITUS()); return u.protocol === 'https:' ? `https://${slug}.${u.host}` : `${u.origin}/marga/${slug}`; };
 const AKTIF = "o.akun_id is not null and not o.wafat and exists (select 1 from akun a where a.id = o.akun_id and a.dibekukan is null)";
@@ -22,8 +23,9 @@ export async function segarkan(k: Klien, slug: string) {
     (select count(*)::int from orang o where slug_marga(o.marga) = $1 and ${AKTIF}) terdaftar, (select count(*)::int from orang o where slug_marga(o.marga) = $1 and o.terverifikasi_pada is not null and ${AKTIF}) terverifikasi`, [slug])).rows[0];
   if (!m.dibuka && n >= PEMBUKA_MARGA) {
     m.dibuka = (await k.query('update marga set dibuka = now() where slug = $1 returning dibuka', [slug])).rows[0].dibuka;
-    for (const o of (await k.query('select o.id, u.email from marga_ikut m join orang o on o.id = m.orang join "user" u on u.id = o.akun_id where m.slug = $1', [slug])).rows)
-      await tulisSurat(k, { tunggal: `marga:${slug}:${o.id}`, ke: o.email, judul: `Halaman marga ${m.nama} sudah terbuka`, isi: `Keluargamu sudah lengkap ${PEMBUKA_MARGA} orang, jadi halaman marga ${m.nama} terbuka.\n\n${alamatMarga(slug)}\n\nBagikan alamat ini ke orang yang semarga.` });
+    for (const o of (await k.query('select o.id, u.email from marga_ikut m join orang o on o.id = m.orang join "user" u on u.id = o.akun_id where m.slug = $1', [slug])).rows) {
+      await beriOrang(k, o.id, `Halaman marga ${m.nama} sudah terbuka.`, 'marga', `marga:${slug}:${o.id}`);
+      await tulisSurat(k, { tunggal: `marga:${slug}:${o.id}`, ke: o.email, judul: `Halaman marga ${m.nama} sudah terbuka`, isi: `Keluargamu sudah lengkap ${PEMBUKA_MARGA} orang, jadi halaman marga ${m.nama} terbuka.\n\n${alamatMarga(slug)}\n\nBagikan alamat ini ke orang yang semarga.` }); }
   }
   await k.query('delete from marga_publik where slug = $1', [slug]);
   if (!h.peminta && !m.dibuka) { await k.query('delete from marga where slug = $1', [slug]); return; }

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Kembali from '../../kembali';
+import Kaki from '../../kaki';
 import { kolamPublik } from '../../../src/db.ts';
 import { alamatMarga, halamanMarga } from '../../../src/layanan/marga.ts';
 import { ajakan, alamatSah, PEMBUKA_MARGA } from '../../../src/aturan/marga.ts';
@@ -14,7 +16,7 @@ export async function generateMetadata(p: P): Promise<Metadata> {
 }
 export default async function HalamanMarga(p: P) {
   const { slug, m } = await ambil(p), cerita = m.tahap === 'terbuka' ? await ceritaTayang(kolamPublik(), slug) : [], situs = process.env.SITUS_URL ?? '', tautan = `${situs}/marga/${slug}`, kurang = PEMBUKA_MARGA - m.terkumpul, mulai = `${situs}/?marga=${slug}`, alamat = alamatMarga(slug).replace(/^https?:\/\//, ''), uji = !!process.env.EMAIL_UJI?.trim();
-  return <><header><a className="merek" href={situs || '/'}>OnFamilyTree</a><a href={mulai}>Masuk</a></header><main className="luas marga">
+  return <><header><Kembali depan={situs || '/'} /><a className="merek" href={situs || '/'}>OnFamilyTree</a><a href={mulai}>Masuk</a></header><main className="luas marga">
     <p className="alamat">{alamat}</p><h1>Marga {m.nama}</h1>
     {m.tahap === 'terbuka' ? <><p className="redup">Dibuka oleh {PEMBUKA_MARGA} orang dari satu keluarga. Angka dibulatkan, dan nama orang yang masih hidup tidak tampil di sini.</p>
       <dl className="angka"><div><dt>Terdaftar</dt><dd>{m.terdaftar}</dd></div><div><dt>Terverifikasi</dt><dd>{m.terverifikasi}</dd></div></dl>
@@ -27,5 +29,5 @@ export default async function HalamanMarga(p: P) {
       <p><b>{m.terkumpul} dari {PEMBUKA_MARGA}</b> orang dari satu keluarga dekat{m.peminta > m.terkumpul ? `. Seluruhnya ada ${m.peminta} orang yang menunggu halaman ini` : ''}.</p>
       <section className="kartu penting"><h2>Kamu {m.nama}?</h2><p>Halaman ini terbuka sendiri setelah {PEMBUKA_MARGA} orang ikut dari akunnya masing-masing. Yang dihitung orang tua, anak, saudara, paman, bibi, dan sepupu. Ibu yang marganya berbeda juga dihitung.</p><div><a className="tombol utama" href={mulai}>{m.tahap === 'kosong' ? 'Mulai marga ini' : 'Ikut membuka'}</a></div>{uji && <p className="redup kecil">Masih masa uji. Baru email yang sudah didaftarkan yang bisa masuk.</p>}</section></>}
     <section><h2>Punya teman bermarga {m.nama}?</h2><p>Kirim halaman ini. Dia yang mengajak keluarganya.</p><Bagikan teks={ajakan(m.nama, tautan, m.tahap === 'kosong' ? null : { terkumpul: m.terkumpul, dibuka: m.tahap === 'terbuka' })} /></section>
-  </main></>;
+  <Kaki situs={process.env.SITUS_URL ?? ''} /></main></>;
 }

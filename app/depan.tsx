@@ -1,4 +1,5 @@
 import { CONTOH_MARGA, MARGA_DUNIA, slugMarga } from '../src/aturan/marga';
+import Kaki from './kaki';
 import Galaksi, { type MargaTampil } from './galaksi';
 const LANGKAH = [
   ['Tulis tiga nama', 'Kamu, ayahmu, dan ibumu. Dari situ pohonnya bisa naik ke kakek nenek atau melebar ke paman, bibi, dan sepupu.'],
@@ -21,5 +22,5 @@ export default function Depan({ mulai, masaUji, buka, sambung }: { mulai: () => 
     <section><h2>Privasi keluargamu</h2><dl>{PRIVASI.map(([j, i]) => <div key={j}><dt>{j}</dt><dd>{i}</dd></div>)}</dl></section>
     <section><h2>Sedang disiapkan</h2><p>Dari pohon yang sama, nanti kamu bisa mencari saudara jauh di kota lain. Kamu juga bisa mencari jodoh yang statusnya dikonfirmasi keluarganya. Keduanya belum bisa dipakai.</p></section>
     <section className="ajakan"><h2>Mulai malam ini</h2><p>Telepon orang tertua di keluargamu, lalu tanyakan satu nama yang belum kamu tahu.</p><button className="utama besar" onClick={mulai}>Mulai dari tiga nama</button></section>
-    <footer><span>OnFamilyTree, open source dengan lisensi AGPL-3.0</span><a href="https://github.com/onfamilytree/onfamilytree" rel="noreferrer">Lihat kodenya di GitHub</a></footer></div>;
+    <Kaki /></div>;
 }

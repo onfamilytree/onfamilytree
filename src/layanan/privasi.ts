@@ -4,6 +4,8 @@ import { tampilanKota } from '../aturan/index.ts';
 import { kosongkan, pohon, type Pelaku } from './pohon.ts';
 import { segarkan, segarkanSemua } from './marga.ts';
 import { tulisSurat } from './surat.ts';
+import { ingatkanPermintaan } from './verifikasi.ts';
+import { jalankanPulih } from './pulih.ts';
 
 export async function unduh(k: Klien, p: Pelaku) {
   const t = await pohon(k, p, p.orang, 12), akun = (await k.query('select u.email, a.lahir, a.bahasa, a.dibuat from akun a join "user" u on u.id=a.id where a.id=$1', [p.akun])).rows[0];
@@ -65,6 +67,7 @@ export async function perbaruiAngkaPublik() {
 export async function tugasHarian() {
   await perbaruiAngkaPublik();
   await segarkanSemua();
+  await jalankanPulih();
   return transaksi(async (k) => {
     const lewat = await k.query("select id from orang where izin='diundang' and diundang_pada < now() - interval '365 days' for update");
     for (const o of lewat.rows) await kosongkan(k, o.id, 'lewat');
@@ -72,6 +75,8 @@ export async function tugasHarian() {
       const r = await k.query('select o.id, u.email from orang o join "user" u on u.id=o.dibuat_oleh where o.izin=$2 and o.diundang_pada < now() - make_interval(days => $1) and o.diundang_pada > now() - make_interval(days => $1 + 7)', [h, 'diundang']);
       for (const o of r.rows) await tulisSurat(k, { tunggal: `ingat:${o.id}:${h}`, ke: o.email, judul: 'Undangan kerabatmu belum dijawab', isi: 'Satu kerabat yang kamu undang belum menjawab. Kamu bisa membagikan lagi tautan yang sama.' });
     }
+    await ingatkanPermintaan(k);
+    await k.query("delete from notifikasi where dibuat < now() - interval '180 days'");
     await k.query("delete from batas where waktu < now() - interval '40 days'");
     await k.query('delete from undangan where kedaluwarsa < now()');
     return { dihapus: lewat.rowCount };

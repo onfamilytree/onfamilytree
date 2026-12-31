@@ -1,12 +1,12 @@
 import { Rumpun, Silsilah, type Keluarga, type S } from './silsilah.js';
-export type DariServer = { id: string; nama: string | null; panggilan?: string | null; tersembunyi: boolean; jk: 'L' | 'P' | null; wafat: boolean; lahirTahun: number | null; terverifikasi: boolean; versi: number; aku: boolean; ortu: string[] };
+export type DariServer = { id: string; nama: string | null; panggilan?: string | null; tersembunyi: boolean; jk: 'L' | 'P' | null; wafat: boolean; lahirTahun: number | null; terverifikasi: boolean; versi: number; aku: boolean; ortu: string[]; gelar?: string | null; aksara?: string | null; generasiKe?: number | null; punyaAkun?: boolean };
 export const BELUM = 'Belum ditampilkan';
 /** Mengubah jawaban server menjadi bentuk yang dipakai penyusun pohon. Diri sendiri selalu bernama "me". */
 export function susun(orang: DariServer[], pasangan: { a: string; b: string }[]): { fam: Keluarga; pairs: string[][]; S: S; asli: (k: string) => string; kunci: (id: string) => string } {
   const aku = orang.find((o) => o.aku)?.id ?? '', kunci = (id: string) => (id === aku ? 'me' : id), jk = new Map(orang.map((o) => [o.id, o.jk])), fam: Keluarga = {};
   for (const o of orang) {
     const ayah = o.ortu.find((x) => jk.get(x) === 'L'), ibu = o.ortu.find((x) => jk.get(x) === 'P'), sisa = o.ortu.filter((x) => x !== ayah && x !== ibu);
-    fam[kunci(o.id)] = { n: o.nama ?? o.panggilan ?? (o.tersembunyi ? BELUM : ''), g: o.jk ?? '', d: o.wafat, h: o.tersembunyi, lahir: o.lahirTahun, v: o.versi, sah: o.terverifikasi, p: [ayah ?? sisa.shift() ?? '', ibu ?? sisa.shift() ?? ''].map((x) => (x ? kunci(x) : '')) };
+    fam[kunci(o.id)] = { n: o.nama ?? o.panggilan ?? (o.tersembunyi ? BELUM : ''), g: o.jk ?? '', d: o.wafat, h: o.tersembunyi, lahir: o.lahirTahun, v: o.versi, sah: o.terverifikasi, akun: o.punyaAkun, gen: o.generasiKe, lain: [o.gelar, o.aksara].filter(Boolean).join(' '), p: [ayah ?? sisa.shift() ?? '', ibu ?? sisa.shift() ?? ''].map((x) => (x ? kunci(x) : '')) };
   }
   const pairs = pasangan.map((p) => [kunci(p.a), kunci(p.b)]);
   return { fam, pairs, S: Silsilah(fam, pairs), asli: (k) => (k === 'me' ? aku : k), kunci };
@@ -40,3 +40,8 @@ export function kalimatJalur(S: S, fam: Keluarga, J: NonNullable<ReturnType<S['j
   return { rantai: J.path.filter(S.has).map((k) => (k === 'me' ? 'Kamu' : fam[k].n)), kalimat: `${awal}Jaraknya ${n} langkah${S.has(J.via) && fam[J.via].n !== BELUM ? ' lewat ' + fam[J.via].n : ''}.` };
 }
 export const tertinggi = (S: S, id: string, n = 0): number => Math.max(n, ...S.par(id).map((x) => tertinggi(S, x, S.has(x) ? n + 1 : n)));
+/** B12: nomor generasi dihitung dari leluhur yang nomornya diisi, jadi mengubah nomornya menggeser semua keturunannya. */
+export function nomorGenerasi(fam: Keluarga): Record<string, number> {
+  const hasil: Record<string, number> = {}, jalan = (id: string, lihat: Set<string>): number => { const o = fam[id]; if (!o || lihat.has(id)) return 0; if (o.gen) return o.gen; if (hasil[id]) return hasil[id]; lihat.add(id); const n = o.p.filter(Boolean).map((x) => jalan(x, lihat)).find((x) => x > 0) ?? 0; return n ? n + 1 : 0; };
+  for (const id of Object.keys(fam)) { const n = jalan(id, new Set()); if (n) hasil[id] = n; } return hasil;
+}

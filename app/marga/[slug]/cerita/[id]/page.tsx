@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Kembali from '../../../../kembali';
+import Kaki from '../../../../kaki';
 import { kolamPublik } from '../../../../../src/db.ts';
 import { alamatMarga, halamanMarga } from '../../../../../src/layanan/marga.ts';
 import { satuCerita } from '../../../../../src/layanan/cerita.ts';
@@ -10,5 +12,5 @@ const ambil = async (p: P) => { const { slug, id } = await p.params; if (!alamat
 export async function generateMetadata(p: P): Promise<Metadata> { const { slug, c, m } = await ambil(p), title = `${c.judul}, cerita marga ${m.nama}`, description = c.isi.slice(0, 150); return { title, description, openGraph: { title, description, url: `${alamatMarga(slug)}/cerita/${c.id}`, images: ['/sampul.jpg'] } }; }
 export default async function HalamanCerita(p: P) {
   const { slug, c, m } = await ambil(p);
-  return <><header><a className="merek" href={process.env.SITUS_URL || '/'}>OnFamilyTree</a></header><main className="marga cerita"><p className="alamat"><a href={alamatMarga(slug)}>Marga {m.nama}</a></p><h1>{c.judul}</h1>{c.isi.split(/\n\s*\n|\r\n\r\n/).map((x, i) => <p key={i}>{x}</p>)}<p className="redup">Sumber: {c.sumber}</p></main></>;
+  return <><header><Kembali depan={process.env.SITUS_URL || '/'} /><a className="merek" href={process.env.SITUS_URL || '/'}>OnFamilyTree</a></header><main className="marga cerita"><p className="alamat"><a href={alamatMarga(slug)}>Marga {m.nama}</a></p><h1>{c.judul}</h1>{c.isi.split(/\n\s*\n|\r\n\r\n/).map((x, i) => <p key={i}>{x}</p>)}<p className="redup">Sumber: {c.sumber}</p><Kaki situs={process.env.SITUS_URL ?? ''} /></main></>;
 }

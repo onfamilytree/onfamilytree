@@ -37,3 +37,7 @@ textarea{width:100%;padding:12px 14px;border:1px solid #6B7494;border-radius:12p
 .jeda{position:absolute;inset-inline-end:20px;bottom:14px;background:#0D0F16CC;font-size:15px}.pembuka h2{font-size:clamp(30px,4.4vw,48px);line-height:1.1;letter-spacing:-.02em;max-width:17ch;text-wrap:balance}
 @media (max-width:640px){.depan .galaksi{margin-top:-22px}.jeda{inset-inline-end:12px;bottom:8px}}
 body{overflow-x:clip}
+.kaki{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;margin-top:64px;padding-top:20px;border-top:1px solid #232838;color:#A9B2D0;font-size:15px}.kaki nav{position:static;display:flex;flex-wrap:wrap;gap:0 22px;padding:0;border:0;background:none}.kaki a{display:inline-flex;align-items:center;min-height:44px}
+.bacaan p{max-width:62ch}.bacaan h1{font-size:clamp(30px,4.6vw,42px);margin-bottom:18px}.gawat{color:#FF9A8B}.lonceng b{color:#FFD23F}.lonceng[aria-current]{color:#FFD23F}li.baru>span:first-child{color:#FFF;font-weight:600}
+.rinci{display:grid;gap:6px}.rinci>details,.kartu>details{padding:10px 0;border-top:1px solid #232838}details form{margin-top:12px}.usul{display:grid;gap:8px;padding:12px 0;border-top:1px solid #232838}.lengket{max-height:62dvh;overflow-y:auto}.bulat{display:grid;place-items:center}
+@media (max-width:640px){header nav button{padding-inline:12px}}
