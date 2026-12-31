@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins';
 import { kolamApp } from './db.ts';
+import { bolehMasuk } from './izin.ts';
 import { tulisSurat } from './layanan/surat.ts';
 
 const rahasia = () => { const s = process.env.BETTER_AUTH_SECRET; if (!s || s.length < 32) throw new Error('Isi BETTER_AUTH_SECRET minimal 32 karakter'); return s; };
@@ -12,6 +13,8 @@ const buat = () => betterAuth({
   rateLimit: { enabled: true, window: 60, max: 120, customRules: { '/email-otp/send-verification-otp': { window: 60, max: 20 }, '/sign-in/email-otp': { window: 60, max: 30 } } },
   session: { expiresIn: 60 * 60 * 24 * 30, cookieCache: { enabled: false } },
   ...(process.env.GOOGLE_CLIENT_ID ? { socialProviders: { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET! } } } : {}),
+  // Berlaku juga untuk Google: akun baru di luar daftar uji tidak dibuat
+  databaseHooks: { user: { create: { async before(u) { return bolehMasuk(u.email) ? undefined : false; } } } },
   plugins: [emailOTP({
     otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
     async sendVerificationOTP({ email, otp }) { await tulisSurat(kolamApp(), { ke: email, judul: 'Kode masuk OnFamilyTree', isi: `Kode masukmu: ${otp}\n\nBerlaku 10 menit. Jangan berikan kode ini kepada siapa pun.` }); },

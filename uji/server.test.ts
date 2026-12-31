@@ -30,6 +30,15 @@ describe('masuk (A1, A2, A3, M25, O9)', () => {
   });
   it('kode ke-6 dalam satu jam tidak dikirim', async () => { const email = 'banjir@contoh.test'; for (let i = 0; i < 5; i++) await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email, type: 'sign-in' }); expect((await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email, type: 'sign-in' })).s).toBe(429); expect((await admin.query('select count(*)::int n from surat where ke=$1', [email])).rows[0].n).toBe(5); });
   it('satu jaringan dibatasi 20 kode per menit, jaringan lain tetap bisa', async () => { let h; for (let i = 0; i < 21; i++) h = await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email: `jaringan${i}@contoh.test`, type: 'sign-in' }, S, '10.200.0.1'); expect(h!.s).toBe(429); expect((await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email: 'lain@contoh.test', type: 'sign-in' })).s).toBe(200); });
+  it('masa uji: hanya email terdaftar yang bisa masuk', async () => {
+    process.env.EMAIL_UJI = 'Tamu@contoh.test, dua@contoh.test';
+    try {
+      const k = await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email: 'asing@contoh.test', type: 'sign-in' });
+      expect(k.s).toBe(403); expect((await admin.query("select 1 from surat where ke='asing@contoh.test'")).rowCount).toBe(0);
+      expect((await kirim('POST', 'auth/sign-in/email-otp', '', { email: 'asing@contoh.test', otp: '123456' })).s).toBe(403);
+      await masukkan('tamu@contoh.test');
+    } finally { delete process.env.EMAIL_UJI; }
+  });
   it('kode disimpan sebagai hash', async () => { const email = 'hash@contoh.test'; await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email, type: 'sign-in' }); const k = await kodeDari(email); expect((await admin.query('select value from verification where identifier like $1', ['%' + email])).rows[0].value).not.toContain(k); });
   it('kuki tidak dibagikan ke alamat marga', async () => { const email = 'kuki@contoh.test'; await kirim('POST', 'auth/email-otp/send-verification-otp', '', { email, type: 'sign-in' }); const h = await kirim('POST', 'auth/sign-in/email-otp', '', { email, otp: await kodeDari(email) }); for (const c of h.r.headers.getSetCookie()) { expect(c.toLowerCase()).not.toContain('domain='); expect(c.toLowerCase()).toContain('httponly'); } });
   it('usia 17 diarahkan ke akun remaja, usia 12 ditolak', async () => { const k = await masukkan('muda@contoh.test'), y = new Date().getUTCFullYear(); expect((await kirim('POST', 'profil', k, { nama: 'M', lahir: `${y - 16}-01-01`, jk: 'P', versiTeks: '1' })).d.kode).toBe('REMAJA'); expect((await kirim('POST', 'profil', k, { nama: 'M', lahir: `${y - 11}-01-01`, jk: 'P', versiTeks: '1' })).d.kode).toBe('USIA'); });

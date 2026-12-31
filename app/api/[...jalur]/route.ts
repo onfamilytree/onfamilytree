@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { kolamApp, kolamPublik } from '../../../src/db.ts';
 import { masuk } from '../../../src/masuk.ts';
+import { bolehMasuk } from '../../../src/izin.ts';
 import { Galat, bacaGalat, tidakAda } from '../../../src/galat.ts';
 import { catat, hitung, jaga } from '../../../src/layanan/batas.ts';
 import * as P from '../../../src/layanan/pohon.ts';
@@ -64,6 +65,7 @@ async function login(r: Request, jalur: string) {
   const k = kolamApp(), otp = jalur === 'auth/email-otp/send-verification-otp', cek = jalur === 'auth/sign-in/email-otp';
   if (!otp && !cek) return masuk().handler(r);
   const isi = await r.clone().json().catch(() => ({})), email = String(isi.email ?? '').trim().toLowerCase();
+  if (!bolehMasuk(email)) throw new Galat(403, 'MASA_UJI', 'OnFamilyTree masih diuji. Baru email yang sudah didaftarkan yang bisa masuk.');
   if (otp) await jaga(k, 'kode:' + email, 5, 60, 'Terlalu banyak kode. Coba lagi dalam satu jam.');
   if (cek && (await hitung(k, 'salah:' + email, 15)) >= 5) throw new Galat(429, 'TERKUNCI', 'Percobaan habis. Coba lagi setelah 15 menit.');
   const h = await masuk().handler(r);

@@ -23,10 +23,10 @@ Isi surat dihapus setelah diproses. Matikan dulu pekerja (`docker compose stop p
 
 ## Memasang di onfamilytree.com
 
-1. Arahkan DNS `onfamilytree.com` dan `www` ke alamat VPS.
-2. Isi `SITUS_URL=https://onfamilytree.com`, `SMTP_URL`, dan `SURAT_DARI` di `.env`.
-3. Pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
-4. Jalankan `docker compose up -d --build`. Caddy memasang sertifikatnya sendiri.
+1. Siapkan VPS Ubuntu yang sudah berisi Docker, lalu arahkan DNS `onfamilytree.com` ke alamatnya.
+2. Jalankan sebagai root di VPS: `curl -fsSL https://raw.githubusercontent.com/onfamilytree/onfamilytree/main/scripts/vps.sh | bash`. Perintah yang sama dipakai untuk memperbarui.
+3. Isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`, lalu pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
+4. Tambah email penguji: `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`. Selama `EMAIL_UJI` terisi, email lain tidak bisa masuk.
 
 Alamat marga seperti `kim.onfamilytree.com` belum dibuat. Alamat itu butuh sertifikat bintang, yang memerlukan akses ke DNS.
 
