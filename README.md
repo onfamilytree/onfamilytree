@@ -2,7 +2,7 @@
 
 Pohon keluarga yang diakui keluarganya sendiri. Lisensi AGPL-3.0.
 
-Kode ini berisi login, pohon keluarga, verifikasi, kode keluarga, pernikahan, unduh data, dan hapus akun. Beranda, pohon, dan verifikasi sudah mengikuti desain. Halaman lain masih sederhana, dan bahasanya baru Indonesia. Status tiap fungsi ada di [STATUS.md](STATUS.md).
+Kode ini berisi login, pohon keluarga, verifikasi, kode keluarga, pernikahan, unduh data, dan hapus akun. Beranda, pohon, dan verifikasi sudah mengikuti desain. Halaman lain masih sederhana, dan bahasanya baru Indonesia. Rancangan lengkapnya ada di [docs/PRD.md](docs/PRD.md), dan status tiap fungsi ada di [STATUS.md](STATUS.md).
 
 ## Menjalankan di komputer atau VPS
 
@@ -51,6 +51,7 @@ npm run types && npm run build
 | `app/api` | Satu pintu masuk untuk semua permintaan |
 | `db` | Tabel dan hak akses. Berkas baru dijalankan berurutan |
 | `scripts` | Pemasangan database dan pekerja surat |
+| `docs` | PRD, tinjauan teknis, dan rencana kerja |
 | `uji` | Uji aturan dan uji server |
 
 Aturan penting: nama orang hanya boleh keluar lewat fungsi `saring` di `src/layanan/pohon.ts`. Halaman publik memakai akun database `oft_publik`, yang tidak bisa membaca tabel orang.
