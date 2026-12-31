@@ -2,6 +2,7 @@
 # Memasang atau memperbarui OnFamilyTree di VPS Ubuntu yang sudah berisi Docker. Jalankan sebagai root.
 #   vps.sh                      pasang atau perbarui
 #   vps.sh izinkan a@b.c ...    menambah email yang boleh masuk selama masa uji
+#   vps.sh email halo@b.c       menyambungkan kotak surat Hostinger, kata sandinya ditanyakan dan tidak terlihat
 # Kata sandi dibuat di server ini, disimpan di .env, dan tidak pernah ditampilkan.
 set -euo pipefail
 main() {
@@ -16,6 +17,20 @@ main() {
       [[ ",$lama," == *",$e,"* ]] || sed -i "s|^EMAIL_UJI=.*|EMAIL_UJI=$lama,$e|" .env
     done
     docker compose up -d situs; echo "Selesai. Email yang diizinkan sudah diperbarui."; return
+  fi
+  if [ "${1:-}" = email ]; then
+    local kotak="${2:-}" sandi aman
+    [[ "$kotak" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Tulis alamatnya, misalnya: vps.sh email halo@onfamilytree.com"; exit 1; }
+    cd "$arah"
+    read -rsp "Kata sandi $kotak (tidak akan terlihat), lalu Enter: " sandi; echo
+    [ -n "$sandi" ] || { echo "Kata sandi kosong, tidak ada yang diubah."; exit 1; }
+    # Dikodekan untuk alamat SMTP: hanya huruf, angka, dan %XX yang tersisa
+    aman=$(printf %s "$sandi" | od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g'); unset sandi
+    sed -i -e '/^SMTP_URL=/d' -e '/^SURAT_DARI=/d' .env
+    printf 'SMTP_URL=smtps://%s:%s@smtp.hostinger.com:465\nSURAT_DARI=OnFamilyTree <%s>\n' "${kotak/@/%40}" "$aman" "$kotak" >> .env
+    docker compose up -d pekerja
+    docker compose exec -T pekerja node -e 'require("nodemailer").createTransport(process.env.SMTP_URL).verify().then(()=>console.log("SIAP: kotak surat tersambung"),(e)=>{console.log("GAGAL: "+(e.code||"")+" "+(e.responseCode||""));process.exit(1)})'
+    return
   fi
   command -v git >/dev/null || { apt-get update -q; apt-get install -yq git; }
   if [ -d "$arah/.git" ]; then git -C "$arah" pull --ff-only -q; else git clone -q --depth 1 "$sumber" "$arah"; fi

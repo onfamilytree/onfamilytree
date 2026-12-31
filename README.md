@@ -25,7 +25,7 @@ Isi surat dihapus setelah diproses. Matikan dulu pekerja (`docker compose stop p
 
 1. Siapkan VPS Ubuntu yang sudah berisi Docker, lalu arahkan DNS `onfamilytree.com` ke alamatnya.
 2. Jalankan sebagai root di VPS: `curl -fsSL https://raw.githubusercontent.com/onfamilytree/onfamilytree/main/scripts/vps.sh | bash`. Perintah yang sama dipakai untuk memperbarui.
-3. Isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`, lalu pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
+3. Sambungkan kotak surat Hostinger: `/opt/onfamilytree/scripts/vps.sh email halo@onfamilytree.com`. Untuk penyedia lain, isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`. Pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
 4. Tambah email penguji: `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`. Selama `EMAIL_UJI` terisi, email lain tidak bisa masuk.
 
 Alamat marga seperti `kim.onfamilytree.com` belum dibuat. Alamat itu butuh sertifikat bintang, yang memerlukan akses ke DNS.
