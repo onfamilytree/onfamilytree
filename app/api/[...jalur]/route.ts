@@ -8,6 +8,7 @@ import * as P from '../../../src/layanan/pohon.ts';
 import * as V from '../../../src/layanan/verifikasi.ts';
 import * as N from '../../../src/layanan/nikah.ts';
 import * as M from '../../../src/layanan/marga.ts';
+import * as C from '../../../src/layanan/cerita.ts';
 import * as R from '../../../src/layanan/privasi.ts';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,10 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'GET marga': async (c) => M.margaku(kolamApp(), await c.pelaku()),
   'POST marga': async (c) => M.ikutMarga(await c.pelaku(), (await c.isi(z.object({ marga: z.string().trim().min(2).max(60) }))).marga),
   'DELETE marga': async (c) => M.keluarMarga(await c.pelaku(), (await c.isi(z.object({ slug: z.string().max(40) }))).slug),
+  'GET cerita': async (c) => C.daftarCerita(kolamApp(), await c.pelaku()),
+  'POST cerita': async (c) => C.tulisCerita(await c.pelaku(), await c.isi(z.object({ slug: z.string().max(40), judul: z.string().trim().min(3).max(120), isi: z.string().trim().min(40).max(8000), sumber: z.string().trim().min(3).max(300) }))),
+  'POST cerita/:': async (c, x) => C.nilaiCerita(await c.pelaku(), x, (await c.isi(z.object({ aksi: z.enum(['setuju', 'lapor']) }))).aksi),
+  'DELETE cerita/:': async (c, x) => C.hapusCerita(await c.pelaku(), x),
   'GET relawan': async (c) => V.antrean(kolamApp(), await c.pelaku()),
   'POST relawan/:': async (c, x) => { const d = await c.isi(z.object({ setuju: z.boolean(), alasan })); return V.akuiRelawan(await c.pelaku(), x, d.setuju, d.alasan); },
   'GET data': async (c) => R.unduh(kolamApp(), await c.pelaku()),
@@ -48,7 +53,7 @@ async function tangani(r: Request): Promise<Response> {
     if (jalur.startsWith('auth/')) return await login(r, jalur);
     if (r.method === 'GET' && jalur === 'publik/angka') return jawab((await kolamPublik().query('select marga, kota, teks from angka_publik order by marga, kota')).rows, 200, { 'cache-control': 'public, max-age=3600' });
     if (r.method === 'GET' && jalur === 'publik/alamat') return new Response(null, { status: (await M.bolehBeralamat((url.searchParams.get('domain') ?? '').toLowerCase())) ? 200 : 403 }); // hanya dari Caddy, lihat Caddyfile
-    if (r.method === 'POST' && jalur === 'undangan/tolak') return jawab(await P.tolakUndangan((await isiJson(r)(z.object({ token: z.string().min(10).max(80) }))).token));
+    if (r.method === 'POST' && jalur === 'undangan/tolak') { const d = await isiJson(r)(z.object({ token: z.string().min(10).max(80), panggilan: z.string().trim().min(1).max(40).optional() })); return jawab(await P.tolakUndangan(d.token, d.panggilan)); }
     const s = await masuk().api.getSession({ headers: r.headers });
     if (!s) throw new Galat(401, 'MASUK', 'Masuk dulu.');
     const [a, b, lebih] = jalur.split('/'), kunci = `${r.method} ${a}${b ? '/:' : ''}`, f = RUTE[kunci];

@@ -9,7 +9,8 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | A3, O1 | Lulus sebagian | Peran tamu, anggota, dan relawan diuji. Moderator dan admin belum |
 | B1, B13, B19, B20 | Lulus | |
 | B21 | Lulus sebagian | Orang hidup lulus. Perubahan orang wafat oleh kerabat dekat dibuat, belum diuji |
-| B3, B4 | Lulus | Menolak tanpa akun, nama terhapus di hari ke-366, dan penolakan tidak bisa ditebak pengundang |
+| B3, B4 | Lulus | Menolak tanpa akun, nama lengkap terhapus di hari ke-366, dan penolakan tidak bisa ditebak pengundang |
+| B26 | Lulus | Nama panggilan hanya terlihat keluarga dekat dan tidak ikut diunduh |
 | B6 | Lulus | |
 | B14 | Sebagian | Perubahan tercatat, belum bisa dikembalikan |
 | B18, B22, B23, B24 | Lulus | Naik generasi, jalur, dan tanpa nama bertumpuk diuji dengan 400 pohon acak. Pencarian dicoba di desain |
@@ -24,10 +25,11 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | M5, O2 | Lulus | |
 | G1, G8, M10, M11, M12 | Lulus | Halaman terbuka saat orang kelima dari satu keluarga dekat ikut. Dari orang ketiga masuk daftar tunggu |
 | G3 | Lulus sebagian | Terdaftar, terverifikasi, dan kota, dengan pembulatan. Dihitung ulang saat ada yang ikut dan setiap malam |
+| G13, M20 | Lulus | Tayang setelah satu orang lain setuju |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O5 | Belum diuji | |
 | O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
 
-Belum dibuat di server: foto, enam bahasa, status lajang dan cerai, jodoh, chat, saudara jauh, peta, cerita dan ejaan marga, tulisan, moderasi, penggabungan pohon, dan cadangan terus-menerus.
+Belum dibuat di server: foto, enam bahasa, status lajang dan cerai, jodoh, chat, saudara jauh, peta, ejaan marga, tulisan, moderasi, penggabungan pohon, dan cadangan terus-menerus.

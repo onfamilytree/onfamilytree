@@ -14,7 +14,7 @@ Nama utama aplikasi masih bisa berubah. Yang bertanda “Diputuskan” sudah sel
 | Poligami di fitur jodoh | Diputuskan: dibuka dengan syarat. Pria menyatakan agamanya mengizinkan, istrinya mengonfirmasi, dan profilnya selalu bertanda “Sudah menikah” (E12 sampai E15) | Istri bisa ditekan untuk setuju, dan pencari yang lajang bisa merasa tertipu bila tandanya tidak jelas |
 | Jodoh semarga | Diputuskan: pengguna memilih sendiri. Awalnya yang semarga disembunyikan | Sebagian keluarga Tionghoa dan Batak menganggap nikah semarga tabu |
 | Batas “masih saudara” | Diputuskan: patokannya kebiasaan 3 generasi. Saudara dekat disembunyikan. Yang lebih jauh boleh tampil, dengan hubungan dan alasannya dijelaskan (bab 8) | Terlalu sempit terasa tidak aman, terlalu lebar mengosongkan pilihan |
-| Orang hidup yang belum setuju | Diputuskan: namanya tidak tampil. Setelah 1 tahun tanpa jawaban, namanya dihapus dan tersisa kotak kosong. Bila ia menolak, namanya langsung dihapus | Melanggar aturan data pribadi |
+| Orang hidup yang belum setuju | Diputuskan: ia tetap ada di pohon, juga bila menolak atau tidak menjawab. Yang tampil hanya nama panggilan dan tanda “belum terverifikasi”, dan hanya untuk keluarga dekat (B26) | Melanggar aturan data pribadi |
 | Usia pengguna | Diputuskan: akun penuh untuk 18 tahun ke atas. Remaja 13 sampai 17 tahun boleh punya akun khusus silsilah dengan izin orang tua, tanpa jodoh, chat, dan peta. Di bawah 13 tahun hanya dicatat orang tuanya | Data anak wajib izin orang tua yang diverifikasi |
 | Preferensi pasangan | Diputuskan: versi pertama mencocokkan laki-laki dan perempuan. Saringannya umur, kota, dan tujuan. Agama boleh diisi atau dikosongkan (E16, E17) | Aturan pencocokan dan ambang buka kota berubah |
 
@@ -117,7 +117,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | B1 | Tambah orang tua, pasangan, dan anak | Orang baru langsung tersambung di pohon dengan hubungan yang benar | Wajib |
 | B2 | Nama dalam beberapa bentuk | Nama Mandarin, Indonesia, dan asing tersimpan. Mencari salah satunya menemukan orang yang sama | Wajib |
 | B3 | Undang kerabat hidup | Kerabat menerima tautan dan bisa setuju atau menolak tanpa membuat akun | Wajib |
-| B4 | Kerabat belum menjawab | Sejak undangan dikirim, semua orang termasuk pengundang hanya melihat kotak hubungan “Belum ditampilkan”. Tampilannya sama saat menunggu, menolak, atau lewat waktu, sehingga penolakan tidak terlihat. Undangan diingatkan pada hari ke-30, 180, dan 330. Hari ke-366 namanya terhapus. Bila menolak, nama terhapus saat itu juga | Wajib |
+| B4 | Kerabat belum menjawab | Sejak undangan dikirim, nama lengkapnya tidak tampil ke siapa pun, termasuk pengundang. Keluarga dekat melihat nama panggilannya, dan kerabat lain melihat “Belum ditampilkan”. Tampilannya sama saat menunggu, menolak, atau lewat waktu. Undangan diingatkan pada hari ke-30, 180, dan 330. Hari ke-366, atau saat ia menolak, nama lengkap, tahun lahir, marga, dan kotanya terhapus | Wajib |
 | B5 | Catat kerabat yang sudah wafat | Nama tampil di pohon, dan kerabat terverifikasi lain bisa mengajukan koreksi | Wajib |
 | B6 | Catat anak di bawah umur | Hanya orang tuanya yang melihat nama. Orang lain tidak melihat anak itu sama sekali | Wajib |
 | B7 | Anak kandung, tiri, dan angkat | Ketiganya tampil sama. Jenis hubungan hanya terlihat oleh orang itu dan orang tuanya | Wajib |
@@ -134,9 +134,10 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | B20 | Dua orang mengubah bersamaan | Simpanan yang memakai versi lama ditolak. Layar menampilkan kedua isian, dan tidak ada isian yang hilang | Wajib |
 | B21 | Siapa boleh mengubah | Orang hidup yang punya akun hanya diubah oleh dirinya. Orang wafat diubah oleh anak, pasangan, saudara, atau cucunya yang terverifikasi. Kerabat lain hanya bisa mengusulkan | Wajib |
 | B22 | Pohon keluarga besar | “Naik satu generasi” membuka leluhur berikutnya beserta semua keturunannya, tanpa batas jumlah generasi. Tidak ada nama yang bertumpuk. Pohon bisa digeser, diperbesar, dan ditutup lagi per generasi | Wajib |
-| B23 | Jalur ke saudara jauh | Memilih seseorang menyalakan garis dari pengguna ke leluhur bersama lalu ke orang itu, dengan sebutan dan jumlah langkahnya. Contoh: “Kakek kalian bersaudara. Jaraknya 6 langkah”. Orang yang belum setuju tampil sebagai “Belum ditampilkan” di jalur itu | Wajib |
+| B23 | Jalur ke saudara jauh | Memilih seseorang menyalakan garis dari pengguna ke leluhur bersama lalu ke orang itu, dengan sebutan dan jumlah langkahnya. Contoh: “Kakek kalian bersaudara. Jaraknya 6 langkah”. Orang yang belum setuju tampil dengan nama panggilan untuk keluarga dekatnya, dan “Belum ditampilkan” untuk yang lain | Wajib |
 | B24 | Cari nama di pohon | Memilih hasil membuka generasi yang diperlukan dan memusatkan pohon ke orang itu. Nama orang yang belum setuju tidak muncul di hasil | Wajib |
 | B25 | Kode keluarga | Setiap akun punya satu kode 8 huruf dan angka yang tidak pernah sama, misalnya 4H7K-9Q2M. Kode dipakai untuk menunjuk pasangan atau kerabat yang tepat. Sebelum memilih, pengguna melihat nama, tahun lahir, kota, dan orang tuanya. Percobaan ke-21 dalam satu jam ditolak | Wajib |
+| B26 | Kerabat yang menolak tetap ada di pohon | Yang tampil hanya nama panggilan, hubungan, dan “belum terverifikasi”. Yang melihatnya hanya orang tua, kakek nenek, anak, cucu, saudara, paman, bibi, keponakan, sepupu, dan pasangan. Ia bisa memilih nama panggilannya saat menolak. Namanya tidak muncul di pencarian, peta, jodoh, halaman marga, dan unduhan, dan tidak ada yang bisa menghubunginya atau mendapat kabar tentangnya lewat aplikasi. Anak di bawah 18 tahun tidak bisa diundang | Wajib |
 
 **Isi data dan profil kenangan**
 
@@ -161,7 +162,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | C10 | Kerabat belum punya akun | Pengirim bisa membagikan tautan undangan lewat WhatsApp atau email | Wajib |
 | C11 | Tolak dan cabut pengakuan | Alasan wajib diisi. Bila jumlah turun di bawah syarat, status kembali menunggu dan jodoh berhenti | Wajib |
 | C12 | Relawan umum untuk marga baru | Orang pertama di marga tanpa relawan bisa diverifikasi oleh 2 relawan umum yang bukan keluarga intinya. Permintaan yang belum dijawab 7 hari ditandai di antrean | Wajib |
-| C13 | Halaman untuk mengenali pengirim | Setelah masuk, penerima melihat foto, tahun lahir, kota, jalur hubungan dari pengirim sampai dirinya, dan siapa yang sudah mengakui. Pilihannya: benar, kenal tetapi hubungannya salah, tidak kenal, dan laporkan. Kerabat hidup yang belum setuju tetap tampil sebagai “Belum ditampilkan”. “Hubungannya salah” tidak dihitung sebagai pengakuan | Wajib |
+| C13 | Halaman untuk mengenali pengirim | Setelah masuk, penerima melihat foto, tahun lahir, kota, jalur hubungan dari pengirim sampai dirinya, dan siapa yang sudah mengakui. Pilihannya: benar, kenal tetapi hubungannya salah, tidak kenal, dan laporkan. Kerabat hidup yang belum setuju tampil mengikuti B26. “Hubungannya salah” tidak dihitung sebagai pengakuan | Wajib |
 | C14 | Batas pengakuan | Akun baru boleh mengakui orang lain 7 hari setelah terverifikasi. Pengakuan ke-11 dalam 30 hari ditahan sampai moderator memeriksa. Moderator bisa menaikkan batas untuk satu orang | Wajib |
 | C15 | Tautan email tidak mengubah data | Membuka semua tautan di email 10 kali tanpa menekan tombol di situs tidak menghasilkan pengakuan atau penolakan | Wajib |
 | C16 | Setiap permintaan menunjukkan orangnya | Semua permintaan di beranda menampilkan foto, nama, dan hubungan. Mengkliknya membuka tahun lahir, kota, siapa yang sudah mengakui, jalur keluarga, dan tautan ke pohon. Selalu ada pilihan “Tidak kenal” untuk permintaan dari kerabat | Wajib |
@@ -248,6 +249,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | G2 | Ejaan yang sama | Lim, Liem, dan Lin dengan karakter 林 mengarah ke satu marga, dan ejaan asli orangnya tetap tersimpan | Wajib |
 | G3 | Angka dan sebaran | Terdaftar, terverifikasi, dan sebaran per kota sama dengan data, setelah pembulatan | Wajib |
 | G4 | Halaman sejarah marga | Suntingan relawan dan peneliti tersimpan dengan sumber dan riwayat, seperti Wikipedia | Wajib |
+| G13 | Cerita leluhur di halaman marga | Siapa pun yang ikut di marga itu bisa menulis cerita, dan sumbernya wajib diisi. Cerita tayang untuk umum setelah satu orang lain yang ikut membacanya dan setuju. Nama lengkap kerabat yang masih hidup ditolak. Cerita yang dilaporkan langsung disembunyikan sampai moderator memeriksanya | Wajib |
 | G5 | Ajukan marga baru | Anggota meminta marganya sendiri. Halamannya langsung ada dengan hitungan “1 dari 5”, tanpa menunggu admin. Dari orang ketiga, marga masuk daftar tunggu | Wajib |
 
 **Halaman cerita keluarga**
@@ -310,7 +312,7 @@ Promosi tidak menjanjikan bebas penipuan. Verifikasi keluarga mempersulit akun p
 | --- | --- | --- | --- |
 | J1 | Bukti persetujuan | Tersimpan versi teks, waktu, dan tujuan untuk tiap izin. Izin jodoh terpisah dari izin silsilah | Wajib |
 | J2 | Unduh data sendiri | File JSON dan GEDCOM tersedia paling lambat 3 x 24 jam setelah identitas dicek | Wajib |
-| J3 | Tarik izin dan hapus akun | Data hilang paling lambat 3 x 24 jam. Pohon menyisakan kotak kosong tanpa nama | Wajib |
+| J3 | Tarik izin dan hapus akun | Data hilang paling lambat 3 x 24 jam, termasuk nama panggilan. Pohon menyisakan kotak kosong tanpa nama | Wajib |
 | J4 | Sembunyi dari orang tertentu | Bisa dipilih untuk kerabat tertentu atau semua orang. Mereka tidak bisa menemukan akun, kota, atau statusnya, dan tidak mendapat tanda bahwa mereka disembunyikan. Pilihan ini juga ditawarkan di halaman undangan sebelum orang itu menyetujui apa pun | Wajib |
 | J5 | Penanganan kebocoran | Simulasi menghasilkan daftar orang terdampak dan draf pemberitahuan dalam 24 jam | Wajib |
 | J6 | Hapus nama tanpa akun | Orang yang dicatat orang lain bisa meminta namanya dihapus tanpa membuat akun. Ia mendapat nomor permintaan, dan permintaan selesai paling lambat 3 x 24 jam setelah identitas dicek | Wajib |

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { kolamPublik } from '../../../src/db.ts';
 import { alamatMarga, halamanMarga } from '../../../src/layanan/marga.ts';
 import { ajakan, alamatSah, PEMBUKA_MARGA } from '../../../src/aturan/marga.ts';
+import { ceritaTayang } from '../../../src/layanan/cerita.ts';
 import Bagikan from './bagikan';
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ slug: string }> };
@@ -12,11 +13,12 @@ export async function generateMetadata(p: P): Promise<Metadata> {
   return { title, description, robots: m.tahap === 'terbuka' ? undefined : { index: false }, openGraph: { title, description, url: alamatMarga(slug), images: ['/video/sampul.jpg'] } };
 }
 export default async function HalamanMarga(p: P) {
-  const { slug, m } = await ambil(p), situs = process.env.SITUS_URL ?? '', tautan = `${situs}/marga/${slug}`, kurang = PEMBUKA_MARGA - m.terkumpul, mulai = `${situs}/?marga=${slug}`, alamat = alamatMarga(slug).replace(/^https?:\/\//, ''), uji = !!process.env.EMAIL_UJI?.trim();
+  const { slug, m } = await ambil(p), cerita = m.tahap === 'terbuka' ? await ceritaTayang(kolamPublik(), slug) : [], situs = process.env.SITUS_URL ?? '', tautan = `${situs}/marga/${slug}`, kurang = PEMBUKA_MARGA - m.terkumpul, mulai = `${situs}/?marga=${slug}`, alamat = alamatMarga(slug).replace(/^https?:\/\//, ''), uji = !!process.env.EMAIL_UJI?.trim();
   return <><header><a className="merek" href={situs || '/'}>OnFamilyTree</a><a href={mulai}>Masuk</a></header><main className="luas marga">
     <p className="alamat">{alamat}</p><h1>Marga {m.nama}</h1>
     {m.tahap === 'terbuka' ? <><p className="redup">Dibuka oleh {PEMBUKA_MARGA} orang dari satu keluarga. Angka dibulatkan, dan nama orang yang masih hidup tidak tampil di sini.</p>
       <dl className="angka"><div><dt>Terdaftar</dt><dd>{m.terdaftar}</dd></div><div><dt>Terverifikasi</dt><dd>{m.terverifikasi}</dd></div></dl>
+      <section><h2>Cerita leluhur</h2>{cerita.map((c) => <article key={c.id}><h3><a href={`${alamatMarga(slug)}/cerita/${c.id}`}>{c.judul}</a></h3><p>{c.isi.length > 220 ? c.isi.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.isi}</p></article>)}{!cerita.length && <p className="redup">Belum ada cerita. Yang sudah ikut di marga ini bisa menulisnya setelah masuk.</p>}</section>
       {!!m.kota.length && <section><h2>Tinggal di</h2><ul>{m.kota.map((k) => <li key={k.kota}><span>{k.kota}</span><span className="redup">{k.teks}</span></li>)}</ul></section>}
       {!!m.sambung.length && <section><h2>Tersambung lewat pernikahan</h2><p>{m.sambung.map((s, i) => <span key={s.slug}>{i ? ', ' : ''}<a href={alamatMarga(s.slug)}>{s.nama}</a></span>)}</p></section>}
       <section className="kartu penting"><h2>Kamu {m.nama}?</h2><p>Tulis tiga nama: kamu, ayahmu, dan ibumu.</p><div><a className="tombol utama" href={mulai}>Catat keluargaku</a></div></section></>

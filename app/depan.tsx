@@ -6,8 +6,8 @@ const LANGKAH = [
   ['Lihat hubungannya', 'Pilih siapa pun di pohon. Kamu langsung tahu dia siapamu dan lewat siapa kalian terhubung.'],
 ];
 const PRIVASI = [
-  ['Nama orang hidup tampil setelah ia setuju', 'Kalau ia menolak, atau tidak menjawab selama satu tahun, namanya dihapus.'],
-  ['Datamu bisa kamu bawa atau hapus', 'Unduh pohonmu kapan saja. Menghapus akun juga menghapus namamu.'],
+  ['Nama lengkap orang hidup tampil setelah ia setuju', 'Sebelum itu, atau kalau ia menolak, hanya nama panggilannya yang terlihat oleh keluarga dekat.'],
+  ['Datamu bisa kamu bawa atau hapus', 'Unduh pohonmu kapan saja. Menghapus akun juga menghapus namamu dari pohon.'],
   ['Kodenya terbuka', 'Siapa saja bisa memeriksa cara data keluarga disimpan.'],
 ];
 export default function Depan({ mulai, masaUji }: { mulai: () => void; masaUji: boolean }) {

@@ -7,9 +7,9 @@ import { tulisSurat } from './surat.ts';
 import { kodeBaru } from './nikah.ts';
 
 export type Pelaku = { akun: string; orang: string; peran: string };
-type Baris = { id: string; akun_id: string | null; nama: string | null; jk: 'L' | 'P' | null; lahir_tahun: number | null; wafat: boolean; marga: string | null; kota: string | null; izin: string; dibuat_oleh: string | null; versi: number; terverifikasi_pada: Date | null };
-export type Simpul = { id: string; nama: string | null; tersembunyi: boolean; jk: string | null; wafat: boolean; lahirTahun: number | null; terverifikasi: boolean; versi: number; aku: boolean };
-const KOLOM = 'id, akun_id, nama, jk, lahir_tahun, wafat, marga, kota, izin, dibuat_oleh, versi, terverifikasi_pada';
+type Baris = { id: string; akun_id: string | null; nama: string | null; jk: 'L' | 'P' | null; lahir_tahun: number | null; wafat: boolean; marga: string | null; kota: string | null; izin: string; dibuat_oleh: string | null; versi: number; terverifikasi_pada: Date | null; panggilan: string | null };
+export type Simpul = { id: string; nama: string | null; panggilan: string | null; tersembunyi: boolean; jk: string | null; wafat: boolean; lahirTahun: number | null; terverifikasi: boolean; versi: number; aku: boolean };
+const KOLOM = 'id, akun_id, nama, jk, lahir_tahun, wafat, marga, kota, izin, dibuat_oleh, versi, terverifikasi_pada, panggilan';
 export const hariIni = () => new Date().toISOString().slice(0, 10);
 export const sidik = (t: string) => createHash('sha256').update(t).digest('hex');
 
@@ -22,13 +22,13 @@ export async function pelaku(k: Klien, akun: string): Promise<Pelaku> {
 const anakDiBawahUmur = (o: Baris) => !o.wafat && o.lahir_tahun !== null && new Date().getUTCFullYear() - o.lahir_tahun < 18;
 
 /** Satu-satunya tempat yang memutuskan nama siapa yang boleh keluar dari server. null berarti orang itu tidak boleh terlihat sama sekali. */
-export function saring(o: Baris, p: Pelaku, ortu: string[]): Simpul | null {
+export function saring(o: Baris, p: Pelaku, ortu: string[], dekat = false): Simpul | null {
   const aku = o.id === p.orang;
   if (!aku && anakDiBawahUmur(o) && !ortu.includes(p.orang)) return null;
   const boleh = aku || o.wafat || o.izin === 'setuju' || (o.izin === 'belum' && o.dibuat_oleh === p.akun) || (anakDiBawahUmur(o) && ortu.includes(p.orang));
   // B4: menunggu, menolak, dan lewat waktu harus tampak persis sama, termasuk nomor versinya
-  const sembunyi = !boleh && (o.nama !== null || ['diundang', 'tolak', 'lewat'].includes(o.izin));
-  return { id: o.id, nama: boleh ? o.nama : null, tersembunyi: sembunyi, jk: boleh || sembunyi ? o.jk : null, wafat: o.wafat, lahirTahun: boleh ? o.lahir_tahun : null, terverifikasi: boleh && !!o.terverifikasi_pada, versi: sembunyi ? 0 : o.versi, aku };
+  const sembunyi = !boleh && (o.nama !== null || o.panggilan !== null || ['diundang', 'tolak', 'lewat'].includes(o.izin));
+  return { id: o.id, nama: boleh ? o.nama : null, panggilan: sembunyi && dekat ? o.panggilan : null, tersembunyi: sembunyi, jk: boleh || sembunyi ? o.jk : null, wafat: o.wafat, lahirTahun: boleh ? o.lahir_tahun : null, terverifikasi: boleh && !!o.terverifikasi_pada, versi: sembunyi ? 0 : o.versi, aku };
 }
 async function ambil(k: Klien, p: Pelaku, id: string, kunci = false): Promise<Baris> {
   const r = await k.query(`select ${KOLOM} from orang where id = $1 and id in (select jangkauan($2, 14)) ${kunci ? 'for update' : ''}`, [id, p.orang]);
@@ -51,7 +51,7 @@ export async function daftar(akun: string, d: { nama: string; lahir: string; jk:
     if (d.undangan) {
       const u = await k.query('update undangan u set dipakai = now() from orang o where u.sidik = $1 and u.dipakai is null and u.kedaluwarsa > now() and o.id = u.orang_id and o.akun_id is null returning u.orang_id', [sidik(d.undangan)]);
       if (!u.rowCount) throw new Galat(410, 'UNDANGAN', 'Undangan ini sudah dipakai atau kedaluwarsa. Minta undangan baru.');
-      await k.query("update orang set akun_id=$1, nama=$2, jk=$3, lahir_tahun=$4, marga=coalesce($5,marga), kota=$6, izin='setuju', versi=versi+1 where id=$7", [...isi, u.rows[0].orang_id]);
+      await k.query("update orang set akun_id=$1, nama=$2, jk=$3, lahir_tahun=$4, marga=coalesce($5,marga), kota=$6, izin='setuju', panggilan=null, versi=versi+1 where id=$7", [...isi, u.rows[0].orang_id]);
       return { orang: u.rows[0].orang_id as string };
     }
     const r = await k.query("insert into orang (akun_id, nama, jk, lahir_tahun, marga, kota, izin, dibuat_oleh) values ($1,$2,$3,$4,$5,$6,'setuju',$1) returning id", isi);
@@ -117,9 +117,9 @@ export async function ubah(p: Pelaku, id: string, versi: number, d: { nama?: str
 export async function pohon(k: Klien, p: Pelaku, pusat: string, naik: number) {
   await ambil(k, p, pusat);
   const r = await k.query(`with g as (select id from sekeluarga($1, $2) union select n.b from pernikahan n join sekeluarga($1, $2) s on s.id = n.a union select n.a from pernikahan n join sekeluarga($1, $2) s on s.id = n.b)
-    select ${KOLOM}, array(select h.ortu from hubungan_anak h where h.anak = orang.id) ortu from orang where id in (select id from g)`, [pusat, naik]);
+    select ${KOLOM}, id in (select keluarga_dekat($3)) dekat, array(select h.ortu from hubungan_anak h where h.anak = orang.id) ortu from orang where id in (select id from g)`, [pusat, naik, p.orang]);
   const orang: (Simpul & { ortu: string[] })[] = [], ada = new Set<string>();
-  for (const o of r.rows) { const s = saring(o, p, o.ortu); if (s) { orang.push({ ...s, ortu: o.ortu }); ada.add(s.id); } }
+  for (const o of r.rows) { const s = saring(o, p, o.ortu, o.dekat); if (s) { orang.push({ ...s, ortu: o.ortu }); ada.add(s.id); } }
   for (const o of orang) o.ortu = o.ortu.filter((x) => ada.has(x));
   const n = await k.query('select a, b, status from pernikahan where a = any($1) and b = any($1)', [[...ada]]);
   return { pusat, orang, pasangan: n.rows };
@@ -130,26 +130,29 @@ export async function undang(p: Pelaku, id: string, email?: string) {
     // Jawaban yang sama untuk menunggu, menolak, dan lewat waktu, supaya penolakan tidak bisa ditebak
     if (!o.akun_id && ['diundang', 'tolak', 'lewat'].includes(o.izin)) throw new Galat(409, 'SUDAH_DIUNDANG', 'Undangan sudah dibuat. Bagikan lagi tautan yang sama.');
     if (o.akun_id || o.wafat || !o.nama || o.dibuat_oleh !== p.akun || o.izin !== 'belum') throw tidakAda();
+    if (anakDiBawahUmur(o)) throw new Galat(422, 'ANAK', 'Anak di bawah 18 tahun tidak perlu diundang. Namanya hanya terlihat oleh orang tuanya.');
     const token = randomBytes(24).toString('base64url');
     await k.query("insert into undangan (sidik, orang_id, dari, kedaluwarsa) values ($1,$2,$3, now() + interval '365 days')", [sidik(token), id, p.akun]);
-    await k.query("update orang set izin='diundang', diundang_pada=coalesce(diundang_pada, now()) where id=$1", [id]);
+    await k.query("update orang set izin='diundang', panggilan=left(split_part(trim(nama), ' ', 1), 40), diundang_pada=coalesce(diundang_pada, now()) where id=$1", [id]);
     const tautan = `${process.env.SITUS_URL ?? 'http://localhost:3000'}/?undangan=${token}`;
-    if (email) await tulisSurat(k, { ke: email, judul: 'Undangan pohon keluarga', isi: `Kerabatmu mencatatmu di pohon keluarganya. Namamu belum tampil ke siapa pun.\n\nLihat dan pilih setuju atau tolak:\n${tautan}\n\nTautan berlaku satu tahun dan hanya bisa dipakai sekali.` });
+    if (email) await tulisSurat(k, { ke: email, judul: 'Undangan pohon keluarga', isi: `Kerabatmu mencatatmu di pohon keluarganya. Baru keluarga dekat yang melihat nama panggilanmu.\n\nLihat dan pilih setuju atau tolak:\n${tautan}\n\nTautan berlaku satu tahun dan hanya bisa dipakai sekali.` });
     return { tautan };
   });
 }
 /** Menolak tidak perlu akun. Pengundang tidak diberi tahu (B4). */
-export async function tolakUndangan(token: string) {
+export async function tolakUndangan(token: string, panggilan?: string) {
   return transaksi(async (k) => {
     const u = await k.query('update undangan set dipakai = now() where sidik = $1 and dipakai is null and kedaluwarsa > now() returning orang_id', [sidik(token)]);
     if (!u.rowCount) throw new Galat(410, 'UNDANGAN', 'Undangan ini sudah dipakai atau kedaluwarsa.');
+    if (panggilan) await k.query('update orang set panggilan=$2 where id=$1', [u.rows[0].orang_id, panggilan]);
     await kosongkan(k, u.rows[0].orang_id, 'tolak');
     return { selesai: true };
   });
 }
-/** J7: nama hilang dari tabel orang dan riwayat, dan nomornya masuk daftar hapus supaya cadangan lama tidak memunculkannya lagi. */
-export async function kosongkan(k: Klien, id: string, izin: 'tolak' | 'lewat') {
-  await k.query("update orang set nama=null, lahir_tahun=null, marga=null, kota=null, akun_id=null, dibuat_oleh=null, terverifikasi_pada=null, izin=$2, versi=versi+1 where id=$1", [id, izin]);
+/** B26: nama panggilan tetap ada supaya garis keluarga tidak putus. `total` dipakai saat pemilik akun menghapus akunnya.
+ * J7: nama hilang dari tabel orang dan riwayat, dan nomornya masuk daftar hapus supaya cadangan lama tidak memunculkannya lagi. */
+export async function kosongkan(k: Klien, id: string, izin: 'tolak' | 'lewat', total = false) {
+  await k.query("update orang set nama=null, lahir_tahun=null, marga=null, kota=null, akun_id=null, dibuat_oleh=null, terverifikasi_pada=null, panggilan=case when $3 then null else coalesce(panggilan, left(split_part(trim(nama), ' ', 1), 40)) end, izin=$2, versi=versi+1 where id=$1", [id, izin, total]);
   await k.query('update riwayat set lama=null, baru=null where orang_id=$1', [id]);
-  await k.query("insert into daftar_hapus (jenis, nomor) values ('orang',$1) on conflict do nothing", [id]);
+  await k.query("insert into daftar_hapus (jenis, nomor) values ($2,$1) on conflict do nothing", [id, total ? 'orang_total' : 'orang']);
 }
