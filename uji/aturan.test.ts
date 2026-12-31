@@ -24,3 +24,12 @@ describe('sifat yang selalu benar', () => {
   it('angka kota tidak pernah lebih besar dari aslinya', () => fc.assert(fc.property(fc.nat(100000), (n) => (A.tampilanKota(n)?.angka ?? 0) <= n)));
   it('ulang tahun ke-18 tepat di harinya', () => { expect(A.jenisAkun('2009-01-01', '2026-12-31')).toBe('remaja'); expect(A.jenisAkun('2009-01-01', '2027-01-01')).toBe('penuh'); });
 });
+
+import { letakKota } from '../src/aturan/kota.ts';
+import { sebutan } from '../src/layanan/saudara.ts';
+import { nomorGenerasi } from '../src/gambar/gambar.ts';
+describe('sebutan, kota, dan nomor generasi (B12, F1, F3)', () => {
+  it('sebutan dari dua arah', () => { for (const [a, b, s] of [[1, 1, 'Kalian bersaudara'], [2, 2, 'Kalian sepupu'], [3, 3, 'Kakek nenek kalian bersaudara'], [1, 0, 'Orang tuamu'], [0, 1, 'Anakmu'], [2, 1, 'Paman atau bibimu'], [1, 2, 'Keponakanmu'], [3, 1, 'Saudara kakek nenekmu'], [3, 2, 'Kalian kerabat jauh, jaraknya 5 langkah']] as const) expect(sebutan(a, b)).toBe(s); });
+  it('kota dikenali dengan beberapa tulisan', () => { expect(letakKota('Kota Bandung')).toEqual(letakKota('bandung')); expect(letakKota('São Paulo')).not.toBeNull(); expect(letakKota('Desa Entah')).toBeNull(); });
+  it('mengubah nomor leluhur menggeser semua keturunannya', () => { const f = (g: number) => ({ a: { n: 'A', g: 'L' as const, p: ['', ''], gen: g }, b: { n: 'B', g: 'L' as const, p: ['a', ''] }, me: { n: 'C', g: 'L' as const, p: ['b', 'x'] }, x: { n: 'X', g: 'P' as const, p: ['', ''] } }); expect(nomorGenerasi(f(3))).toEqual({ a: 3, b: 4, me: 5 }); expect(nomorGenerasi(f(10)).me).toBe(12); });
+});

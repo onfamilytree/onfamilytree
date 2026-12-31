@@ -15,7 +15,7 @@ const NOMOR = (n: string | number) => 'L-' + String(n).padStart(5, '0');
 
 export async function lapor(p: Pelaku, d: { jenis: 'orang' | 'cerita' | 'permintaan'; sasaran: string; alasan: Alasan; isi?: string }) {
   return transaksi(async (k) => {
-    const q = { orang: 'select akun_id from orang where id=$1 and id in (select jangkauan($2, 14)) and id <> $2', cerita: 'select o.akun_id from cerita c join orang o on o.id=c.penulis where c.id=$1 and (exists (select 1 from marga_ikut i where i.slug=c.slug and i.orang=$2) or exists (select 1 from cerita_tayang t where t.id=c.id))', permintaan: 'select o.akun_id from permintaan m join orang o on o.id=m.pemohon where m.id=$1 and m.penerima=$2' }[d.jenis];
+    const q = { orang: 'select akun_id from orang where id=$1 and id <> $2 and (id in (select jangkauan($2, 14)) or exists (select 1 from bisa_ditemukan t where t.orang=orang.id) or exists (select 1 from kenalan n where n.dari=orang.id and n.ke=$2))', cerita: 'select o.akun_id from cerita c join orang o on o.id=c.penulis where c.id=$1 and (exists (select 1 from marga_ikut i where i.slug=c.slug and i.orang=$2) or exists (select 1 from cerita_tayang t where t.id=c.id))', permintaan: 'select o.akun_id from permintaan m join orang o on o.id=m.pemohon where m.id=$1 and m.penerima=$2' }[d.jenis];
     const s = await k.query(q, [d.sasaran, p.orang]); if (!s.rowCount) throw tidakAda();
     await jaga(k, 'lapor:' + p.akun, 10, 1440, 'Kamu sudah mengirim 10 laporan hari ini. Coba lagi besok.');
     const n = (await k.query('insert into laporan (pelapor, terlapor, jenis, sasaran, alasan, isi) values ($1,$2,$3,$4,$5,$6) returning nomor', [p.akun, s.rows[0].akun_id, d.jenis, d.sasaran, d.alasan, d.isi ?? ''])).rows[0].nomor;

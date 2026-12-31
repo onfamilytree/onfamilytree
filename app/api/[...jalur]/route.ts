@@ -15,6 +15,8 @@ import * as U from '../../../src/layanan/pulih.ts';
 import { bacaKabar, daftarKabar } from '../../../src/layanan/kabar.ts';
 import * as F from '../../../src/layanan/foto.ts';
 import * as S from '../../../src/layanan/isi.ts';
+import * as H from '../../../src/layanan/sambung.ts';
+import * as J from '../../../src/layanan/saudara.ts';
 import * as R from '../../../src/layanan/privasi.ts';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -87,6 +89,23 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST tulisan': async (c) => S.simpanTulisan(await c.pelaku(), await c.isi(z.object({ slug: z.string().max(80).optional(), judul: z.string().trim().min(3).max(140), kategori: z.string().trim().min(2).max(60), ringkas: z.string().trim().max(300), isi: z.string().trim().min(40).max(40_000), sumber: z.string().trim().min(3).max(3000), pemeriksa: z.string().trim().max(120), urut: z.number().int().min(0).max(9999), tayang: z.boolean() }))),
   'POST margacontoh': async (c) => S.simpanMargaContoh(await c.pelaku(), await c.isi(z.object({ nama: z.string().trim().min(2).max(60), asal: z.string().trim().max(60), besar: z.number().int().min(5).max(20), tampil: z.boolean() }))),
   'POST riwayatisi': async (c) => S.kembalikanIsi(await c.pelaku(), (await c.isi(z.object({ nomor: z.number().int().positive() }))).nomor),
+  'GET margakeluarga': async (c) => H.margaKeluarga(kolamApp(), await c.pelaku()),
+  'POST cari': async (c) => { const d = await c.isi(z.object({ nama: z.string().trim().min(3).max(60), marga: z.string().trim().min(1).max(60) })); return H.cariTerdaftar(await c.pelaku(), d.nama, d.marga); },
+  'GET hubung': async (c) => H.kotakHubung(kolamApp(), await c.pelaku()),
+  'POST hubung': async (c) => H.mintaHubung(await c.pelaku(), await c.isi(z.object({ ke: id.optional(), kode: z.string().max(20).optional(), hubungan: z.enum(['ayah', 'ibu', 'anak', 'saudara']) }).refine((x) => !!x.ke !== !!x.kode))),
+  'POST hubung/:': async (c, x) => H.jawabHubung(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
+  'GET gabung': async (c) => H.daftarGabung(kolamApp(), await c.pelaku()),
+  'POST gabung': async (c) => { const d = await c.isi(z.object({ satu: id, dua: id })); return H.usulGabung(await c.pelaku(), d.satu, d.dua); },
+  'POST gabung/:': async (c, x) => H.jawabGabung(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
+  'DELETE gabung/:': async (c, x) => H.pisahkan(await c.pelaku(), x),
+  'GET peta': async (c) => J.peta(kolamApp(), await c.pelaku()),
+  'POST ditemukan': async (c) => J.aturDitemukan(await c.pelaku(), await c.isi(z.object({ ya: z.boolean(), kontak: z.string().trim().max(200).optional(), versiTeks: z.string().min(1).max(20) }))),
+  'POST kota': async (c) => J.diKota(kolamApp(), await c.pelaku(), (await c.isi(z.object({ kota: z.string().trim().min(1).max(80) }))).kota),
+  'GET kenalan': async (c) => J.daftarKenalan(kolamApp(), await c.pelaku()),
+  'POST kenalan': async (c) => J.ajakKenal(await c.pelaku(), (await c.isi(z.object({ ke: id }))).ke),
+  'POST kenalan/:': async (c, x) => J.jawabKenal(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
+  'GET blokir': async (c) => J.daftarBlokir(kolamApp(), await c.pelaku()),
+  'POST blokir/:': async (c, x) => J.blokir(await c.pelaku(), x, (await c.isi(z.object({ ya: z.boolean() }))).ya),
   'DELETE akun': async (c) => R.hapusAkun(await c.pelaku(), (await c.isi(z.object({ panggilan: z.string().trim().min(1).max(40).optional() }))).panggilan),
 };
 const isiJson = (r: Request) => async <T extends z.ZodType>(s: T) => { const t = await r.text(); if (t.length > 60_000) throw new Galat(413, 'TERLALU_BESAR', 'Isian terlalu panjang.'); let j: unknown; try { j = JSON.parse(t || '{}'); } catch { throw new Galat(400, 'ISIAN', 'Isian tidak bisa dibaca.'); } return s.parse(j) as z.infer<T>; };

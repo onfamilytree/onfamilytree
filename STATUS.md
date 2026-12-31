@@ -32,14 +32,20 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | C7, C8 | Lulus | |
 | I1 sampai I5 | Lulus | Lapor, antrean, bekukan, banding, relawan, dan catatan petugas |
 | J4, J6 | Lulus | Sembunyi dari satu orang atau semua, dan minta dihapus tanpa akun di /hapus-data |
-| M1, M7 | Lulus sebagian | Galaksi di halaman depan bergerak, bisa digeser, dicari, dan dihentikan. Daftarnya belum bisa diatur admin |
+| M1, M7 | Lulus | |
 | M16, M17, M21, M23 | Lulus | |
 | M27 | Menunggu | Video belum dipasang karena belum disetujui |
 | O8 | Lulus sebagian | Tampil di aplikasi dan email. Notifikasi HP belum |
+| A10, G7 | Lulus | Foto disusun ulang tanpa data lokasi. Foto cerita tayang bersama ceritanya |
+| B9, B10, C4 | Lulus | Cari kerabat terdaftar, saran catatan ganda, gabung, dan pisahkan lagi. Belum dicoba dengan data keluarga sungguhan |
+| E10 | Lulus | Berlaku di peta, pencarian kota, dan kenalan |
+| F1, F2, F3, F5, F7 | Lulus | |
+| F4 | Lulus sebagian | Setelah diterima yang terbuka baru kontak, karena chat belum ada |
+| M4, M22 | Lulus sebagian | Tulisan dan marga galaksi diatur admin di Ruang petugas. Kalimat halaman lain masih di kode |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O5 | Belum diuji | |
 | O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
 
-Belum dibuat di server: foto, enam bahasa, penggabungan pohon, pencarian kerabat terdaftar, saudara jauh, peta, chat, akun remaja, status lajang dan cerai, jodoh, ejaan marga, tulisan, dan cadangan terus-menerus.
+Belum dibuat di server: enam bahasa, chat, akun remaja, status lajang dan cerai, jodoh, ejaan marga, jaring di alamat marga, notifikasi HP, dan cadangan terus-menerus.
