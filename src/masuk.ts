@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins';
 import { kolamApp } from './db.ts';
+import { pilihBahasa } from './bahasa.ts';
 import { bolehMasuk } from './izin.ts';
 import { tulisSurat } from './layanan/surat.ts';
 
@@ -17,7 +18,7 @@ const buat = () => betterAuth({
   databaseHooks: { user: { create: { async before(u) { return bolehMasuk(u.email) ? undefined : false; } } } },
   plugins: [emailOTP({
     otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
-    async sendVerificationOTP({ email, otp }) { await tulisSurat(kolamApp(), { ke: email, judul: 'Kode masuk OnFamilyTree', isi: `Kode masukmu: ${otp}\n\nBerlaku 10 menit. Jangan berikan kode ini kepada siapa pun.` }); },
+    async sendVerificationOTP({ email, otp }, ctx) { const h = ctx?.request?.headers ?? ctx?.headers; await tulisSurat(kolamApp(), { ke: email, bahasa: pilihBahasa(/(?:^|;\s*)bahasa=(\w\w)/.exec(h?.get('cookie') ?? '')?.[1], h?.get('accept-language')), judul: 'Kode masuk OnFamilyTree', isi: `Kode masukmu: ${otp}\n\nBerlaku 10 menit. Jangan berikan kode ini kepada siapa pun.` }); },
   })],
 });
 let isi: ReturnType<typeof buat> | undefined;

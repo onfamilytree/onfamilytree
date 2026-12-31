@@ -355,6 +355,15 @@ describe('chat, sisi server (K1, K5, K9)', () => {
   });
 });
 
+describe('enam bahasa (A4, M6)', () => {
+  it('surat dan kabar mengikuti bahasa penerimanya, dan semua terjemahan memuat isian yang sama', async () => {
+    const { kataServer } = await import('../src/bahasa.ts'), { kamusUntuk } = await import('../src/kamus/muat.ts'), { tulisSurat } = await import('../src/layanan/surat.ts'), { kolamApp } = await import('../src/db.ts'), a = await orangBaru('Bahasa Satu'); await kirim('POST', 'bahasa', a.kuki, { bahasa: 'de' });
+    await tulisSurat(kolamApp(), { ke: a.email, judul: 'Halaman marga Lubis sudah terbuka', isi: 'Keluargamu sudah lengkap 5 orang, jadi halaman marga Lubis terbuka.\n\nhttps://lubis.contoh.test\n\nBagikan alamat ini ke orang yang semarga.' }); const s = (await admin.query("select judul, isi from surat where ke=$1 order by dibuat desc limit 1", [a.email])).rows[0]; expect(s.judul).toBe('Die Seite Lubis ist jetzt offen'); expect(s.isi).toBe('5 Menschen aus deiner Familie machen mit, daher ist die Seite Lubis offen.\n\nhttps://lubis.contoh.test\n\nTeile diese Adresse mit Menschen, die denselben Namen tragen.');
+    expect(kataServer(kamusUntuk('ja'), 'Usulanmu untuk Budi diterima.')).toContain('Budi'); expect(kataServer(kamusUntuk('ar'), 'Kalimat yang tidak ada')).toBe('Kalimat yang tidak ada');
+    const isi = (await import('../src/kamus/kamus.json', { with: { type: 'json' } })).default as Record<string, string[]>, lubang = (x: string) => [...new Set(x.match(/\{\d\}/g) ?? [])].sort().join(); for (const [k, L] of Object.entries(isi)) for (const x of L) if (x) expect(lubang(x), k).toBe(lubang(k));
+  });
+});
+
 describe('nama lain', () => { it('tersimpan saat mendaftar, dibersihkan, bisa diubah, dan ikut terhapus', async () => {
   const a = await orangBaru('Banyak Nama', '1990-01-01', { namaLain: 'panggilan|Ucok\nmandarin|德明\nngawur|X\nadat|' }), isi = async () => (await kirim('GET', 'orang/' + a.id, a.kuki)).d; expect((await isi()).namaLain).toBe('panggilan|Ucok\nmandarin|德明'); const d = await isi(); expect((await kirim('PATCH', 'orang/' + a.id, a.kuki, { versi: d.versi, namaLain: 'lama|Budi' })).s).toBe(200); expect((await isi()).namaLain).toBe('lama|Budi'); expect((await kirim('GET', 'riwayat/' + a.id, a.kuki)).d[0].lama.nama_lain).toContain('Ucok');
   await kirim('DELETE', 'akun', a.kuki, {}); expect((await admin.query('select nama_lain from orang where id=$1', [a.id])).rows[0]?.nama_lain ?? null).toBeNull(); }); });

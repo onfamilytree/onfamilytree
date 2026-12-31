@@ -182,7 +182,7 @@ async function tangani(r: Request): Promise<Response> {
     const [a, b, lebih] = jalur.split('/'), kunci = `${r.method} ${a}${b ? '/:' : ''}`, f = RUTE[kunci];
     if (!f || lebih) throw tidakAda();
     if (b && !id.safeParse(b).success) throw tidakAda();
-    if (await hitung(kolamApp(), 'api:' + s.user.id, 1) >= 240) throw new Galat(429, 'TERLALU_SERING', 'Terlalu banyak permintaan. Tunggu satu menit.');
+    if (await hitung(kolamApp(), 'api:' + s.user.id, 1) >= 400) throw new Galat(429, 'TERLALU_SERING', 'Terlalu banyak permintaan. Tunggu satu menit.');
     await catat(kolamApp(), 'api:' + s.user.id);
     const h = await f({ akun: s.user.id, pelaku: async () => { const p = await P.pelaku(kolamApp(), s.user.id); if (p.remaja && !K.BOLEH_REMAJA.has(kunci)) throw new Galat(403, 'REMAJA', 'Bagian ini terbuka saat kamu berusia 18 tahun.'); return p; }, isi: isiJson(r), berkas: berkas(r), url }, b ?? '');
     return h instanceof Response ? h : jawab(h);
