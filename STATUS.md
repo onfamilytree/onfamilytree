@@ -25,7 +25,7 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | M25 | Lulus sebagian | Sesi tidak dibagikan. Alamat marga belum ada |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O5 | Belum diuji | |
-| O6 | Dibuat | Belum pernah dijalankan di GitHub |
+| O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
 
 Belum dibuat di server: foto, enam bahasa, status lajang dan cerai, jodoh, chat, saudara jauh, peta, halaman marga, tulisan, moderasi, penggabungan pohon, dan cadangan terus-menerus.

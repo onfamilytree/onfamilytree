@@ -16,3 +16,25 @@ jobs:
       - run: npm run types
       - run: npm test
       - run: npm run build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isi .env sementara
+        run: |
+          sed -e "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" \
+              -e "s|^SANDI_ADMIN=.*|SANDI_ADMIN=$(openssl rand -hex 24)|" \
+              -e "s|^SANDI_APP=.*|SANDI_APP=$(openssl rand -hex 24)|" \
+              -e "s|^SANDI_PUBLIK=.*|SANDI_PUBLIK=$(openssl rand -hex 24)|" .env.example > .env
+      - run: docker compose up -d --build db pasang situs pekerja
+      - name: Halaman terbuka dan kode login terkirim ke antrean
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000 | grep -q "<title>OnFamilyTree"
+          docker compose ps pekerja --format '{{.State}}' | grep -q running
+          docker compose stop pekerja
+          curl -fsS http://localhost:3000/api/auth/email-otp/send-verification-otp -H 'content-type: application/json' -H 'origin: http://localhost:3000' -d '{"email":"contoh@example.com","type":"sign-in"}'
+          docker compose exec -T db psql -U postgres oft -tAc "select count(*) from surat where ke='contoh@example.com' and isi is not null" | grep -qx 1
+      - name: Pengaturan Caddy sah
+        run: docker compose run --rm --no-deps pintu caddy validate --config /etc/caddy/Caddyfile
+      - if: failure()
+        run: docker compose ps -a; docker compose logs --tail 80
