@@ -1,8 +1,37 @@
-# Alamat marga (kim.onfamilytree.com) butuh sertifikat bintang lewat DNS. Lihat README.
+{
+	# Alamat marga mendapat sertifikat saat pertama kali dibuka, setelah aplikasi mengizinkannya
+	on_demand_tls {
+		ask http://situs:3000/api/publik/alamat
+	}
+}
 onfamilytree.com {
 	encode zstd gzip
+	respond /api/publik/alamat 404
 	reverse_proxy situs:3000
 }
 www.onfamilytree.com {
 	redir https://onfamilytree.com{uri} permanent
+}
+*.onfamilytree.com {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	@halaman path /
+	@berkas path /_next/static/* /video/sampul.jpg
+	handle @halaman {
+		rewrite * /marga/{labels.2}
+		reverse_proxy situs:3000 {
+			header_up -Cookie
+			header_down -Set-Cookie
+		}
+	}
+	handle @berkas {
+		reverse_proxy situs:3000 {
+			header_up -Cookie
+		}
+	}
+	handle {
+		redir https://onfamilytree.com{uri}
+	}
 }

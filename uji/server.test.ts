@@ -3,6 +3,7 @@ import pg from 'pg';
 import { GET, POST, PATCH, DELETE } from '../app/api/[...jalur]/route.ts';
 import { tutup, kolamApp, kolamPublik } from '../src/db.ts';
 import { jalankanDaftarHapus, perbaruiAngkaPublik, tugasHarian } from '../src/layanan/privasi.ts';
+import { segarkan, halamanMarga } from '../src/layanan/marga.ts';
 import { kirimSatu } from '../src/layanan/surat.ts';
 const S = 'http://localhost:3000'; let admin: pg.Pool;
 type Orang = { kuki: string; id: string; email: string };
@@ -96,6 +97,25 @@ describe('kode keluarga dan pernikahan (B25, D1)', () => {
     expect((await kirim('POST', 'nikah', a.kuki, { kode: k1 })).d.kode).toBe('SUDAH_MENIKAH'); const m2 = await kirim('POST', 'nikah', s1.kuki, { kode: (await kirim('GET', 'aku', a.kuki)).d.kode }); expect((await kirim('POST', 'nikah/' + m2.d.id, a.kuki, { setuju: true })).d.kode).toBe('PERLU_PASANGAN');
   });
   it('menebak kode berhenti setelah 20 percobaan', async () => { const a = await orangBaru('Penebak'); let h; for (let i = 0; i < 21; i++) h = await kirim('POST', 'kode', a.kuki, { kode: 'BBBB-BBB' + (i % 8 + 2) }); expect(h!.s).toBe(429); });
+});
+
+describe('halaman marga (G1, G8, M10, M11, M25)', () => {
+  const ikut = (o: Orang, marga: string) => kirim('POST', 'marga', o.kuki, { marga }), lihat = (s: string) => halamanMarga(kolamPublik(), s);
+  const bertanya = async (d: string) => (await GET(new Request(`${S}/api/publik/alamat?domain=${d}`))).status;
+  it('terbuka sendiri di orang kelima dari satu keluarga, termasuk ibu yang marganya berbeda', async () => {
+    const a = await orangBaru('Marga Satu', '1995-01-01', { marga: 'Harapan' }), ayah = await kerabat(a, { relasi: 'ayah' }, 'Marga Ayah', '1962-01-01', false), ibu = await kerabat(a, { relasi: 'ibu' }, 'Marga Ibu', '1965-01-01', false), k1 = await kerabat(a, { relasi: 'saudara', jk: 'L' }, 'Marga Kakak', '1990-01-01', false), k2 = await kerabat(a, { relasi: 'saudara', jk: 'P' }, 'Marga Adik', '1998-01-01', false);
+    await admin.query("update orang set marga = case when id = $1 then 'Lembayung' else 'Harapan' end where id = any($2)", [ibu.id, [ibu.id, ayah.id, k1.id, k2.id]]);
+    expect((await lihat('harapan')).tahap).toBe('kosong'); expect((await ikut(ibu, 'Harapan')).d.kode).toBe('BUKAN_KERABAT');
+    expect((await ikut(a, 'harapan')).s).toBe(200); await ikut(a, 'Harapan'); expect(await lihat('harapan')).toMatchObject({ nama: 'Harapan', tahap: 'diminta', peminta: 1, terkumpul: 1, terdaftar: null });
+    const asing = await orangBaru('Marga Asing', '1980-01-01', { marga: 'Harapan' }); await ikut(asing, 'Harapan'); expect((await ikut(ibu, 'Harapan')).s).toBe(200); expect(await lihat('harapan')).toMatchObject({ tahap: 'antre', peminta: 3, terkumpul: 2 });
+    await ikut(ayah, 'Harapan'); await ikut(k1, 'Harapan'); expect(await lihat('harapan')).toMatchObject({ tahap: 'antre', peminta: 5, terkumpul: 4 }); // lima orang, tapi satu bukan keluarganya
+    await ikut(k2, 'Harapan'); const h = await lihat('harapan'); expect(h).toMatchObject({ tahap: 'terbuka', terkumpul: 5, terdaftar: '5', terverifikasi: '0', kota: [{ kota: 'Surabaya', teks: '5' }] }); expect(JSON.stringify(h)).not.toMatch(/Satu|Ibu|Ayah|Kakak/);
+    expect((await admin.query("select count(*)::int n from surat where judul like 'Halaman marga Harapan%'")).rows[0].n).toBe(6); await kolamApp().query('select 1'); const c = await kolamApp().connect(); try { await segarkan(c, 'harapan'); } finally { c.release(); } expect((await admin.query("select count(*)::int n from surat where judul like 'Halaman marga Harapan%'")).rows[0].n).toBe(6);
+  });
+  it('kerabat melihat marga yang sedang dikumpulkan, orang lain tidak', async () => { const a = await orangBaru('Kumpul Satu', '1995-01-01', { marga: 'Senja' }), b = await kerabat(a, { relasi: 'ibu' }, 'Kumpul Ibu', '1965-01-01', false), z = await orangBaru('Kumpul Lain', '1990-01-01', { marga: 'Pagi' }); await ikut(a, 'Senja'); expect((await kirim('GET', 'marga', b.kuki)).d.daftar.map((m: { slug: string }) => m.slug)).toContain('senja'); expect((await kirim('GET', 'marga', z.kuki)).d.daftar.map((m: { slug: string }) => m.slug)).toEqual(['pagi']); });
+  it('batal ikut dan hapus akun mengurangi hitungan', async () => { const a = await orangBaru('Batal Satu', '1995-01-01', { marga: 'Embun' }); await ikut(a, 'Embun'); expect((await kirim('DELETE', 'marga', a.kuki, { slug: 'embun' })).s).toBe(200); expect((await lihat('embun')).tahap).toBe('kosong'); await ikut(a, 'Embun'); await kirim('DELETE', 'akun', a.kuki); expect((await lihat('embun')).tahap).toBe('kosong'); });
+  it('sertifikat hanya untuk marga yang diminta atau umum', async () => { const situs = process.env.SITUS_URL; process.env.SITUS_URL = 'https://contoh.test'; try { expect(await bertanya('harapan.contoh.test')).toBe(200); expect(await bertanya('nasution.contoh.test')).toBe(200); for (const d of ['admin.contoh.test', 'acakacak.contoh.test', 'a.harapan.contoh.test', 'nasution.lain.test', 'contoh.test', '']) expect(await bertanya(d), d).toBe(403); await admin.query("insert into alamat_aktif (slug) select 'isi' || g from generate_series(1,24) g"); expect(await bertanya('lubis.contoh.test')).toBe(403); expect(await bertanya('nasution.contoh.test')).toBe(200); expect(await bertanya('senja.contoh.test')).toBe(200); } finally { process.env.SITUS_URL = situs; } });
+  it('nama milik situs tidak bisa diminta', async () => { const a = await orangBaru('Nakal', '1990-01-01', { marga: 'Admin' }); expect((await ikut(a, 'Admin')).d.kode).toBe('MARGA'); });
 });
 
 describe('privasi dan operasional (J2, J3, J7, M5, O2, O3, B4)', () => {

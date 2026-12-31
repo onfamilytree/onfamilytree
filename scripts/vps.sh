@@ -49,6 +49,7 @@ main() {
     fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile >/dev/null; swapon /swapfile; echo '/swapfile none swap sw 0 0' >> /etc/fstab
   fi
   docker compose up -d --build
+  docker compose up -d --force-recreate --no-deps pintu # Caddyfile yang baru dibaca saat dinyalakan ulang
   docker image prune -f >/dev/null
   curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:3000 && echo "SIAP: aplikasi berjalan"
   docker compose ps --format '{{.Service}} {{.State}}'

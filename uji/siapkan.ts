@@ -7,7 +7,7 @@ export default async function () {
     const bin = execFileSync('sh', ['-c', 'ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1']).toString().trim(), dir = mkdtempSync(join(tmpdir(), 'oft-')), akar = process.getuid?.() === 0;
     chmodSync(dir, 0o777);
     const j = (f: string, a: string[]) => akar ? execFileSync('runuser', ['-u', 'postgres', '--', join(bin, f), ...a], { stdio: 'ignore', cwd: '/' }) : execFileSync(join(bin, f), a, { stdio: 'ignore' });
-    const d = join(dir, 'd'); j('initdb', ['-D', d, '-U', 'postgres', '-A', 'trust']); j('pg_ctl', ['-D', d, '-o', `-p 5599 -k ${dir} -c listen_addresses=127.0.0.1`, '-l', join(dir, 'log'), '-w', 'start']);
+    const d = join(dir, 'd'); j('initdb', ['-D', d, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8']); j('pg_ctl', ['-D', d, '-o', `-p 5599 -k ${dir} -c listen_addresses=127.0.0.1`, '-l', join(dir, 'log'), '-w', 'start']);
     url = 'postgres://postgres@127.0.0.1:5599/postgres'; bersih = () => { j('pg_ctl', ['-D', d, '-m', 'immediate', 'stop']); rmSync(dir, { recursive: true, force: true }); };
   }
   await pasang(url);

@@ -79,7 +79,7 @@ export async function tambah(p: Pelaku, d: Baru) {
       id = await buat(d.nama, d.jk ?? null); await garis(d.terhadap, id);
       if (d.pasangan) { await ambil(k, p, d.pasangan); await garis(d.pasangan, id); await nikah(d.terhadap, d.pasangan); }
     } else if (d.relasi === 'saudara') {
-      const perlu = d.lewat === 'seayah' ? ['L'] : d.lewat === 'seibu' ? ['P'] : ortu.length ? ortu.map((o) => o.jk ?? '') : ['L', 'P'], ke: string[] = [];
+      const semua = !['seayah', 'seibu'].includes(d.lewat ?? '') && ortu.length > 0, perlu = semua ? [] : d.lewat === 'seayah' ? ['L'] : d.lewat === 'seibu' ? ['P'] : ['L', 'P'], ke: string[] = semua ? ortu.map((o) => o.id) : [];
       for (const jk of perlu) { let o = ortu.find((x) => (x.jk ?? '') === jk)?.id; if (!o) { o = await buat(null, jk || null); await garis(o, d.terhadap); } ke.push(o); }
       if (ke.length === 2) await nikah(ke[0], ke[1]);
       id = await buat(d.nama, d.jk ?? null); for (const o of ke) await garis(o, id);

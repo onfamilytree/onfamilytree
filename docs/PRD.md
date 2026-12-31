@@ -248,7 +248,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | G2 | Ejaan yang sama | Lim, Liem, dan Lin dengan karakter 林 mengarah ke satu marga, dan ejaan asli orangnya tetap tersimpan | Wajib |
 | G3 | Angka dan sebaran | Terdaftar, terverifikasi, dan sebaran per kota sama dengan data, setelah pembulatan | Wajib |
 | G4 | Halaman sejarah marga | Suntingan relawan dan peneliti tersimpan dengan sumber dan riwayat, seperti Wikipedia | Wajib |
-| G5 | Ajukan marga baru | Admin menyetujui, lalu alamatnya aktif dalam 10 menit | Wajib |
+| G5 | Ajukan marga baru | Anggota meminta marganya sendiri. Halamannya langsung ada dengan hitungan “1 dari 5”, tanpa menunggu admin. Dari orang ketiga, marga masuk daftar tunggu | Wajib |
 
 **Halaman cerita keluarga**
 
@@ -256,7 +256,7 @@ Hanya fungsi Wajib yang menjadi syarat selesai versi pertama.
 | --- | --- | --- | --- |
 | G6 | Panel “Tentang keluarga” | Membuka zhang.onfamilytree.com menampilkan panel cerita di sisi kiri pada desktop dan di bagian atas pada HP. Isinya asal-usul, cerita leluhur, tokoh, dan garis waktu | Wajib |
 | G7 | Gambar di cerita | Foto dan gambar lama tampil dengan keterangan dan sumber. Foto orang hidup baru tampil setelah orangnya setuju | Wajib |
-| G8 | Hanya untuk marga terverifikasi | Panel terbuka setelah 5 kerabat dekat dari satu keluarga terverifikasi. Yang dihitung: orang tua, anak, paman, bibi, saudara kandung, saudara tiri seayah atau seibu, dan sepupu. Kerabat yang marganya berbeda, misalnya ibu, ikut dihitung | Wajib |
+| G8 | Hanya untuk marga terverifikasi | Panel terbuka sendiri setelah 5 kerabat dekat dari satu keluarga ikut dari akunnya masing-masing. Yang dihitung: orang tua, anak, paman, bibi, saudara kandung, saudara tiri seayah atau seibu, dan sepupu. Kerabat yang marganya berbeda, misalnya ibu, ikut dihitung | Wajib |
 
 **Halaman cabang dan peneliti**
 
@@ -364,7 +364,7 @@ Acuan tampilan: desain halaman utama.
 | --- | --- | --- | --- |
 | M8 | Alamat awal | Membuka onfamilytree.com langsung menuju world.onfamilytree.com, dengan Dunia di tengah jaring | Wajib |
 | M9 | Jaring mulai dari marga | Klik marga Zhang membuka zhang.onfamilytree.com dengan Zhang di tengah. Cabang keluarga mengelilinginya, lalu marga yang tersambung lewat cabang itu, dan tombol kembali ke Dunia | Wajib |
-| M10 | Alamat hanya untuk marga terverifikasi | Alamat aktif otomatis saat anggota kelima terverifikasi. Membuka alamat marga yang belum aktif menampilkan M11, bukan halaman kosong | Wajib |
+| M10 | Alamat hanya untuk marga terverifikasi | Halaman terbuka otomatis saat orang kelima ikut. Membuka alamat marga yang belum aktif menampilkan M11, bukan halaman kosong | Wajib |
 | M11 | Marga belum terverifikasi | Lingkarannya bergaris putus-putus. Klik menampilkan “Belum terverifikasi”, jumlah kerabat dari 5, dan ajakan mengumpulkan 5 kerabat terdekat | Wajib |
 | M12 | Undangan siap salin | Teks undangan memuat nama marga dan sisa kerabat yang dibutuhkan. Tombol salin berfungsi di HP dan desktop | Wajib |
 | M13 | Ejaan lain diarahkan | chang., teo., dan thio.onfamilytree.com menuju zhang.onfamilytree.com. Bila satu ejaan dipakai beberapa karakter, misalnya Xu untuk 许 dan 徐, muncul halaman pilihan | Wajib |

@@ -1,4 +1,4 @@
-# Status fungsi, 31 Desember 2026
+# Status fungsi, 1 Januari 2027
 
 Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belum dibuat di server.
 
@@ -22,10 +22,12 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | J1 | Sebagian | Persetujuan silsilah tercatat, halaman izinnya belum ada |
 | J2, J3, J7 | Lulus | |
 | M5, O2 | Lulus | |
-| M25 | Lulus sebagian | Sesi tidak dibagikan. Alamat marga belum ada |
+| G1, G8, M10, M11, M12 | Lulus | Halaman terbuka saat orang kelima dari satu keluarga dekat ikut. Dari orang ketiga masuk daftar tunggu |
+| G3 | Lulus sebagian | Terdaftar, terverifikasi, dan kota, dengan pembulatan. Dihitung ulang saat ada yang ikut dan setiap malam |
+| M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O5 | Belum diuji | |
 | O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
 
-Belum dibuat di server: foto, enam bahasa, status lajang dan cerai, jodoh, chat, saudara jauh, peta, halaman marga, tulisan, moderasi, penggabungan pohon, dan cadangan terus-menerus.
+Belum dibuat di server: foto, enam bahasa, status lajang dan cerai, jodoh, chat, saudara jauh, peta, cerita dan ejaan marga, tulisan, moderasi, penggabungan pohon, dan cadangan terus-menerus.

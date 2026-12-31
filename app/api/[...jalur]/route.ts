@@ -7,6 +7,7 @@ import { catat, hitung, jaga } from '../../../src/layanan/batas.ts';
 import * as P from '../../../src/layanan/pohon.ts';
 import * as V from '../../../src/layanan/verifikasi.ts';
 import * as N from '../../../src/layanan/nikah.ts';
+import * as M from '../../../src/layanan/marga.ts';
 import * as R from '../../../src/layanan/privasi.ts';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,6 +31,9 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'GET nikah': async (c) => N.daftarNikah(kolamApp(), await c.pelaku()),
   'POST nikah': async (c) => { const d = await c.isi(z.object({ kode: z.string().max(20), tanggal: z.iso.date().optional() })); return N.mintaNikah(await c.pelaku(), d.kode, d.tanggal); },
   'POST nikah/:': async (c, x) => N.jawabNikah(await c.pelaku(), x, (await c.isi(z.object({ setuju: z.boolean() }))).setuju),
+  'GET marga': async (c) => M.margaku(kolamApp(), await c.pelaku()),
+  'POST marga': async (c) => M.ikutMarga(await c.pelaku(), (await c.isi(z.object({ marga: z.string().trim().min(2).max(60) }))).marga),
+  'DELETE marga': async (c) => M.keluarMarga(await c.pelaku(), (await c.isi(z.object({ slug: z.string().max(40) }))).slug),
   'GET relawan': async (c) => V.antrean(kolamApp(), await c.pelaku()),
   'POST relawan/:': async (c, x) => { const d = await c.isi(z.object({ setuju: z.boolean(), alasan })); return V.akuiRelawan(await c.pelaku(), x, d.setuju, d.alasan); },
   'GET data': async (c) => R.unduh(kolamApp(), await c.pelaku()),
@@ -43,6 +47,7 @@ async function tangani(r: Request): Promise<Response> {
     if (r.method !== 'GET') { const asal = r.headers.get('origin'), situs = new URL(process.env.SITUS_URL ?? 'http://localhost:3000').origin; if (asal !== situs) throw new Galat(403, 'ASAL', 'Permintaan ditolak.'); }
     if (jalur.startsWith('auth/')) return await login(r, jalur);
     if (r.method === 'GET' && jalur === 'publik/angka') return jawab((await kolamPublik().query('select marga, kota, teks from angka_publik order by marga, kota')).rows, 200, { 'cache-control': 'public, max-age=3600' });
+    if (r.method === 'GET' && jalur === 'publik/alamat') return new Response(null, { status: (await M.bolehBeralamat((url.searchParams.get('domain') ?? '').toLowerCase())) ? 200 : 403 }); // hanya dari Caddy, lihat Caddyfile
     if (r.method === 'POST' && jalur === 'undangan/tolak') return jawab(await P.tolakUndangan((await isiJson(r)(z.object({ token: z.string().min(10).max(80) }))).token));
     const s = await masuk().api.getSession({ headers: r.headers });
     if (!s) throw new Galat(401, 'MASUK', 'Masuk dulu.');
@@ -56,7 +61,7 @@ async function tangani(r: Request): Promise<Response> {
     if (e instanceof z.ZodError) return jawab({ kode: 'ISIAN', pesan: 'Periksa lagi isianmu.', kolom: e.issues.map((x) => x.path.join('.')) }, 422);
     const g = bacaGalat(e);
     if (g) return jawab({ kode: g.kode, pesan: g.message, ...('terbaru' in g ? { terbaru: g.terbaru } : {}) }, g.status);
-    console.error('galat', r.method, jalur.split('/')[0], (e as { code?: string })?.code ?? (e as Error)?.name); // O5: tanpa isi permintaan
+    console.error('galat', r.method, jalur.split('/')[0], (e as { code?: string; constraint?: string })?.constraint ?? (e as { code?: string })?.code ?? (e as Error)?.name); // O5: tanpa isi permintaan
     return jawab({ kode: 'GANGGUAN', pesan: 'Ada gangguan. Coba lagi sebentar lagi.' }, 500);
   }
 }

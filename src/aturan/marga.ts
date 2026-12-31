@@ -1,0 +1,27 @@
+// Aturan alamat marga. Tanpa akses database.
+export const PEMBUKA_MARGA = 5, ANTREAN_MARGA = 3;
+/** Nama yang dipakai situs sendiri atau bisa menipu pengunjung (M25). */
+const DIPAKAI = new Set('www admin api mail email smtp imap pop masuk login akun app aplikasi world dunia bantuan help support status blog dev staging test uji cdn static ns ns1 ns2 ftp vpn autodiscover autoconfig onfamilytree official resmi secure bank pay bayar'.split(' '));
+/** Contoh di halaman depan. Bisa ditambah siapa saja, urutannya dari barat ke timur Indonesia. */
+export const CONTOH_MARGA: [string, string[]][] = [
+  ['Batak Toba', ['Simanjuntak', 'Sinaga', 'Situmorang', 'Panjaitan', 'Hutapea', 'Sihombing', 'Manurung', 'Nainggolan']],
+  ['Mandailing dan Angkola', ['Nasution', 'Lubis', 'Siregar', 'Harahap', 'Hasibuan', 'Rangkuti']],
+  ['Karo', ['Ginting', 'Sembiring', 'Tarigan', 'Perangin-angin', 'Karo-karo']],
+  ['Simalungun', ['Purba', 'Saragih', 'Damanik']],
+  ['Nias', ['Zebua', 'Harefa', 'Telaumbanua', 'Zega']],
+  ['Minangkabau', ['Koto', 'Piliang', 'Caniago', 'Sikumbang', 'Tanjung', 'Guci']],
+  ['Minahasa', ['Wowor', 'Lumintang', 'Mandagi', 'Waworuntu']],
+  ['Maluku', ['Pattiasina', 'Latuconsina', 'Matulessy', 'Tuasikal']],
+  ['Papua', ['Rumbiak', 'Wanggai', 'Rumkorem']],
+  ['Tionghoa', ['Tan', 'Lim', 'Huang', 'Chen']],
+];
+export const slugMarga = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f'’`.]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+/** Marga yang alamatnya boleh dibuka sebelum ada yang meminta. */
+export const MARGA_UMUM = new Set(CONTOH_MARGA.flatMap(([, m]) => m.map(slugMarga)));
+export const alamatSah = (s: string) => /^[a-z][a-z0-9-]{0,38}[a-z0-9]$/.test(s) && !s.includes('--') && !DIPAKAI.has(s);
+export const namaDariSlug = (s: string) => s.replace(/(^|-)([a-z])/g, (_, a, b) => (a ? ' ' : '') + b.toUpperCase());
+export type TahapMarga = 'kosong' | 'diminta' | 'antre' | 'terbuka';
+export const tahapMarga = (m: { peminta: number; terkumpul: number; dibuka: unknown } | null | undefined): TahapMarga => !m || !m.peminta && !m.dibuka ? 'kosong' : m.dibuka ? 'terbuka' : m.peminta >= ANTREAN_MARGA ? 'antre' : 'diminta';
+export const ajakan = (nama: string, tautan: string, m: { terkumpul: number; dibuka: unknown } | null) => m?.dibuka
+  ? `Halaman marga ${nama} sudah terbuka di OnFamilyTree. Kamu ${nama} juga? Catat keluargamu di sini: ${tautan}`
+  : `Kamu bermarga ${nama}? Halaman marganya terbuka kalau ${PEMBUKA_MARGA} orang dari satu keluarga dekat ikut${m?.terkumpul ? `, sekarang sudah ${m.terkumpul}` : ''}. Ajak orang tua, saudara, atau sepupumu: ${tautan}`;

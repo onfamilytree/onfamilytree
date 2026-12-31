@@ -2,6 +2,7 @@ import type { Klien } from '../db.ts';
 import { transaksi } from '../db.ts';
 import { tampilanKota } from '../aturan/index.ts';
 import { kosongkan, pohon, type Pelaku } from './pohon.ts';
+import { segarkan, segarkanSemua } from './marga.ts';
 import { tulisSurat } from './surat.ts';
 
 export async function unduh(k: Klien, p: Pelaku) {
@@ -28,7 +29,9 @@ export function gedcom(t: Awaited<ReturnType<typeof pohon>>): string {
 export async function hapusAkun(p: Pelaku) {
   return transaksi(async (k) => {
     const email = (await k.query('select email from "user" where id=$1', [p.akun])).rows[0]?.email;
+    const marga = (await k.query('delete from marga_ikut where orang=$1 returning slug', [p.orang])).rows;
     await kosongkan(k, p.orang, 'tolak');
+    for (const m of marga) await segarkan(k, m.slug);
     await k.query('update orang set jk=null where id=$1', [p.orang]);
     await k.query('update riwayat set akun_id=null where akun_id=$1', [p.akun]);
     if (email) { await k.query('delete from surat where ke=$1', [email]); await k.query('delete from verification where identifier like $1', ['%' + email.replace(/[\\%_]/g, '\\$&')]); }
@@ -55,6 +58,7 @@ export async function perbaruiAngkaPublik() {
 /** B4: hari ke-366 nama kerabat yang tidak menjawab dihapus. Pengingat pada hari ke-30, 180, dan 330. */
 export async function tugasHarian() {
   await perbaruiAngkaPublik();
+  await segarkanSemua();
   return transaksi(async (k) => {
     const lewat = await k.query("select id from orang where izin='diundang' and diundang_pada < now() - interval '365 days' for update");
     for (const o of lewat.rows) await kosongkan(k, o.id, 'lewat');

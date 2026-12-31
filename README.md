@@ -28,7 +28,13 @@ Isi surat dihapus setelah diproses. Matikan dulu pekerja (`docker compose stop p
 3. Sambungkan kotak surat Hostinger: `/opt/onfamilytree/scripts/vps.sh email halo@onfamilytree.com`. Untuk penyedia lain, isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`. Pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
 4. Tambah email penguji: `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`. Selama `EMAIL_UJI` terisi, email lain tidak bisa masuk.
 
-Alamat marga seperti `kim.onfamilytree.com` belum dibuat. Alamat itu butuh sertifikat bintang, yang memerlukan akses ke DNS.
+## Alamat marga
+
+Setiap marga punya halaman di `onfamilytree.com/marga/nasution` dan alamat `nasution.onfamilytree.com`. Untuk alamat pendeknya, arahkan DNS `*` ke VPS yang sama.
+
+- Orang pertama yang meminta marganya memunculkan halaman dengan hitungan 1 dari 5. Orang ketiga membuatnya masuk daftar tunggu. Halaman terbuka sendiri setelah 5 orang dari satu keluarga dekat ikut dari akunnya masing-masing.
+- Caddy memasang sertifikat saat alamat pertama kali dibuka. Penerbit sertifikat membatasi 50 alamat baru per minggu, jadi aplikasi hanya mengizinkan marga yang sudah diminta dan contoh di `src/aturan/marga.ts`, paling banyak 45 per minggu. Marga lain tetap bisa dibuka lewat `/marga/`.
+- Halaman publik hanya memuat angka yang dibulatkan. Tidak ada nama orang.
 
 **Jangan membuka pendaftaran umum dulu.** Kebijakan privasi belum diperiksa konsultan hukum, dan cadangan terus-menerus (O4) belum dipasang.
 
@@ -45,7 +51,7 @@ npm run types && npm run build
 | Folder | Isi |
 | --- | --- |
 | `src/aturan` | Aturan bab 8 PRD, tanpa akses database |
-| `src/layanan` | Pohon, verifikasi, pernikahan, privasi, dan surat |
+| `src/layanan` | Pohon, verifikasi, pernikahan, marga, privasi, dan surat |
 | `src/gambar` | Susunan pohon dan jalur ke saudara jauh |
 | `app` | Layar |
 | `app/api` | Satu pintu masuk untuk semua permintaan |
