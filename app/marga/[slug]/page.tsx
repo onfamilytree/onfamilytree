@@ -10,7 +10,7 @@ type P = { params: Promise<{ slug: string }> };
 const ambil = async (p: P) => { const { slug } = await p.params; if (!alamatSah(slug)) notFound(); return { slug, m: await halamanMarga(kolamPublik(), slug) }; };
 export async function generateMetadata(p: P): Promise<Metadata> {
   const { slug, m } = await ambil(p), title = `Marga ${m.nama} di OnFamilyTree`, description = m.tahap === 'terbuka' ? `Silsilah keluarga ${m.nama}, dicatat dan diakui keluarganya sendiri.` : `Halaman marga ${m.nama} terbuka setelah ${PEMBUKA_MARGA} orang dari satu keluarga dekat ikut. Sekarang ${m.terkumpul} dari ${PEMBUKA_MARGA}.`;
-  return { title, description, robots: m.tahap === 'terbuka' ? undefined : { index: false }, openGraph: { title, description, url: alamatMarga(slug), images: ['/video/sampul.jpg'] } };
+  return { title, description, robots: m.tahap === 'terbuka' ? undefined : { index: false }, openGraph: { title, description, url: alamatMarga(slug), images: ['/sampul.jpg'] } };
 }
 export default async function HalamanMarga(p: P) {
   const { slug, m } = await ambil(p), cerita = m.tahap === 'terbuka' ? await ceritaTayang(kolamPublik(), slug) : [], situs = process.env.SITUS_URL ?? '', tautan = `${situs}/marga/${slug}`, kurang = PEMBUKA_MARGA - m.terkumpul, mulai = `${situs}/?marga=${slug}`, alamat = alamatMarga(slug).replace(/^https?:\/\//, ''), uji = !!process.env.EMAIL_UJI?.trim();

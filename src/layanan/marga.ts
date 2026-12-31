@@ -43,6 +43,12 @@ export async function halamanMarga(k: Klien, slug: string) {
   const sambung = m?.dibuka ? (await k.query('select p.slug, p.nama from marga_sambung s join marga_publik p on p.slug = s.ke where s.slug = $1 order by p.nama limit 30', [slug])).rows as { slug: string; nama: string }[] : [];
   return { nama: (m?.nama ?? namaDariSlug(slug)) as string, tahap: tahapMarga(m), peminta: m?.peminta ?? 0, terkumpul: m?.terkumpul ?? 0, terdaftar: m?.terdaftar as string | null, terverifikasi: m?.terverifikasi as string | null, kota, sambung };
 }
+/** Hanya marga yang halamannya sudah terbuka, dan hubungan antar marga itu. */
+export async function margaDiGalaksi(k: Klien) {
+  const buka = (await k.query('select p.slug, p.nama, coalesce((select sum(angka) from marga_kota c where c.slug = p.slug), 0)::int orang from marga_publik p where p.dibuka is not null order by p.dibuka limit 200')).rows as { slug: string; nama: string; orang: number }[];
+  const sambung = (await k.query('select distinct least(slug, ke) a, greatest(slug, ke) b from marga_sambung limit 600')).rows.map((r) => [r.a, r.b] as [string, string]);
+  return { buka, sambung };
+}
 /** Marga sendiri, ditambah marga yang sedang dikumpulkan kerabat dekatnya. */
 export async function margaku(k: Klien, p: Pelaku) {
   const o = (await k.query('select marga from orang where id = $1', [p.orang])).rows[0], slug = slugMarga(o.marga ?? '');

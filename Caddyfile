@@ -19,7 +19,7 @@ www.onfamilytree.com {
 	encode zstd gzip
 	@halaman path /
 	@cerita path /cerita/*
-	@berkas path /_next/static/*
+	@berkas path /_next/static/* /sampul.jpg
 	handle @halaman {
 		rewrite * /marga/{labels.2}
 		reverse_proxy situs:3000 {

@@ -15,7 +15,7 @@ export const CONTOH_MARGA: [string, string[]][] = [
   ['Papua', ['Rumbiak', 'Wanggai', 'Rumkorem']],
   ['Tionghoa', ['Tan', 'Lim', 'Huang', 'Chen']],
 ];
-export const slugMarga = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f'’`.]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const slugMarga = (t: string) => t.replace(/[ıİ]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f'’`.]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 /** Marga yang alamatnya boleh dibuka sebelum ada yang meminta. */
 export const MARGA_UMUM = new Set(CONTOH_MARGA.flatMap(([, m]) => m.map(slugMarga)));
 export const alamatSah = (s: string) => /^[a-z][a-z0-9-]{0,38}[a-z0-9]$/.test(s) && !s.includes('--') && !DIPAKAI.has(s);
@@ -25,3 +25,5 @@ export const tahapMarga = (m: { peminta: number; terkumpul: number; dibuka: unkn
 export const ajakan = (nama: string, tautan: string, m: { terkumpul: number; dibuka: unknown } | null) => m?.dibuka
   ? `Halaman marga ${nama} sudah terbuka di OnFamilyTree. Kamu ${nama} juga? Catat keluargamu di sini: ${tautan}`
   : `Kamu bermarga ${nama}? Halaman marganya terbuka kalau ${PEMBUKA_MARGA} orang dari satu keluarga dekat ikut${m?.terkumpul ? `, sekarang sudah ${m.terkumpul}` : ''}. Ajak orang tua, saudara, atau sepupumu: ${tautan}`;
+/** Marga dari luar Indonesia di galaksi: nama, negara, besar bintang. */
+export const MARGA_DUNIA: [string, string, number][] = [['Wang 王', 'Tiongkok', 19], ['Li 李', 'Tiongkok', 19], ['Nguyễn', 'Vietnam', 17], ['Devi', 'India', 18], ['Singh', 'India', 17], ['García', 'Spanyol', 14], ['Mohamed', 'Mesir', 15], ['Silva', 'Brasil', 15], ['Smith', 'Inggris', 14], ['Kim 김', 'Korea Selatan', 15], ['Müller', 'Jerman', 11], ['Diallo', 'Guinea', 12], ['Hernández', 'Meksiko', 13], ['Sato 佐藤', 'Jepang', 12], ['Ivanov', 'Rusia', 11], ['Nkosi', 'Afrika Selatan', 11], ['Yılmaz', 'Turki', 12], ['Rossi', 'Italia', 10], ['Quispe', 'Peru', 11], ['Mwangi', 'Kenya', 11], ['Martin', 'Prancis', 10], ['Dela Cruz', 'Filipina', 12], ['Traoré', 'Mali', 11], ['Nowak', 'Polandia', 10], ['Cohen', 'Israel', 10], ['Andersson', 'Swedia', 10], ['Mensah', 'Ghana', 11], ['Perera', 'Sri Lanka', 11], ['Murphy', 'Irlandia', 10], ['Dlamini', 'Eswatini', 11], ['Ibrahim', 'Nigeria', 13], ['Banda', 'Malawi', 10]];
