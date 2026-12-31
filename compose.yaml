@@ -32,6 +32,13 @@ services:
     command: npm run kerja
     environment: { <<: *env, DATABASE_ADMIN_URL: "postgres://postgres:${SANDI_ADMIN}@db:5432/oft", SMTP_URL: "${SMTP_URL:-}", SURAT_DARI: "${SURAT_DARI:-}" }
     depends_on: { pasang: { condition: service_completed_successfully } }
+  cadangan:
+    image: postgres:18
+    restart: unless-stopped
+    command: ["sh", "/cadangan.sh"]
+    environment: { PGPASSWORD: "${SANDI_ADMIN}" }
+    volumes: ["./scripts/cadangan.sh:/cadangan.sh:ro", "cadangan:/cadangan"]
+    depends_on: { pasang: { condition: service_completed_successfully } }
   # Menerima pengunjung, memasang sertifikat, dan meneruskan alamat internet pengunjung ke aplikasi
   pintu:
     image: caddy:2
@@ -39,4 +46,4 @@ services:
     ports: ["80:80", "443:443"]
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "sertifikat:/data"]
     depends_on: [situs]
-volumes: { data: {}, sertifikat: {} }
+volumes: { data: {}, sertifikat: {}, cadangan: {} }

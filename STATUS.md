@@ -44,8 +44,9 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | M4, M22 | Lulus sebagian | Tulisan dan marga galaksi diatur admin di Ruang petugas. Kalimat halaman lain masih di kode |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
+| O4 | Lulus sebagian | Cadangan harian disimpan 14 hari di server yang sama, dan pemulihannya sudah dilatih di komputer uji. Salinan di luar server belum ada, jadi data hilang bisa sampai satu hari |
 | O5 | Belum diuji | |
 | O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
 
-Belum dibuat di server: enam bahasa, chat, akun remaja, status lajang dan cerai, jodoh, ejaan marga, jaring di alamat marga, notifikasi HP, dan cadangan terus-menerus.
+Belum dibuat di server: enam bahasa, chat, akun remaja, status lajang dan cerai, jodoh, ejaan marga, jaring di alamat marga, notifikasi HP, dan cadangan di luar server.

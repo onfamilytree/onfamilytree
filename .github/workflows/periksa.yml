@@ -26,11 +26,12 @@ jobs:
               -e "s|^SANDI_ADMIN=.*|SANDI_ADMIN=$(openssl rand -hex 24)|" \
               -e "s|^SANDI_APP=.*|SANDI_APP=$(openssl rand -hex 24)|" \
               -e "s|^SANDI_PUBLIK=.*|SANDI_PUBLIK=$(openssl rand -hex 24)|" .env.example > .env
-      - run: docker compose up -d --build db pasang situs pekerja
+      - run: docker compose up -d --build db pasang situs pekerja cadangan
       - name: Halaman terbuka dan kode login terkirim ke antrean
         run: |
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000 | grep -q "<title>OnFamilyTree"
           docker compose ps pekerja --format '{{.State}}' | grep -q running
+          for i in $(seq 20); do docker compose logs cadangan | grep -q 'cadangan selesai' && break; sleep 1; done; docker compose logs cadangan | grep -q 'cadangan selesai'
           docker compose stop pekerja
           curl -fsS http://localhost:3000/api/auth/email-otp/send-verification-otp -H 'content-type: application/json' -H 'origin: http://localhost:3000' -d '{"email":"contoh@example.com","type":"sign-in"}'
           docker compose exec -T db psql -U postgres oft -tAc "select count(*) from surat where ke='contoh@example.com' and isi is not null" | grep -qx 1
