@@ -998,7 +998,6 @@
 "Usulanmu terkirim.": ["Your suggestion was sent.", "建议已发送。", "Dein Vorschlag wurde gesendet.", "提案を送りました。", "أُرسل اقتراحك."],
 "Data ini diubah oleh keluarga intinya. Isianmu dikirim sebagai usulan.": ["Their close family edits this record. What you write is sent as a suggestion.", "此资料由其直系家人修改。你填写的内容会作为建议发送。", "Diese Angaben ändert die engste Familie. Deine Eingabe wird als Vorschlag gesendet.", "この情報を直せるのは近い家族です。入力は提案として送られます。", "يعدّل هذا السجل أقاربه المقربون. يُرسل ما تكتبه كاقتراح."],
 "Isian tambahan": ["More fields", "更多内容", "Weitere Angaben", "その他の項目", "حقول إضافية"],
-"Generasi ke berapa": ["Which generation", "第几代", "Welche Generation", "何世代目", "رقم الجيل"],
 "Garis keluarga untuk anaknya": ["Family line for their children", "其子女的家族传承", "Familienlinie für die Kinder", "子どもの家の継ぎ方", "خط العائلة لأبنائه"],
 "Dari mana kamu tahu?": ["How do you know?", "你是怎么知道的？", "Woher weißt du das?", "どこで知りましたか？", "كيف عرفت؟"],
 "Kirim usulan": ["Send suggestion", "发送建议", "Vorschlag senden", "提案を送る", "إرسال الاقتراح"],
@@ -1029,7 +1028,6 @@
 "Perbesar": ["Zoom in", "放大", "Vergrößern", "拡大", "تكبير"],
 "Perkecil": ["Zoom out", "缩小", "Verkleinern", "縮小", "تصغير"],
 "{0} dari {1} orang tampil": ["{0} of {1} people shown", "显示 {1} 人中的 {0} 人", "{0} von {1} Personen sichtbar", "{1}人中{0}人を表示", "يظهر {0} من {1} شخصًا"],
-", gen. {0}": [", gen. {0}", "，第 {0} 代", ", Gen. {0}", "、{0}世代目", "، الجيل {0}"],
 "belum terverifikasi": ["not verified", "未验证", "nicht verifiziert", "未確認", "غير موثّق"],
 "wafat": ["died", "已去世", "verstorben", "故人", "متوفى"],
 "terverifikasi": ["verified", "已验证", "verifiziert", "確認済み", "موثّق"],
@@ -1535,5 +1533,7 @@
 "Punya kode keluarganya?": ["Have their family code?", "有对方的家庭代码吗？", "Hast du den Familiencode?", "相手の家族コードがありますか？", "لديك رمز عائلته؟"],
 "Kodemu": ["Your code", "你的代码", "Dein Code", "あなたのコード", "رمزك"],
 "Kalau sudah punya akun, masuk lalu tekan Terima. Kalau belum, mulai dari namamu di bawah ini.": ["If you have an account, sign in and press Accept. If not, start with your name below.", "如果已有账号，请登录后点“接受”。如果没有，请从下面填写名字开始。", "Wenn du ein Konto hast, melde dich an und tippe auf Annehmen. Sonst beginne unten mit deinem Namen.", "アカウントがあればログインして「受ける」を押してください。なければ、下で名前から始めてください。", "إن كان لديك حساب فسجّل الدخول واضغط «قبول». وإلا فابدأ باسمك أدناه."],
-"Aku sudah punya akun": ["I already have an account", "我已有账号", "Ich habe schon ein Konto", "アカウントを持っています", "لدي حساب"]
+"Aku sudah punya akun": ["I already have an account", "我已有账号", "Ich habe schon ein Konto", "アカウントを持っています", "لدي حساب"],
+"Generasi ke berapa, kalau tertulis di batu nisan atau buku": ["Which generation, if written on a gravestone or in a book", "第几代（如果墓碑或家谱上有写）", "Welche Generation, falls auf einem Grabstein oder in einem Buch vermerkt", "何世代目か（墓石や本に書かれている場合）", "رقم الجيل، إن كان مكتوبًا على شاهد قبر أو في كتاب"],
+"Generasi ke-{0} menurut catatan": ["Generation {0} according to family records", "据家族记录为第 {0} 代", "Generation {0} laut Aufzeichnungen", "記録によると{0}世代目", "الجيل {0} بحسب سجلات العائلة"]
 }
