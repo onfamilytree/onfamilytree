@@ -1574,5 +1574,6 @@
 "Pilih orang tua dengan orang tua, atau kakek nenek dengan kakek nenek.": ["Match a parent with a parent, or a grandparent with a grandparent.", "请用父母对应父母，或祖辈对应祖辈。", "Wähle Eltern zu Eltern oder Großeltern zu Großeltern.", "親は親同士、祖父母は祖父母同士で選んでください。", "اختر والدًا مقابل والد، أو جدًا مقابل جد."],
 "Orang tua ini punya akun sendiri, jadi dia yang perlu disambungkan dulu.": ["This parent has their own account, so they need to be connected first.", "这位父母有自己的账号，需要先连接本人。", "Dieser Elternteil hat ein eigenes Konto und muss zuerst verbunden werden.", "この親は自分のアカウントを持っているので、先に本人をつなぐ必要があります。", "لهذا الوالد حساب خاص، لذا يجب ربطه أولًا."],
 "Catat dulu kakek, nenek, atau buyut yang sama di salah satu pohon, lalu coba lagi.": ["First add the shared grandparent or great-grandparent to one of the trees, then try again.", "请先在其中一份家谱里记录共同的祖辈，然后再试。", "Trage zuerst die gemeinsamen Großeltern oder Urgroßeltern in einen der Bäume ein und versuche es dann erneut.", "どちらかの家系図に共通の祖父母か曽祖父母を記録してから、もう一度お試しください。", "سجّل الجد المشترك في إحدى الشجرتين ثم حاول مرة أخرى."],
-"Belum, tambahkan": ["No, add them", "还没有，请添加", "Nein, hinzufügen", "いいえ、追加する", "لا، أضفه"]
+"Belum, tambahkan": ["No, add them", "还没有，请添加", "Nein, hinzufügen", "いいえ、追加する", "لا، أضفه"],
+"Menu": ["Menu", "菜单", "Menü", "メニュー", "القائمة"]
 }

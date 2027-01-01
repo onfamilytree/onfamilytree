@@ -170,3 +170,19 @@ label:not(.btn){display:block}.isian{max-width:460px}.kartu .isian{margin-top:4p
 .oft .arti{display:flex;align-items:center;gap:10px;margin:0 0 18px}
 @media (max-width:899px){.oft .pohonlebar .stick{position:fixed;left:16px;right:16px;bottom:16px;z-index:7;margin:0;max-width:none;max-height:58dvh;overscroll-behavior:contain}.oft .pohonlebar.terbuka{padding-bottom:54dvh}.oft .pohonlebar.terbuka~details.kartu{display:none}}
 @media (max-width:720px){.oft .pohonlebar .stick{bottom:calc(60px + env(safe-area-inset-bottom))}}
+
+/* HP: menu bawah berikon, bagan mendapat ruang lebih banyak */
+.oft .nav.app .ikon,.oft .nav.app .lainnya{display:none}
+.oft .scrolly{touch-action:pan-x pan-y}
+.oft .ukuran{position:sticky;bottom:16px;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;width:fit-content;margin:-8px 0 22px auto}.oft .ukuran .round{background:#11141D}.oft .ukuran span{padding:6px 12px;border-radius:20px;background:#0D0F16}
+@media (max-width:720px){
+.oft .top{z-index:8}.oft .top:has(.nav.app) .keluar{display:none}
+.oft .nav.app{display:flex;justify-content:stretch;gap:0;overflow:visible;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));min-height:60px;box-sizing:border-box}
+.oft .nav.app>a,.oft .lainnya>summary{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:0 3px;font-size:13px;line-height:16px;list-style:none;cursor:pointer;color:#C9D2F2}.oft .nav.app>a[aria-current=page],.oft .lainnya>summary[aria-current=page],.oft .lainnya[open]>summary{color:#FFD23F}.oft .lainnya>summary::-webkit-details-marker{display:none}.oft .lainnya>summary:before,.oft .lainnya>summary:after{content:none}
+.oft .nav.app .ikon{display:block}.oft .nav.app .lebih{display:none}.oft .nav.app .lainnya{display:block;flex:1 1 auto;position:relative;padding:0;margin:0}
+.oft .lainnya>div{position:absolute;inset-inline-end:8px;bottom:calc(100% + 12px);min-width:200px;margin:0;padding:8px;background:#161A26;border:1px solid #39405A;border-radius:16px;box-shadow:0 12px 32px #0009}.oft .nav.app .lainnya>div>*{display:flex;align-items:center;width:100%;min-height:48px;margin:0;padding:0 14px;box-sizing:border-box;border:0;background:none;font:inherit;font-size:16px;color:#E6EAF8;text-align:start;cursor:pointer}.oft .lainnya>div>a[aria-current=page]{color:#FFD23F}.oft .lainnya>div>button{border-top:1px solid #2C3348}
+.oft .backbar.utama{display:none}.oft .backbar.utama~* .page,.oft:not(:has(.backbar)) .isiapl{padding-top:24px}
+.oft .pohonbar,.oft .pohonbar>.row{gap:10px}.oft .pohonbar .tabs{display:flex;flex-wrap:wrap;gap:6px;width:100%}.oft .pohonbar .tab{flex:1 1 auto;white-space:nowrap;padding-inline:8px}.oft .pohonbar>.row>.btn,.oft .turun>.row>.btn{flex:1 1 0;padding-inline:8px;justify-content:center;text-align:center;line-height:18px}.oft .pohonbar>.row{width:100%}.oft .turun>.row{gap:10px;margin-top:10px}
+.oft .ukuran{bottom:calc(72px + env(safe-area-inset-bottom))}.oft .terbuka .ukuran{display:none}
+.oft .pohonlebar .stick{bottom:calc(68px + env(safe-area-inset-bottom));left:8px;right:8px;padding:16px}.oft .pohonlebar .stick .aksi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.oft .pohonlebar .stick .aksi .btn{padding-inline:8px;min-width:0;justify-content:center;text-align:center;line-height:18px}.oft .pohonlebar .stick .aksi .gold{grid-column:1/-1}
+}
