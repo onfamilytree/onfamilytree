@@ -13,7 +13,7 @@ export const CONTOH_MARGA: [string, string[]][] = [
   ['Minahasa', ['Wowor', 'Lumintang', 'Mandagi', 'Waworuntu']],
   ['Maluku', ['Pattiasina', 'Latuconsina', 'Matulessy', 'Tuasikal']],
   ['Papua', ['Rumbiak', 'Wanggai', 'Rumkorem']],
-  ['Tionghoa', ['Tan', 'Lim', 'Huang', 'Chen']],
+  ['Tionghoa', ['Tan', 'Lim', 'Huang', 'Chang', 'Chen']],
 ];
 export const slugMarga = (t: string) => t.replace(/[ıİ]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f'’`.]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 /** Marga yang alamatnya boleh dibuka sebelum ada yang meminta. */
