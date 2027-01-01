@@ -3,6 +3,8 @@
 #   vps.sh                      pasang atau perbarui
 #   vps.sh izinkan a@b.c ...    menambah email yang boleh masuk selama masa uji
 #   vps.sh email halo@b.c       menyambungkan kotak surat Hostinger, kata sandinya ditanyakan dan tidak terlihat
+#   vps.sh otomatis             server memeriksa cabang `rilis` setiap 5 menit dan memasangnya sendiri
+#   vps.sh otomatis mati        menghentikannya
 #   vps.sh admin a@b.c          menjadikan pemilik email ini admin, setelah ia mendaftar di situs
 # Kata sandi dibuat di server ini, disimpan di .env, dan tidak pernah ditampilkan.
 set -euo pipefail
@@ -53,8 +55,27 @@ main() {
     docker compose exec -T pekerja node -e 'require("nodemailer").createTransport(process.env.SMTP_URL).verify().then(()=>console.log("SIAP: kotak surat tersambung"),(e)=>{console.log("GAGAL: "+(e.code||"")+" "+(e.responseCode||""));process.exit(1)})'
     return
   fi
+  if [ "${1:-}" = otomatis ]; then
+    if [ "${2:-}" = mati ]; then systemctl disable --now onfamilytree-rilis.timer 2>/dev/null || true; echo "Selesai. Pembaruan otomatis dimatikan."; return; fi
+    printf '[Unit]\nDescription=Memasang rilis baru OnFamilyTree\nAfter=docker.service\n[Service]\nType=oneshot\nTimeoutStartSec=40min\nExecStart=/bin/bash %s/scripts/vps.sh periksa\n' "$arah" > /etc/systemd/system/onfamilytree-rilis.service
+    printf '[Unit]\nDescription=Memeriksa rilis OnFamilyTree setiap 5 menit\n[Timer]\nOnBootSec=3min\nOnUnitInactiveSec=5min\n[Install]\nWantedBy=timers.target\n' > /etc/systemd/system/onfamilytree-rilis.timer
+    systemctl daemon-reload; systemctl enable --now onfamilytree-rilis.timer; systemctl start --no-block onfamilytree-rilis.service; echo "Selesai. Hanya versi di cabang rilis yang dipasang."; return
+  fi
+  # Cabang utama tidak pernah dipasang otomatis. Yang dipasang hanya versi yang sengaja dipindahkan ke cabang rilis.
+  if [ "${1:-}" = periksa ]; then
+    exec 9>/var/lock/onfamilytree.lock; flock -n 9 || return 0; export SUDAH_TERKUNCI=1
+    cd "$arah"; local baru lama catatan=/var/lib/onfamilytree; mkdir -p "$catatan"
+    git fetch -q "$sumber" refs/heads/rilis || { echo "Cabang rilis belum bisa dibaca"; return; }
+    baru=$(git rev-parse FETCH_HEAD); lama=$(git rev-parse HEAD)
+    [ "$baru" != "$(cat "$catatan/rilis" 2>/dev/null)" ] || return 0 # setiap rilis dicoba sekali, juga kalau gagal
+    echo "$baru" > "$catatan/rilis"; [ "$baru" != "$lama" ] || return 0
+    echo "Memasang $baru"; git checkout -q -B main "$baru"
+    if bash scripts/vps.sh terapkan; then return; fi
+    echo "GAGAL: kembali ke $lama"; git checkout -q -B main "$lama"; bash scripts/vps.sh terapkan; return 1
+  fi
+  [ -n "${SUDAH_TERKUNCI:-}" ] || { exec 9>/var/lock/onfamilytree.lock; flock -w 2400 9; } # pemasangan dari terminal dan yang otomatis bergantian
   command -v git >/dev/null || { apt-get update -q; apt-get install -yq git; }
-  if [ -d "$arah/.git" ]; then git -C "$arah" pull --ff-only -q; else git clone -q --depth 1 "$sumber" "$arah"; fi
+  if [ "${1:-}" = terapkan ]; then :; elif [ -d "$arah/.git" ]; then git -C "$arah" pull --ff-only -q; else git clone -q --depth 1 "$sumber" "$arah"; fi
   cd "$arah"
   if [ ! -f .env ]; then
     ( umask 077
@@ -69,11 +90,12 @@ main() {
   if [ -z "$(swapon --show)" ] && [ ! -f /swapfile ]; then
     fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile >/dev/null; swapon /swapfile; echo '/swapfile none swap sw 0 0' >> /etc/fstab
   fi
+  export VERSI; VERSI=$(git rev-parse --short HEAD)
   docker compose up -d --build
   docker compose up -d --force-recreate --no-deps pintu # Caddyfile yang baru dibaca saat dinyalakan ulang
   docker image prune -f >/dev/null
   docker builder prune -f --filter until=72h >/dev/null 2>&1 || true; docker builder prune -f --max-used-space 4GB >/dev/null 2>&1 || docker builder prune -f --keep-storage 4GB >/dev/null 2>&1 || true # sisa pembangunan bisa memenuhi disk
-  curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:3000 && echo "SIAP: aplikasi berjalan"
+  curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:3000; echo "SIAP: aplikasi berjalan, versi $VERSI"
   docker compose ps --format '{{.Service}} {{.State}}'
 }
 main "$@"

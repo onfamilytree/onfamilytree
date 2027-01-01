@@ -189,6 +189,7 @@ async function tangani(r: Request): Promise<Response> {
     if (r.method !== 'GET') { const asal = r.headers.get('origin'), situs = new URL(process.env.SITUS_URL ?? 'http://localhost:3000').origin; if (asal !== situs) throw new Galat(403, 'ASAL', 'Permintaan ditolak.'); }
     if (jalur.startsWith('auth/')) return await login(r, jalur);
     if (r.method === 'GET' && jalur === 'publik/angka') return jawab((await kolamPublik().query('select marga, kota, teks from angka_publik order by marga, kota')).rows, 200, { 'cache-control': 'public, max-age=3600' });
+    if (r.method === 'GET' && jalur === 'publik/versi') return jawab({ versi: process.env.VERSI || null });
     if (r.method === 'GET' && jalur === 'publik/alamat') return new Response(null, { status: (await M.bolehBeralamat((url.searchParams.get('domain') ?? '').toLowerCase())) ? 200 : 403 }); // hanya dari Caddy, lihat Caddyfile
     if (r.method === 'GET' && jalur.startsWith('publik/marga/')) { const slug = jalur.slice(13); if (!alamatSah(slug)) throw tidakAda(); const m = await M.halamanMarga(kolamPublik(), slug); return jawab({ ...m, tautan: (await M.tautanMarga(kolamApp(), slug)).tautan, cerita: m.tahap === 'terbuka' ? (await C.ceritaTayang(kolamPublik(), slug)).slice(0, 2).map((x) => ({ id: x.id, judul: x.judul, isi: x.isi.slice(0, 320) })) : [] }, 200, { 'cache-control': 'public, max-age=60' }); }
     const asalnya = r.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'x', surel = z.email().max(200);

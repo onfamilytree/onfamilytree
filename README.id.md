@@ -31,6 +31,7 @@ Isi surat dihapus setelah diproses. Matikan dulu pekerja (`docker compose stop p
 2. Jalankan sebagai root di VPS: `curl -fsSL https://raw.githubusercontent.com/onfamilytree/onfamilytree/main/scripts/vps.sh | bash`. Perintah yang sama dipakai untuk memperbarui.
 3. Sambungkan kotak surat Hostinger: `/opt/onfamilytree/scripts/vps.sh email halo@onfamilytree.com`. Untuk penyedia lain, isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`. Pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
 4. Tambah email penguji: `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`. Selama `EMAIL_UJI` terisi, email lain tidak bisa masuk.
+5. Kalau mau, pasang rilis secara otomatis: `/opt/onfamilytree/scripts/vps.sh otomatis`. Server memeriksa cabang `rilis` setiap 5 menit. Cabang `main` tidak pernah dipasang sendiri, dan rilis yang gagal dikembalikan ke versi sebelumnya.
 
 ## Alamat marga
 

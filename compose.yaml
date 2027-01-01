@@ -1,5 +1,5 @@
 x-app: &app
-  build: .
+  build: { context: ., args: { VERSI: "${VERSI:-}" } }
   image: onfamilytree
   restart: unless-stopped
   environment: &env
