@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { Klien } from '../db.ts';
-import { transaksi } from '../db.ts';
+import { kolamApp, transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import { slugMarga } from '../aturan/marga.ts';
 import { jaga } from './batas.ts';
@@ -19,8 +19,9 @@ export async function cariTerdaftar(p: Pelaku, nama: string, marga: string) {
   });
 }
 export async function mintaHubung(p: Pelaku, d: { ke?: string; kode?: string; hubungan: Hub }) {
+  // Di luar transaksi, supaya percobaan yang gagal tetap terhitung
+  if (d.kode) await jaga(kolamApp(), 'cari:' + p.akun, 20, 60, 'Terlalu banyak percobaan. Coba lagi dalam satu jam.');
   return transaksi(async (k) => {
-    if (d.kode) await jaga(k, 'cari:' + p.akun, 20, 60, 'Terlalu banyak percobaan. Coba lagi dalam satu jam.');
     const o = (await k.query(`select o.id, o.jk, o.akun_id from orang o join akun a on a.id=o.akun_id where ${BISA} and ${d.kode ? 'a.kode=$2' : 'o.id=$2::uuid'}`, [p.orang, d.kode ? rapikan(d.kode) : d.ke])).rows[0];
     if (!o || o.id === p.orang) throw new Galat(404, 'KODE', 'Orang ini tidak ditemukan. Periksa lagi kodenya.');
     if ((await k.query('select 1 where $1::uuid in (select jangkauan($2, 60))', [o.id, p.orang])).rowCount) throw new Galat(409, 'SUDAH_TERSAMBUNG', 'Orang ini sudah ada di pohonmu.');

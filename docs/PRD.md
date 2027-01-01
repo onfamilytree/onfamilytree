@@ -532,7 +532,7 @@ Data, kunci rahasia, dan aturan deteksi penipuan tetap tertutup. Kontributor mem
 
 Tabel untuk nama dalam beberapa bentuk, status lajang, profil jodoh, chat, laporan, dan penggabungan pohon dibuat bersama fiturnya.
 
-Bila email gagal terkirim, sistem mencoba 3 kali. Permintaannya tetap ada di aplikasi, dan pengirim bisa membagikan tautannya sendiri.
+Bila email gagal terkirim, sistem mencoba lagi dengan jeda yang makin panjang selama sekitar 3 hari. Permintaannya tetap ada di aplikasi, dan pengirim bisa membagikan tautannya sendiri.
 
 ## 11. Tampilan
 

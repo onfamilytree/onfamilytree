@@ -1,5 +1,5 @@
 import type { Klien } from '../db.ts';
-import { transaksi } from '../db.ts';
+import { kolamApp, transaksi } from '../db.ts';
 import { jenisAkun } from '../aturan/index.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import { jaga } from './batas.ts';
@@ -14,11 +14,11 @@ const hariIni = () => new Date().toISOString().slice(0, 10);
 const DEWASA = "a.lahir <= current_date - interval '18 years'";
 /** A6: anak masuk dengan emailnya sendiri, lalu menulis kode keluarga orang tuanya. */
 export async function mintaRemaja(akun: string, d: { nama: string; lahir: string; jk: 'L' | 'P'; kode: string }) {
+  await jaga(kolamApp(), 'remaja:' + akun, 10, 1440, 'Terlalu banyak percobaan. Coba lagi besok.'); // di luar transaksi, supaya percobaan yang gagal tetap terhitung
   return transaksi(async (k) => {
     if (!(await fiturNyala(k, 'remaja'))) throw new Galat(404, 'REMAJA_TUTUP', 'Akun remaja belum dibuka.');
     if (jenisAkun(d.lahir, hariIni()) !== 'remaja') throw new Galat(422, 'USIA', 'Akun remaja untuk usia 13 sampai 17 tahun.');
     if ((await k.query('select 1 from akun where id=$1', [akun])).rowCount) throw new Galat(409, 'SUDAH_ADA', 'Akun ini sudah punya profil.');
-    await jaga(k, 'remaja:' + akun, 5, 1440, 'Terlalu banyak percobaan. Coba lagi besok.');
     const o = (await k.query(`select o.id from akun a join orang o on o.akun_id=a.id where a.kode=$1 and a.dibekukan is null and not o.wafat and o.terverifikasi_pada is not null and ${DEWASA}`, [rapikan(d.kode)])).rows[0];
     if (!o) throw new Galat(404, 'KODE', 'Kode ini tidak ditemukan, atau orang tuamu belum terverifikasi. Tanyakan lagi ke orang tuamu.');
     await k.query('insert into minta_remaja (akun, nama, lahir, jk, ortu) values ($1,$2,$3,$4,$5) on conflict (akun) do update set nama=excluded.nama, lahir=excluded.lahir, jk=excluded.jk, ortu=excluded.ortu, dibuat=now()', [akun, d.nama, d.lahir, d.jk, o.id]);

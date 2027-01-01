@@ -3,20 +3,22 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { umur } from '../src/aturan/index';
 import { IzinRemaja } from './remaja';
 import { api } from './alat';
+import { KirimUlang } from './kirimulang';
 import { useT } from './bahasa';
 import IsianNamaLain from './namalain';
 import Tanggal from './tanggal';
-export const DaftarKosong = { nama: '', namaLain: '', lahir: '', jk: '' as '' | 'L' | 'P', marga: '', kota: '', ayah: '', ibu: '', sisi: 'ayah' as 'ayah' | 'ibu', kakek: '', nenek: '', email: '', kode: '' };
+export const DaftarKosong = { nama: '', namaLain: '', lahir: '', jk: '' as '' | 'L' | 'P', marga: '', kota: '', ayah: '', ibu: '', sisi: 'ayah' as 'ayah' | 'ibu', kakek: '', nenek: '', email: '', kode: '', wafat: '' };
 export type IsiDaftar = typeof DaftarKosong;
 /** Mulai dari nama, lalu orang tua, kakek nenek, dan terakhir email. Tidak ada yang tersimpan sebelum email dikonfirmasi. */
 export default function Daftar({ isi, setIsi, undangan, sudahMasuk, muat, kirimKe, selesai, masaUji, remajaBuka }: { remajaBuka: boolean; isi: IsiDaftar; setIsi: (f: (x: IsiDaftar) => IsiDaftar) => void; undangan?: string; sudahMasuk: boolean; muat: () => Promise<string>; kirimKe: (e: string) => void; selesai: () => void; masaUji: boolean }) {
   const t = useT(), usia = isi.lahir ? umur(isi.lahir, new Date().toISOString().slice(0, 10)) : 99, remaja = usia >= 13 && usia < 18, LANGKAH = remaja ? ['diri', ...(sudahMasuk ? ['izin'] : ['email', 'kode'])] : ['diri', ...(undangan ? [] : ['ortu', 'kakek']), ...(sudahMasuk ? ['setuju'] : ['email', 'kode'])], [menunggu, setMenunggu] = useState(false), [n, setN] = useState(0), [galat, setGalat] = useState(''), [sibuk, setSibuk] = useState(false), kini = LANGKAH[Math.min(n, LANGKAH.length - 1)];
   const ubah = (k: keyof IsiDaftar) => (e: { target: { value: string } }) => { const v = e.target.value; setIsi((x) => ({ ...x, [k]: v })); setGalat(''); };
   const kotak = (k: keyof IsiDaftar, label: string, lain: React.InputHTMLAttributes<HTMLInputElement> = {}) => <label key={k}><span>{label}</span><input className="field" name={k} value={isi[k]} onChange={ubah(k)} maxLength={120} autoComplete="off" {...lain} /></label>;
+  const W = isi.wafat.split(' '), sudahWafat = (k: string) => isi[k as 'ayah'].trim() ? <label className="centang" key={'w' + k}><input type="checkbox" checked={W.includes(k)} onChange={() => setIsi((x) => { const l = x.wafat.split(' ').filter(Boolean); return { ...x, wafat: (l.includes(k) ? l.filter((y) => y !== k) : [...l, k]).join(' ') }; })} /><span>{t('Sudah wafat')}</span></label> : null;
   const simpan = async () => {
     await api('POST', 'profil', { nama: isi.nama, lahir: isi.lahir, jk: isi.jk, ...(isi.namaLain ? { namaLain: isi.namaLain } : {}), ...(isi.marga ? { marga: isi.marga } : {}), ...(isi.kota ? { kota: isi.kota } : {}), versiTeks: 'draf-1', ...(undangan ? { undangan } : {}) });
-    const { orang } = await api('GET', 'aku'), tambah = async (relasi: string, terhadap: string, nama: string) => (nama.trim() ? (await api('POST', 'orang', { relasi, terhadap, nama: nama.trim(), wafat: false })).id as string : '');
-    if (!undangan) { const A = await tambah('ayah', orang, isi.ayah), I = await tambah('ibu', orang, isi.ibu), O = isi.sisi === 'ayah' ? A : I; if (O) { await tambah('ayah', O, isi.kakek); await tambah('ibu', O, isi.nenek); } }
+    const { orang } = await api('GET', 'aku'), W = isi.wafat.split(' '), tambah = async (relasi: string, terhadap: string, nama: string, kunci: string) => (nama.trim() ? (await api('POST', 'orang', { relasi, terhadap, nama: nama.trim(), wafat: W.includes(kunci) })).id as string : '');
+    if (!undangan) { const A = await tambah('ayah', orang, isi.ayah, 'ayah'), I = await tambah('ibu', orang, isi.ibu, 'ibu'), O = isi.sisi === 'ayah' ? A : I; if (O) { await tambah('ayah', O, isi.kakek, 'kakek'); await tambah('ibu', O, isi.nenek, 'nenek'); } }
     selesai(); await muat();
   };
   const lanjut = async (e: FormEvent) => {
@@ -43,12 +45,12 @@ export default function Daftar({ isi, setIsi, undangan, sudahMasuk, muat, kirimK
   return <div className="two"><div style={{ maxWidth: 440 }}><p className="mut sm" style={{ marginBottom: 10 }}>{t('Langkah {0} dari {1}', n + 1, LANGKAH.length)}</p><h1>{t(J[kini][0])}</h1><p className="lead">{t(J[kini][1])}</p>
     <form className="isian" key={kini} onSubmit={lanjut}>
       {kini === 'diri' && <>{kotak('nama', t('Namamu'), { required: true, autoComplete: 'name', autoFocus: true })}<IsianNamaLain nilai={isi.namaLain} ubah={(v) => setIsi((x) => ({ ...x, namaLain: v }))} /><Tanggal nama="lahir" label={t('Tanggal lahir')} nilai={isi.lahir} ubah={(v) => { setIsi((x) => ({ ...x, lahir: v })); setGalat(''); }} wajib /><div role="group" aria-label={t('Jenis kelamin')}><div className="tabs">{pilih(isi.jk === 'L', t('Laki-laki'), () => setIsi((x) => ({ ...x, jk: 'L' })))}{pilih(isi.jk === 'P', t('Perempuan'), () => setIsi((x) => ({ ...x, jk: 'P' })))}</div></div>{kotak('marga', t('Marga atau suku'), { maxLength: 60, placeholder: t('Boleh dikosongkan') })}{kotak('kota', t('Kota tempat tinggal'), { maxLength: 80, placeholder: t('Boleh dikosongkan') })}</>}
-      {kini === 'ortu' && <>{kotak('ayah', t('Nama ayah'), { autoFocus: true })}{kotak('ibu', t('Nama ibu'))}</>}
-      {kini === 'kakek' && <><div><span>{t('Kakek dan nenek dari')}</span><div className="tabs" style={{ marginTop: 8 }}>{pilih(isi.sisi === 'ayah', t('Ayahku'), () => setIsi((x) => ({ ...x, sisi: 'ayah' })))}{pilih(isi.sisi === 'ibu', t('Ibuku'), () => setIsi((x) => ({ ...x, sisi: 'ibu' })))}</div></div>{kotak('kakek', t('Nama kakek'))}{kotak('nenek', t('Nama nenek'))}</>}
+      {kini === 'ortu' && <>{kotak('ayah', t('Nama ayah'), { autoFocus: true })}{sudahWafat('ayah')}{kotak('ibu', t('Nama ibu'))}{sudahWafat('ibu')}</>}
+      {kini === 'kakek' && <><div><span>{t('Kakek dan nenek dari')}</span><div className="tabs" style={{ marginTop: 8 }}>{pilih(isi.sisi === 'ayah', t('Ayahku'), () => setIsi((x) => ({ ...x, sisi: 'ayah' })))}{pilih(isi.sisi === 'ibu', t('Ibuku'), () => setIsi((x) => ({ ...x, sisi: 'ibu' })))}</div></div>{kotak('kakek', t('Nama kakek'))}{sudahWafat('kakek')}{kotak('nenek', t('Nama nenek'))}{sudahWafat('nenek')}</>}
       {kini === 'email' && <>{kotak('email', t('Email'), { type: 'email', required: true, autoComplete: 'email', placeholder: 'nama@email.com', autoFocus: true })}{!remaja && setuju}{masaUji && <p className="mut sm">{t('Masih masa uji. Baru email yang sudah didaftarkan yang bisa masuk.')}</p>}</>}
       {kini === 'kode' && kotak('kode', t('Kode 6 angka'), { className: 'field besar', inputMode: 'numeric', pattern: '[0-9]{6}', required: true, autoComplete: 'one-time-code', autoFocus: true })}
       {kini === 'setuju' && setuju}
       <p role="alert" className="note" style={{ margin: 0 }}>{galat}</p>
-      <div className="row"><button className="btn gold" disabled={sibuk}>{kini === 'email' ? t('Kirim kode') : kini === 'kode' ? t('Masuk') : kini === 'setuju' ? t('Simpan') : t('Lanjut')}</button>{n > 0 && <button type="button" className="btn" onClick={() => { setN(n - 1); setGalat(''); }}>{t('Mundur')}</button>}</div></form></div>
+      <div className="row"><button className="btn gold" disabled={sibuk}>{kini === 'email' ? t('Kirim kode') : kini === 'kode' ? t('Masuk') : kini === 'setuju' ? t('Simpan') : t('Lanjut')}</button>{n > 0 && <button type="button" className="btn" onClick={() => { setN(n - 1); setGalat(''); }}>{t('Mundur')}</button>}</div></form>{kini === 'kode' && <KirimUlang email={isi.email} />}</div>
     <div className="tree" style={{ height: 330 }}><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={`M${gx - 13} 6C${gx - 13} 26 ${gx} 24 ${gx} 42M${gx + 13} 6C${gx + 13} 26 ${gx} 24 ${gx} 42M28 42C28 64 50 58 50 78M72 42C72 64 50 58 50 78`} fill="none" stroke="#6B7494" strokeWidth="1.2" vectorEffect="non-scaling-stroke" /></svg>{bintang(gx - 13, 6, isi.kakek, t('Kakek'), true)}{bintang(gx + 13, 6, isi.nenek, t('Nenek'), true)}{bintang(28, 42, isi.ayah, t('Ayah'))}{bintang(72, 42, isi.ibu, t('Ibu'))}{bintang(50, 78, isi.nama || t('Kamu'), isi.nama ? t('Kamu') : '')}</div></div>;
 }

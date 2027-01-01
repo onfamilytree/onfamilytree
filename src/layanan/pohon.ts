@@ -2,7 +2,8 @@ import type { Klien } from '../db.ts';
 import { transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import { jenisAkun } from '../aturan/index.ts';
-import { randomBytes, createHash } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { jaga } from './batas.ts';
 import { tulisSurat } from './surat.ts';
 import { kodeBaru } from './nikah.ts';
 
@@ -137,6 +138,15 @@ export async function pohon(k: Klien, p: Pelaku, pusat: string, naik: number) {
   const n = await k.query('select a, b, status from pernikahan where a = any($1) and b = any($1)', [[...ada]]);
   return { pusat, orang, pasangan: n.rows };
 }
+const kunciUndangan = () => createHash('sha256').update('undangan:' + (process.env.BETTER_AUTH_SECRET ?? '')).digest();
+const tutupi = (t: string) => { const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', kunciUndangan(), iv), x = Buffer.concat([c.update(t, 'utf8'), c.final()]); return Buffer.concat([iv, c.getAuthTag(), x]).toString('base64url'); };
+const bukai = (t: string) => { try { const b = Buffer.from(t, 'base64url'), d = createDecipheriv('aes-256-gcm', kunciUndangan(), b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'); } catch { return null; } };
+const tautanUndangan = (token: string) => `${process.env.SITUS_URL ?? 'http://localhost:3000'}/?undangan=${token}`;
+/** Tautan yang sama untuk pengundangnya. Jawabannya tidak berbeda antara menunggu dan menolak (B4). */
+export async function tautanLama(k: Klien, p: Pelaku, id: string) {
+  await ambil(k, p, id); const r = (await k.query('select rahasia from undangan where orang_id=$1 and dari=$2 and kedaluwarsa > now() order by kedaluwarsa desc limit 1', [id, p.akun])).rows[0], t = r?.rahasia && bukai(r.rahasia);
+  if (!t) throw new Galat(404, 'TANPA_TAUTAN', 'Tautan undangan hanya bisa dibuka lagi oleh orang yang mengundangnya.'); return { tautan: tautanUndangan(t) };
+}
 export async function undang(p: Pelaku, id: string, email?: string) {
   return transaksi(async (k) => {
     const o = await ambil(k, p, id, true);
@@ -145,9 +155,10 @@ export async function undang(p: Pelaku, id: string, email?: string) {
     if (o.akun_id || o.wafat || !o.nama || o.dibuat_oleh !== p.akun || o.izin !== 'belum') throw tidakAda();
     if (anakDiBawahUmur(o)) throw new Galat(422, 'ANAK', 'Anak di bawah 18 tahun tidak perlu diundang. Namanya hanya terlihat oleh orang tuanya.');
     const token = randomBytes(24).toString('base64url');
-    await k.query("insert into undangan (sidik, orang_id, dari, kedaluwarsa) values ($1,$2,$3, now() + interval '365 days')", [sidik(token), id, p.akun]);
+    await k.query("insert into undangan (sidik, orang_id, dari, kedaluwarsa, rahasia) values ($1,$2,$3, now() + interval '365 days', $4)", [sidik(token), id, p.akun, tutupi(token)]);
     await k.query("update orang set izin='diundang', panggilan=left(split_part(trim(nama), ' ', 1), 40), diundang_pada=coalesce(diundang_pada, now()) where id=$1", [id]);
-    const tautan = `${process.env.SITUS_URL ?? 'http://localhost:3000'}/?undangan=${token}`;
+    const tautan = tautanUndangan(token);
+    if (email) await jaga(k, 'undangemail:' + p.akun, 20, 1440, 'Kamu sudah mengirim 20 undangan lewat email hari ini. Coba lagi besok.');
     if (email) await tulisSurat(k, { ke: email, judul: 'Undangan pohon keluarga', isi: `Kerabatmu mencatatmu di pohon keluarganya. Baru keluarga dekat yang melihat nama panggilanmu.\n\nLihat dan pilih setuju atau tolak:\n${tautan}\n\nTautan berlaku satu tahun dan hanya bisa dipakai sekali.` });
     return { tautan };
   });
@@ -168,6 +179,6 @@ export async function kosongkan(k: Klien, id: string, izin: 'tolak' | 'lewat', t
   await k.query("update orang set nama=null, lahir_tahun=null, marga=null, kota=null, akun_id=null, dibuat_oleh=null, terverifikasi_pada=null, gelar=null, nama_lain=null, aksara=null, kisah=null, makam=null, wafat_tahun=null, pengurus=null, panggilan=case when $3 then null else coalesce(panggilan, left(split_part(trim(nama), ' ', 1), 40)) end, izin=$2, versi=versi+1 where id=$1", [id, izin, total]);
   await k.query('update riwayat set lama=null, baru=null where orang_id=$1', [id]);
   await k.query('delete from koreksi where orang=$1 or pengusul=$1', [id]); await k.query('delete from sembunyi where orang=$1', [id]); await k.query('delete from foto where orang=$1', [id]);
-  for (const [t, kolom] of [['jodoh_profil', 'orang'], ['jodoh_poligami', 'orang'], ['temu', 'orang'], ['temu', 'kerabat'], ['setuju_nikah', 'istri'], ['bisa_ditemukan', 'orang'], ['tanya_lajang', 'orang'], ['kenalan', 'dari'], ['kenalan', 'ke'], ['permintaan_hubung', 'dari'], ['permintaan_hubung', 'ke'], ['blokir', 'oleh'], ['permintaan', 'pemohon'], ['permintaan', 'penerima']]) await k.query(`delete from ${t} where ${kolom}=$1`, [id]);
+  for (const [t, kolom] of [['jodoh_profil', 'orang'], ['jodoh_poligami', 'orang'], ['temu', 'orang'], ['temu', 'kerabat'], ['setuju_nikah', 'istri'], ['bisa_ditemukan', 'orang'], ['tanya_lajang', 'orang'], ['kenalan', 'dari'], ['kenalan', 'ke'], ['permintaan_nikah', 'dari'], ['permintaan_nikah', 'ke'], ['minta_remaja', 'ortu'], ['permintaan_hubung', 'dari'], ['permintaan_hubung', 'ke'], ['blokir', 'oleh'], ['permintaan', 'pemohon'], ['permintaan', 'penerima']]) await k.query(`delete from ${t} where ${kolom}=$1`, [id]);
   await k.query("insert into daftar_hapus (jenis, nomor) values ($2,$1) on conflict do nothing", [id, total ? 'orang_total' : 'orang']);
 }

@@ -1,4 +1,5 @@
 import { Rumpun, Silsilah, type Keluarga, type S } from './silsilah.js';
+import { namaKedua } from '../aturan/nama';
 export type DariServer = { id: string; nama: string | null; panggilan?: string | null; tersembunyi: boolean; jk: 'L' | 'P' | null; wafat: boolean; lahirTahun: number | null; terverifikasi: boolean; versi: number; aku: boolean; ortu: string[]; gelar?: string | null; namaLain?: string | null; aksara?: string | null; generasiKe?: number | null; punyaAkun?: boolean; foto?: string | null };
 export const BELUM = 'Belum ditampilkan';
 /** Mengubah jawaban server menjadi bentuk yang dipakai penyusun pohon. Diri sendiri selalu bernama "me". */
@@ -6,7 +7,7 @@ export function susun(orang: DariServer[], pasangan: { a: string; b: string }[])
   const aku = orang.find((o) => o.aku)?.id ?? '', kunci = (id: string) => (id === aku ? 'me' : id), jk = new Map(orang.map((o) => [o.id, o.jk])), fam: Keluarga = {};
   for (const o of orang) {
     const ayah = o.ortu.find((x) => jk.get(x) === 'L'), ibu = o.ortu.find((x) => jk.get(x) === 'P'), sisa = o.ortu.filter((x) => x !== ayah && x !== ibu);
-    fam[kunci(o.id)] = { n: o.nama ?? o.panggilan ?? (o.tersembunyi ? BELUM : ''), g: o.jk ?? '', d: o.wafat, h: o.tersembunyi, lahir: o.lahirTahun, v: o.versi, sah: o.terverifikasi, akun: o.punyaAkun, foto: o.foto, gen: o.generasiKe, lain: [o.gelar, o.aksara, o.namaLain?.replace(/^\w+\|/gm, '')].filter(Boolean).join(' '), p: [ayah ?? sisa.shift() ?? '', ibu ?? sisa.shift() ?? ''].map((x) => (x ? kunci(x) : '')) };
+    fam[kunci(o.id)] = { n: o.nama ?? o.panggilan ?? (o.tersembunyi ? BELUM : ''), g: o.jk ?? '', d: o.wafat, h: o.tersembunyi, lahir: o.lahirTahun, v: o.versi, sah: o.terverifikasi, akun: o.punyaAkun, foto: o.foto, gen: o.generasiKe, dua: namaKedua(o.namaLain, o.aksara), lain: [o.gelar, o.aksara, o.namaLain?.replace(/^\w+\|/gm, '')].filter(Boolean).join(' '), p: [ayah ?? sisa.shift() ?? '', ibu ?? sisa.shift() ?? ''].map((x) => (x ? kunci(x) : '')) };
   }
   const pairs = pasangan.map((p) => [kunci(p.a), kunci(p.b)]);
   return { fam, pairs, S: Silsilah(fam, pairs), asli: (k) => (k === 'me' ? aku : k), kunci };

@@ -33,6 +33,8 @@ export function gedcom(t: Awaited<ReturnType<typeof pohon>>): string {
 export const terhubung = async (k: Klien, orang: string) => !!(await k.query('select 1 from orang where id in (select jangkauan($1, 14)) and id <> $1 and akun_id is not null limit 1', [orang])).rowCount;
 /** J3: akun, email, dan data lengkap selalu hilang. Kalau sudah tersambung ke keluarga, nama panggilannya tetap ada untuk keluarga dekat (B26). */
 export async function hapusAkun(p: Pelaku, panggilan?: string) {
+  // Akun remaja butuh orang tua yang mengawasi, jadi ikut ditutup (A6)
+  const { kolamApp } = await import('../db.ts'), anak = (await kolamApp().query('select o.id from akun a join orang o on o.akun_id=a.id where a.wali=$1 and a.remaja', [p.orang])).rows; if (anak.length) { const { tutupRemaja } = await import('./remaja.ts'); for (const a of anak) await tutupRemaja(p, a.id); }
   return transaksi(async (k) => {
     const email = (await k.query('select email from "user" where id=$1', [p.akun])).rows[0]?.email;
     const tetap = await terhubung(k, p.orang);
@@ -78,7 +80,8 @@ export async function tugasHarian() {
     }
     await ingatkanPermintaan(k);
     await k.query("delete from notifikasi where dibuat < now() - interval '180 days'");
-    await k.query("delete from batas where waktu < now() - interval '40 days'");
+    await k.query("delete from batas where waktu < now() - interval '2 days' or (kunci like 'api:%' and waktu < now() - interval '1 hour')");
+    await k.query("delete from surat where (tunggal is null and dibuat < now() - interval '30 days') or dibuat < now() - interval '400 days'");
     await bersihkanChat(k);
     await k.query("delete from minta_remaja where dibuat < now() - interval '30 days'");
     await k.query("delete from pesan_masuk where dibuat < now() - interval '180 days'");

@@ -8,5 +8,5 @@ export default async function Halaman({ searchParams }: { searchParams: Promise<
   const punyaSesi = (await cookies()).getAll().some((k) => k.name.endsWith('better-auth.session_token')), cari = await searchParams, undangan = !!cari.undangan || !!cari.marga;
   const g = await margaDiGalaksi(kolamPublik()).catch(() => ({ buka: [], sambung: [] })), ubahan = await margaContoh(kolamPublik()).catch(() => []), tulisan = await tulisanTayang(kolamPublik()).catch(() => []);
   const remajaBuka = await kolamPublik().query("select 1 from fitur where nama='remaja' and nyala").then((r) => !!r.rowCount, () => false);
-  return <Aplikasi awal={punyaSesi || undangan ? 'muat' : cari.masuk ? 'masuk' : 'depan'} masaUji={!!process.env.EMAIL_UJI?.trim()} {...g} ubahan={ubahan} tulisan={tulisan} remajaBuka={remajaBuka} />;
+  return <Aplikasi awal={punyaSesi || undangan ? 'muat' : cari.masuk || cari.permintaan || cari.hal ? 'masuk' : 'depan'} masaUji={!!process.env.EMAIL_UJI?.trim()} {...g} ubahan={ubahan} tulisan={tulisan} remajaBuka={remajaBuka} />;
 }

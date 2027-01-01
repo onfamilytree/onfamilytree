@@ -35,11 +35,12 @@ const jawab = (isi: unknown, status = 200, h: Record<string, string> = {}) => Re
 type Konteks = { akun: string; pelaku: () => Promise<P.Pelaku>; isi: <T extends z.ZodType>(s: T) => Promise<z.infer<T>>; berkas: () => Promise<{ foto: Buffer; keterangan: string; sumber: string }>; url: URL };
 const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST profil': async (c) => P.daftar(c.akun, await c.isi(z.object({ nama, lahir: z.iso.date(), jk, marga: z.string().trim().max(60).optional(), kota: z.string().trim().max(80).optional(), namaLain: NAMA_LAIN, undangan: z.string().max(80).optional(), versiTeks: z.string().min(1).max(20) }))),
-  'GET aku': async (c) => { const p = await c.pelaku(); const k = (await kolamApp().query('select kode from akun where id=$1', [p.akun])).rows[0].kode; return { orang: p.orang, peran: p.peran, remaja: !!p.remaja, kode: N.tulis(k), terhubung: await R.terhubung(kolamApp(), p.orang), wafat: (await kolamApp().query('select wafat from orang where id=$1', [p.orang])).rows[0].wafat, pulih: await U.milikku(kolamApp(), p), jodoh: !p.remaja && (await D.fiturNyala(kolamApp(), 'jodoh')), verifikasi: await V.keadaan(kolamApp(), p.orang) }; },
+  'GET aku': async (c) => { const p = await c.pelaku(); const k = (await kolamApp().query('select kode from akun where id=$1', [p.akun])).rows[0].kode; return { orang: p.orang, peran: p.peran, remaja: !!p.remaja, anak: !!(await kolamApp().query('select 1 from akun where wali=$1 and remaja limit 1', [p.orang])).rowCount, kode: N.tulis(k), terhubung: await R.terhubung(kolamApp(), p.orang), wafat: (await kolamApp().query('select wafat from orang where id=$1', [p.orang])).rows[0].wafat, pulih: await U.milikku(kolamApp(), p), jodoh: !p.remaja && (await D.fiturNyala(kolamApp(), 'jodoh')), verifikasi: await V.keadaan(kolamApp(), p.orang) }; },
   'GET pohon': async (c) => { const p = await c.pelaku(); return P.pohon(kolamApp(), p, id.parse(c.url.searchParams.get('pusat') ?? p.orang), z.coerce.number().int().min(1).max(12).parse(c.url.searchParams.get('naik') ?? 2)); },
   'POST orang': async (c) => P.tambah(await c.pelaku(), await c.isi(z.object({ relasi: z.enum(['ayah', 'ibu', 'anak', 'saudara', 'pasangan']), terhadap: id, nama, jk: jk.optional(), lahirTahun: tahun.optional(), wafat: z.boolean().optional(), marga: z.string().trim().max(60).optional(), lewat: z.enum(['kandung', 'seayah', 'seibu']).optional(), pasangan: id.optional(), jenis: z.enum(['kandung', 'tiri', 'angkat']).optional() }))),
   'PATCH orang/:': async (c, x) => { const { versi, ...d } = await c.isi(z.object({ versi: z.number().int(), ...UBAHAN })); return P.ubah(await c.pelaku(), x, versi, d); },
   'POST undang/:': async (c, x) => P.undang(await c.pelaku(), x, (await c.isi(z.object({ email: z.email().optional() }))).email),
+  'GET undang/:': async (c, x) => P.tautanLama(kolamApp(), await c.pelaku(), x),
   'GET kerabat': async (c) => V.kandidat(kolamApp(), await c.pelaku()),
   'GET permintaan': async (c) => V.kotakMasuk(kolamApp(), await c.pelaku()),
   'POST permintaan': async (c) => V.minta(await c.pelaku(), (await c.isi(z.object({ penerima: id }))).penerima),
@@ -203,8 +204,8 @@ async function tangani(r: Request): Promise<Response> {
 /** Batas A1 dan O9 di depan Better Auth: 5 kode per email per jam, dan 5 kode salah mengunci 15 menit. */
 async function login(r: Request, jalur: string) {
   const k = kolamApp(), otp = jalur === 'auth/email-otp/send-verification-otp', cek = jalur === 'auth/sign-in/email-otp';
-  if (!otp && !cek) return masuk().handler(r);
-  const isi = await r.clone().json().catch(() => ({})), email = String(isi.email ?? '').trim().toLowerCase();
+  if (!otp && !cek) { if (!/^auth\/(sign-out|get-session|sign-in\/social|callback\/google|error)$/.test(jalur)) throw tidakAda(); return masuk().handler(r); } // pintu lain milik Better Auth tidak dipakai, jadi ditutup
+  const isi = await r.clone().json().catch(() => ({})), email = String(isi.email ?? '').trim().toLowerCase(); if (otp && isi.type !== 'sign-in') throw tidakAda();
   if (!bolehMasuk(email)) throw new Galat(403, 'MASA_UJI', 'OnFamilyTree masih diuji. Baru email yang sudah didaftarkan yang bisa masuk.');
   if (otp) await jaga(k, 'kode:' + email, 5, 60, 'Terlalu banyak kode. Coba lagi dalam satu jam.');
   if (cek && (await hitung(k, 'salah:' + email, 15)) >= 5) throw new Galat(429, 'TERKUNCI', 'Percobaan habis. Coba lagi setelah 15 menit.');

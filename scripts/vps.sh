@@ -72,6 +72,7 @@ main() {
   docker compose up -d --build
   docker compose up -d --force-recreate --no-deps pintu # Caddyfile yang baru dibaca saat dinyalakan ulang
   docker image prune -f >/dev/null
+  docker builder prune -f --filter until=72h >/dev/null 2>&1 || true; docker builder prune -f --max-used-space 4GB >/dev/null 2>&1 || docker builder prune -f --keep-storage 4GB >/dev/null 2>&1 || true # sisa pembangunan bisa memenuhi disk
   curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:3000 && echo "SIAP: aplikasi berjalan"
   docker compose ps --format '{{.Service}} {{.State}}'
 }
