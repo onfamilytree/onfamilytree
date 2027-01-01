@@ -63,6 +63,8 @@ export async function perbaruiAngkaPublik() {
     const r = await k.query("select marga, kota, count(*)::int n from orang where terverifikasi_pada is not null and izin='setuju' and not wafat and marga is not null and kota is not null group by 1,2");
     await k.query('delete from angka_publik');
     for (const x of r.rows) { const t = tampilanKota(x.n)!; await k.query('insert into angka_publik values ($1,$2,$3,$4)', [x.marga, x.kota, t.teks, t.angka]); }
+    await k.query('delete from jumlah_publik');
+    await k.query("insert into jumlah_publik select 'tercatat', count(*) from orang where nama is not null and digabung_ke is null and izin not in ('tolak','lewat') union all select 'terverifikasi', count(*) from orang where terverifikasi_pada is not null and digabung_ke is null and izin not in ('tolak','lewat')");
     return r.rowCount;
   });
 }

@@ -47,6 +47,8 @@ export function bolehTampilDiJodoh(d: { jarak: number | null; keluargaKawin: boo
   return !d.semarga || (d.aMauSemarga && d.bMauSemarga);
 }
 
+/** M5: jumlah kerabat di halaman depan. Muncul setelah 100 tercatat, dibulatkan ke bawah per 5. */
+export function jumlahTampil(tercatat: number, terverifikasi: number, p = BAWAAN): { tercatat: number; terverifikasi: number } | null { const b = (n: number) => Math.floor(n / p.pembulatanKota) * p.pembulatanKota; return tercatat < 100 ? null : { tercatat: b(tercatat), terverifikasi: b(terverifikasi) }; }
 export function tampilanKota(jumlah: number, p = BAWAAN): { teks: string; angka: number } | null {
   if (jumlah <= 0) return null;
   if (jumlah < p.pembulatanKota) return { teks: `kurang dari ${p.pembulatanKota}`, angka: 0 };

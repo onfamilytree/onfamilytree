@@ -146,3 +146,4 @@ label:not(.btn){display:block}.isian{max-width:460px}.kartu .isian{margin-top:4p
 .oft .keluar{display:inline-flex;align-items:center;gap:8px}.oft .keluar svg{display:none}@media (max-width:720px){.oft .keluar{padding:0;width:44px;justify-content:center}.oft .keluar svg{display:block}.oft .keluar span{display:none}}
 .oft .film{display:block;width:100%;aspect-ratio:16/9;margin:22px auto 0;border:1px solid #2A3147;border-radius:16px;background:#0B0E16}
 @media (max-width:720px){.nav:not(.app)::after{content:"";flex:0 0 14px}}
+.oft .jumlah{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 36px;margin:18px 0 0}.jumlah div{display:flex;flex-direction:column-reverse;align-items:center}.jumlah dt{font-size:14px;color:#C9D2F2}.jumlah dd{font-size:24px;line-height:1.2;color:#FFD23F}

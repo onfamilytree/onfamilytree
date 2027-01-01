@@ -10,7 +10,7 @@ export function letakkan(isi: Bintang[]): { p: number; t: number }[] {
   for (let k = 0; k < 160; k++) P = P.map(([x, y], i) => { let fx = 0, fy = 0; P.forEach(([a, b], j) => { if (i === j) return; const dx = x - a, dy = y - b, d = Math.hypot(dx, dy) || 0.01; if (d < perlu) { fx += dx / d * (perlu - d) * 0.3; fy += dy / d * (perlu - d) * 0.3; } }); x += fx; y += fy; const r = Math.hypot(x, y) || 0.01, q = Math.max(0.42, Math.min(1, r)); return [x / r * q, y / r * q]; });
   return P.map(([x, y]) => ({ p: Math.hypot(x, y), t: Math.atan2(y, x) }));
 }
-export function pasangGalaksi(kanvas: HTMLCanvasElement, isi: Bintang[], sambung: [string, string][], pilih: (slug: string) => void, dunia: string) {
+export function pasangGalaksi(kanvas: HTMLCanvasElement, isi: Bintang[], sambung: [string, string][], pilih: (slug: string) => void, dunia: string, ruang = 0) {
   const g = kanvas.getContext('2d'); if (!g) return { sorot: (_: string) => {}, jeda: (_: boolean) => {}, tutup: () => {}, namai: (_: string) => {} };
   let benih = 91; const acak = () => (benih = (benih * 16807) % 2147483647) / 2147483647;
   const L = letakkan(isi), V: Titik[] = isi.map((b, i) => ({ ...b, ...L[i], kata: b.nama.split(' ').filter((x) => !/[^\u0000-\u024f\u1e00-\u1eff]/.test(x)).join(' ') || b.nama, X: 0, Y: 0, r: 0, terang: 0, label: 0, dekat: [], nyata: new Set() }));
@@ -21,7 +21,7 @@ export function pasangGalaksi(kanvas: HTMLCanvasElement, isi: Bintang[], sambung
   const debu = Array.from({ length: 3600 }, (_, i) => { const bebas = i % 5 === 0, p = bebas ? 0.1 + acak() * 1.5 : Math.pow(acak(), 0.72) * 1.12, t = bebas ? acak() * TAU : (i % 3) * TAU / 3 + p * 4.4 + (acak() + acak() + acak() - 1.5) * (0.42 + 0.22 / (p + 0.25)); return { p, t, s: acak() < 0.08 ? 1.7 : 0.7 + acak() * 0.6, a: 0.2 + acak() * 0.55, c: p < 0.35 ? '255,226,150' : acak() < 0.3 ? '170,190,255' : '255,255,255', w: acak() * TAU }; });
   const tenang = matchMedia('(prefers-reduced-motion: reduce)'); let diam = tenang.matches, w = 0, h = 0, dpr = 1, kecil = false, putar = 0, jam = 0, laju = 1, dorong = 0, lalu = 0, raf = 0, tampak = true, panas: Titik | null = null, kuning = 0, tetap = false, diDunia = false, nama = dunia, dicari: Titik | null = null, pegang: { x: number; akhir: number } | null = null, geser = false; let C = { x: 0, y: 0, rx: 1, ry: 1 };
   const ukur = () => { w = kanvas.clientWidth; h = kanvas.clientHeight; if (!w || !h) return; dpr = Math.min(devicePixelRatio || 1, 2); kanvas.width = Math.round(w * dpr); kanvas.height = Math.round(h * dpr); kecil = w < 720; const atas = kecil ? 30 : 24, bawah = kecil ? 40 : 34; C = { x: w / 2, y: atas + (h - atas - bawah) / 2, rx: w * (kecil ? 0.42 : 0.43), ry: (h - atas - bawah) * 0.47 }; jalan(); };
-  const inti = () => { const q = Math.min(265, (w - 24) / 2); return [C.x - q, C.y - 138, C.x + q, C.y + 112]; };
+  const inti = () => { const q = Math.min(265, (w - 24) / 2); return [C.x - q, C.y - 138, C.x + q, C.y + 112 + ruang]; };
   const pusat = () => [C.x, C.y - 108];
   const gambar = () => {
     if (!w) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.fillStyle = TINTA; g.fillRect(0, 0, w, h);

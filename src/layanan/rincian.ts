@@ -9,7 +9,7 @@ import { tulisSurat } from './surat.ts';
 export async function rincian(k: Klien, p: Pelaku, id: string) {
   const o = await ambil(k, p, id), ortu = await ortuDari(k, id), dekat = !!(await k.query('select 1 where $1::uuid in (select keluarga_dekat($2))', [id, p.orang])).rowCount, s = saring(o, p, ortu.map((x) => x.id), dekat);
   if (!s) throw tidakAda();
-  const bisa = await bolehUbah(k, p, o), jenis = o.id === p.orang || ortu.some((x) => x.id === p.orang) ? (await k.query('select ortu, jenis from hubungan_anak where anak=$1', [id])).rows : []; // B7
+  const bisa = await bolehUbah(k, p, o), jenis = o.id === p.orang || (o.wafat && o.dibuat_oleh === p.akun) || ortu.some((x) => x.id === p.orang) ? (await k.query('select ortu, jenis from hubungan_anak where anak=$1', [id])).rows : []; // B7
   if (s.tersembunyi) return { ...s, bolehUbah: false, jenis: [], koreksi: [], kabar: 0 };
   const koreksi = bisa ? (await k.query('select c.id, c.isi, c.catatan, x.nama oleh from koreksi c join orang x on x.id=c.pengusul where c.orang=$1 and c.diputus is null order by c.dibuat', [id])).rows : [];
   return { ...s, kota: o.kota, marga: o.marga, gelar: o.gelar, namaLain: o.nama_lain, aksara: o.aksara, wafatTahun: o.wafat_tahun, makam: o.makam, kisah: o.kisah, generasiKe: o.generasi_ke, budaya: o.budaya, bolehUbah: bisa, bisaHapus: await bolehHapus(k, p, o), jenis, koreksi,
