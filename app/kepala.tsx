@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { PilihBahasa, useT } from './bahasa';
 import type { Bahasa } from '../src/bahasa';
-const MENU = [['/marga', 'Marga'], ['/tulisan', 'Budaya'], ['/panduan', 'Panduan'], ['/jodoh', 'Jodoh'], ['/saudara-jauh', 'Saudara jauh'], ['/developer', 'Ikut bantu']] as const;
+const MENU = [['/marga', 'Marga'], ['/tulisan', 'Budaya'], ['/panduan', 'Panduan'], ['/faq', 'FAQ'], ['/jodoh', 'Jodoh'], ['/saudara-jauh', 'Saudara jauh'], ['/developer', 'Ikut bantu']] as const;
 /** Bagian atas semua halaman, dari desain. `isi` mengganti menu dan tombol Masuk saat orangnya sudah masuk. */
 export default function Kepala({ kini, situs = '', alamat = 'onfamilytree.com', masuk, isi, tombol, bahasa }: { kini?: string; situs?: string; alamat?: string; masuk?: () => void; isi?: ReactNode; tombol?: ReactNode; bahasa?: (b: Bahasa) => void }) {
   const t = useT();
