@@ -9,7 +9,7 @@ import { bersihkanChat } from './chat.ts';
 import { jalankanPulih } from './pulih.ts';
 
 export async function unduh(k: Klien, p: Pelaku) {
-  const t = await pohon(k, p, p.orang, 12), akun = (await k.query('select u.email, a.lahir, a.bahasa, a.dibuat from akun a join "user" u on u.id=a.id where a.id=$1', [p.akun])).rows[0];
+  const t = await pohon(k, p, p.orang, 60), akun = (await k.query('select u.email, a.lahir, a.bahasa, a.dibuat from akun a join "user" u on u.id=a.id where a.id=$1', [p.akun])).rows[0];
   const izin = (await k.query('select tujuan, versi_teks, diberikan, ditarik from persetujuan where akun_id=$1 order by id', [p.akun])).rows;
   return { json: { akun, izin, pohon: t }, gedcom: gedcom(t) };
 }

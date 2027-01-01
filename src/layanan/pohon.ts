@@ -32,7 +32,7 @@ export function saring(o: Baris, p: Pelaku, ortu: string[], dekat = false): Simp
   return { id: o.id, nama: boleh ? o.nama : null, panggilan: sembunyi && dekat ? o.panggilan ?? o.nama?.trim().split(/\s+/)[0].slice(0, 40) ?? null : null, tersembunyi: sembunyi, jk: boleh || sembunyi ? o.jk : null, wafat: o.wafat, lahirTahun: boleh ? o.lahir_tahun : null, terverifikasi: boleh && !!o.terverifikasi_pada, versi: sembunyi ? 0 : o.versi, aku, ...(boleh ? { gelar: o.gelar, namaLain: o.nama_lain, aksara: o.aksara, generasiKe: o.generasi_ke, punyaAkun: !!o.akun_id, foto: o.foto ?? null } : {}) };
 }
 export async function ambil(k: Klien, p: Pelaku, id: string, kunci = false): Promise<Baris> {
-  const r = await k.query(`select ${KOLOM}, tersembunyi(id, $2) tutup, (select f.id from foto f where f.orang=orang.id) foto from orang where id = $1 and id in (select jangkauan($2, 14)) ${kunci ? 'for update' : ''}`, [id, p.orang]);
+  const r = await k.query(`select ${KOLOM}, tersembunyi(id, $2) tutup, (select f.id from foto f where f.orang=orang.id) foto from orang where id = $1 and id in (select terjangkau($2)) ${kunci ? 'for update' : ''}`, [id, p.orang]);
   if (!r.rowCount) throw tidakAda();
   return r.rows[0];
 }
