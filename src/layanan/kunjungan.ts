@@ -7,7 +7,7 @@ import { alamatSah } from '../aturan/marga.ts';
 import type { Pelaku } from './pohon.ts';
 /** M29: menghitung pengunjung tanpa menyimpan siapa mereka. Alamat internet hanya dipakai sesaat untuk menebak kota. */
 const ROBOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python/i;
-const HALAMAN = new Set(['', 'panduan', 'tulisan', 'tentang', 'saudara-jauh', 'dukung', 'developer', 'privasi', 'jodoh', 'bantuan', 'hapus-data']);
+const HALAMAN = new Set(['', 'panduan', 'tulisan', 'tentang', 'saudara-jauh', 'dukung', 'developer', 'privasi', 'jodoh', 'bantuan', 'faq', 'hapus-data']);
 const ASAL: [RegExp, string][] = [[/(^|\.)threads\.(net|com)$/, 'Threads'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, 'Facebook'], [/(^|\.)(whatsapp\.com|wa\.me)$/, 'WhatsApp'], [/(^|\.)google\.[a-z.]+$/, 'Google'], [/(^|\.)bing\.com$/, 'Bing'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)github\.com$/, 'GitHub'], [/(^|\.)(t\.co|x\.com|twitter\.com)$/, 'X'], [/(^|\.)linkedin\.com$/, 'LinkedIn']];
 const CAP = new Map(ASAL.map(([, n]) => [n.toLowerCase(), n]));
 export type Kunjungan = { jalur: string; asal?: string; dari?: string; bahasa: string; video?: boolean };
