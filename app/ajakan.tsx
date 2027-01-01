@@ -20,7 +20,7 @@ export function TerimaAjakan({ a, kodeku, jalan, sibuk, selesai }: { a: Ajakan; 
   const t = useT(), rapi = (x: string) => x.toUpperCase().replace(/[^A-Z0-9]/g, ''), sendiri = rapi(a.kode) === rapi(kodeku), [d, setD] = useState<{ nama: string; jk: 'L' | 'P' | null; lahirTahun: number | null; kota: string | null }>(), [galat, setGalat] = useState('');
   useEffect(() => { if (!sendiri) void api('POST', 'kode', { kode: a.kode }).then(setD, (e: Error) => setGalat(e.message)); }, [a.kode, sendiri]);
   useEffect(() => { if (d) scrollTo(0, 0); }, [d]); // sesudah mendaftar, layar masih di bawah
-  const isi = (judul: string, badan: React.ReactNode) => <section className="kartu penting"><h2>{judul}</h2>{badan}</section>, tutup = <div><button type="button" className="btn" onClick={selesai}>{t('Tutup')}</button></div>;
+  const isi = (judul: string, badan: React.ReactNode) => <section className="kartu penting" style={{ margin: '0 0 32px' }}><h2>{judul}</h2>{badan}</section>, tutup = <div><button type="button" className="btn" onClick={selesai}>{t('Tutup')}</button></div>;
   if (sendiri) return isi(t('Ini tautan ajakanmu sendiri'), <><p>{t('Kirim ke kerabatmu, lalu tunggu jawabannya di Beranda.')}</p>{tutup}</>);
   if (galat) return isi(t('Ajakan ini tidak bisa dibuka'), <><p>{t.s(galat)}</p>{tutup}</>);
   if (!d) return null;
