@@ -10,5 +10,5 @@ export default async function Halaman({ searchParams }: { searchParams: Promise<
   const g = await margaDiGalaksi(kolamPublik()).catch(() => ({ buka: [], sambung: [] })), ubahan = await margaContoh(kolamPublik()).catch(() => []), tulisan = await tulisanTayang(kolamPublik()).catch(() => []);
   const remajaBuka = await kolamPublik().query("select 1 from fitur where nama='remaja' and nyala").then((r) => !!r.rowCount, () => false);
   const jumlah = await kolamPublik().query('select kunci, angka from jumlah_publik').then((r) => { const n = Object.fromEntries(r.rows.map((x) => [x.kunci, x.angka])); return jumlahTampil(n.tercatat ?? 0, n.terverifikasi ?? 0); }, () => null);
-  return <Aplikasi jumlah={jumlah} sesi={punyaSesi} awal={cari.depan ? 'depan' : punyaSesi || undangan ? 'muat' : cari.masuk || cari.permintaan || cari.hal ? 'masuk' : 'depan'} masaUji={!!process.env.EMAIL_UJI?.trim()} {...g} ubahan={ubahan} tulisan={tulisan} remajaBuka={remajaBuka} />;
+  return <Aplikasi jumlah={jumlah} sesi={punyaSesi} awal={cari.depan ? 'depan' : punyaSesi || undangan ? 'muat' : cari.masuk || cari.permintaan || cari.hal || cari.google ? 'masuk' : 'depan'} google={!!process.env.GOOGLE_CLIENT_ID} masaUji={!!process.env.EMAIL_UJI?.trim()} {...g} ubahan={ubahan} tulisan={tulisan} remajaBuka={remajaBuka} />;
 }

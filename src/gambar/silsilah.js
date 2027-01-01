@@ -16,6 +16,7 @@ export const Silsilah = (fam, pairs) => {
     for (const x of kids(me)) { if (kids(x).includes(id)) return ['Cucu']; if (mates(x).includes(id)) return ['Menantu']; }
     for (const x of mates(me)) { if (par(x).includes(id)) return ['Mertua']; if (sibs(x).includes(id)) return ['Ipar']; }
     const J = jauh(id); if (J) { const { a, b, path } = J, wanita = (x) => (fam[x] || {}).g === 'P'; if (!b) return [a === 3 ? 'Buyut' : a === 4 ? 'Canggah' : 'Leluhur']; if (!a) return [b === 3 ? 'Cicit' : 'Kerabat']; if (a === 3 && b === 1) return [wanita(path[2]) ? 'Saudara nenek' : 'Saudara kakek']; if (a === 3 && b === 2) return [wanita(path[1]) ? 'Sepupu ibu' : 'Sepupu ayah']; if (a === 3 && b === 3) return ['Sepupu dua kali']; if (a === 4 && b === 4) return ['Sepupu tiga kali']; if (a === 1 && b === 3) return ['Cucu saudara']; return ['Saudara jauh']; }
+    const m = mates(id).find((x) => has(x) && !fam[x].h && jauh(x)); if (m) return [(g === 'P' ? 'Istri ' : g === 'L' ? 'Suami ' : 'Pasangan ') + fam[m].n];
     return ['Kerabat'];
   };
   return { has, par, kids, sibs, mates, rel: (id) => (relMap[id] = relMap[id] || rel(id)), jauh };

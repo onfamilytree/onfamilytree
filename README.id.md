@@ -30,8 +30,9 @@ Isi surat dihapus setelah diproses. Matikan dulu pekerja (`docker compose stop p
 1. Siapkan VPS Ubuntu yang sudah berisi Docker, lalu arahkan DNS `onfamilytree.com` ke alamatnya.
 2. Jalankan sebagai root di VPS: `curl -fsSL https://raw.githubusercontent.com/onfamilytree/onfamilytree/main/scripts/vps.sh | bash`. Perintah yang sama dipakai untuk memperbarui.
 3. Sambungkan kotak surat Hostinger: `/opt/onfamilytree/scripts/vps.sh email halo@onfamilytree.com`. Untuk penyedia lain, isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`. Pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
-4. Server baru dimulai dengan pendaftaran tertutup. Tambah email penguji dengan `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`, atau buka untuk semua orang dengan `/opt/onfamilytree/scripts/vps.sh buka`.
-5. Kalau mau, pasang rilis secara otomatis: `/opt/onfamilytree/scripts/vps.sh otomatis`. Server memeriksa cabang `rilis` setiap 5 menit. Cabang `main` tidak pernah dipasang sendiri, dan rilis yang gagal dikembalikan ke versi sebelumnya.
+4. Kalau mau, sambungkan masuk lewat Google: `/opt/onfamilytree/scripts/vps.sh google`. Alamat kembalinya `https://onfamilytree.com/api/auth/callback/google`.
+5. Server baru dimulai dengan pendaftaran tertutup. Tambah email penguji dengan `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`, atau buka untuk semua orang dengan `/opt/onfamilytree/scripts/vps.sh buka`.
+6. Kalau mau, pasang rilis secara otomatis: `/opt/onfamilytree/scripts/vps.sh otomatis`. Server memeriksa cabang `rilis` setiap 5 menit. Cabang `main` tidak pernah dipasang sendiri, dan rilis yang gagal dikembalikan ke versi sebelumnya.
 
 ## Alamat marga
 

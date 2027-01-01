@@ -4,7 +4,7 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 
 | Kode | Keadaan | Catatan |
 | --- | --- | --- |
-| A1 | Lulus sebagian | Kode email lulus. Google belum dicoba karena butuh kunci dari Google |
+| A1 | Lulus sebagian | Kode email lulus. Masuk lewat Google lulus dengan jawaban tiruan, belum dengan kunci sungguhan dari Google |
 | A2 | Lulus | Usia 13 sampai 17 diarahkan ke akun remaja |
 | A3, O1 | Lulus | Tamu, anggota, relawan, moderator, dan admin diuji |
 | B1, B13, B19, B20 | Lulus | |

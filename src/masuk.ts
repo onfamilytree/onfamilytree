@@ -11,7 +11,7 @@ const buat = () => betterAuth({
   // M25: tanpa domain, jadi kuki tidak pernah dikirim ke alamat marga
   advanced: { crossSubDomainCookies: { enabled: false }, defaultCookieAttributes: { sameSite: 'lax', httpOnly: true } },
   // Batas per jaringan. Satu rumah sering memakai satu alamat internet, jadi angkanya dibuat longgar. Batas per email ada di rute API.
-  rateLimit: { enabled: true, window: 60, max: 120, customRules: { '/email-otp/send-verification-otp': { window: 60, max: 20 }, '/sign-in/email-otp': { window: 60, max: 30 } } },
+  rateLimit: { enabled: true, window: 60, max: 120, customRules: { '/email-otp/send-verification-otp': { window: 60, max: 20 }, '/sign-in/email-otp': { window: 60, max: 30 }, '/sign-in/social': { window: 60, max: 30 } } },
   session: { expiresIn: 60 * 60 * 24 * 30, cookieCache: { enabled: false } },
   ...(process.env.GOOGLE_CLIENT_ID ? { socialProviders: { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET! } } } : {}),
   // Berlaku juga untuk Google: akun baru di luar daftar uji tidak dibuat

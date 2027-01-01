@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { umur } from '../src/aturan/index';
 import { IzinRemaja } from './remaja';
 import { api } from './alat';
+import Google from './google';
 import { KirimUlang } from './kirimulang';
 import { useT } from './bahasa';
 import IsianNamaLain from './namalain';
@@ -11,7 +12,7 @@ import Tanggal from './tanggal';
 export const DaftarKosong = { nama: '', namaLain: '', lahir: '', jk: '' as '' | 'L' | 'P', marga: '', kota: '', ayah: '', ibu: '', sisi: 'ayah' as 'ayah' | 'ibu', kakek: '', nenek: '', email: '', kode: '', wafat: '' };
 export type IsiDaftar = typeof DaftarKosong;
 /** Mulai dari nama, lalu orang tua, kakek nenek, dan terakhir email. Tidak ada yang tersimpan sebelum email dikonfirmasi. */
-export default function Daftar({ isi, setIsi, undangan, lewatOrtu = !!undangan, ajak, sudahMasuk, muat, kirimKe, selesai, masaUji, remajaBuka }: { remajaBuka: boolean; isi: IsiDaftar; setIsi: (f: (x: IsiDaftar) => IsiDaftar) => void; undangan?: string; lewatOrtu?: boolean; ajak?: string; sudahMasuk: boolean; muat: () => Promise<string>; kirimKe: (e: string) => void; selesai: () => void; masaUji: boolean }) {
+export default function Daftar({ isi, setIsi, undangan, lewatOrtu = !!undangan, ajak, google, sudahMasuk, muat, kirimKe, selesai, masaUji, remajaBuka }: { remajaBuka: boolean; isi: IsiDaftar; setIsi: (f: (x: IsiDaftar) => IsiDaftar) => void; undangan?: string; lewatOrtu?: boolean; ajak?: string; google?: boolean; sudahMasuk: boolean; muat: () => Promise<string>; kirimKe: (e: string) => void; selesai: () => void; masaUji: boolean }) {
   const t = useT(), usia = isi.lahir ? umur(isi.lahir, new Date().toISOString().slice(0, 10)) : 99, remaja = usia >= 13 && usia < 18, LANGKAH = remaja ? ['diri', ...(sudahMasuk ? ['izin'] : ['email', 'kode'])] : ['diri', ...(lewatOrtu ? [] : ['ortu', 'kakek']), ...(sudahMasuk ? ['setuju'] : ['email', 'kode'])], [menunggu, setMenunggu] = useState(false), [n, setN] = useState(0), [galat, setGalat] = useState(''), [sibuk, setSibuk] = useState(false), kini = LANGKAH[Math.min(n, LANGKAH.length - 1)];
   const ubah = (k: keyof IsiDaftar) => (e: { target: { value: string } }) => { const v = e.target.value; setIsi((x) => ({ ...x, [k]: v })); setGalat(''); };
   const kotak = (k: keyof IsiDaftar, label: string, lain: React.InputHTMLAttributes<HTMLInputElement> = {}) => <label key={k}><span>{label}</span><input className="field" name={k} value={isi[k]} onChange={ubah(k)} maxLength={120} autoComplete="off" {...lain} /></label>;
@@ -38,6 +39,7 @@ export default function Daftar({ isi, setIsi, undangan, lewatOrtu = !!undangan, 
     } catch (x: any) { setGalat(t.s(x.message)); } finally { setSibuk(false); }
   };
   useEffect(() => { if (sudahMasuk && remajaBuka) void api('GET', 'remaja').then((x) => setMenunggu(x.menunggu)).catch(() => {}); }, [sudahMasuk, remajaBuka]);
+  useEffect(() => { if (sudahMasuk && isi.nama && isi.jk && isi.lahir) setN(LANGKAH.length - 1); }, []); // eslint-disable-line -- kembali dari Google dengan isian lengkap
   if (menunggu || kini === 'izin') return <IzinRemaja isi={isi} menunggu={menunggu} setMenunggu={setMenunggu} />;
   const J: Record<string, [string, string]> = { diri: ['Mulai dari dirimu', 'Tanggal lahir dipakai untuk memeriksa usia. Orang lain tidak melihatnya.'], ortu: ['Siapa nama orang tuamu?', 'Isi yang kamu tahu. Nama mereka tidak tampil ke orang lain sebelum mereka setuju.'], kakek: ['Siapa nama kakek atau nenekmu?', 'Boleh dari pihak ayah atau ibu. Kalau belum tahu, lewati dulu dan tanyakan ke keluargamu.'], email: ['Ke mana kami kirim kodenya?', 'Belum ada yang tersimpan sampai kodenya kamu masukkan.'], kode: ['Masukkan kode dari email', 'Kode berlaku 10 menit.'], setuju: ['Simpan pohonmu', 'Emailmu sudah dikonfirmasi. Tinggal satu persetujuan.'] };
   const pilih = (nyala: boolean, label: string, tekan: () => void) => <button type="button" className="tab" aria-pressed={nyala} onClick={tekan}>{label}</button>;
@@ -52,6 +54,6 @@ export default function Daftar({ isi, setIsi, undangan, lewatOrtu = !!undangan, 
       {kini === 'kode' && kotak('kode', t('Kode 6 angka'), { className: 'field besar', inputMode: 'numeric', pattern: '[0-9]{6}', required: true, autoComplete: 'one-time-code', autoFocus: true })}
       {kini === 'setuju' && setuju}
       <p role="alert" className="note" style={{ margin: 0 }}>{galat}</p>
-      <div className="row"><button className="btn gold" disabled={sibuk}>{kini === 'email' ? t('Kirim kode') : kini === 'kode' ? t('Masuk') : kini === 'setuju' ? t('Simpan') : t('Lanjut')}</button>{n > 0 && <button type="button" className="btn" onClick={() => { setN(n - 1); setGalat(''); }}>{t('Mundur')}</button>}</div></form>{kini === 'kode' && <KirimUlang email={isi.email} />}</div>
+      <div className="row"><button className="btn gold" disabled={sibuk}>{kini === 'email' ? t('Kirim kode') : kini === 'kode' ? t('Masuk') : kini === 'setuju' ? t('Simpan') : t('Lanjut')}</button>{n > 0 && <button type="button" className="btn" onClick={() => { setN(n - 1); setGalat(''); }}>{t('Mundur')}</button>}</div></form>{kini === 'kode' && <KirimUlang email={isi.email} />}{kini === 'email' && google && <Google sebelum={() => { try { sessionStorage.setItem('daftar', JSON.stringify(isi)); } catch { /* ditulis ulang sesudah kembali */ } }} />}</div>
     <div className="tree" style={{ height: 330 }}><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={`M${gx - 13} 6C${gx - 13} 26 ${gx} 24 ${gx} 42M${gx + 13} 6C${gx + 13} 26 ${gx} 24 ${gx} 42M28 42C28 64 50 58 50 78M72 42C72 64 50 58 50 78`} fill="none" stroke="#6B7494" strokeWidth="1.2" vectorEffect="non-scaling-stroke" /></svg>{bintang(gx - 13, 6, isi.kakek, t('Kakek'), true)}{bintang(gx + 13, 6, isi.nenek, t('Nenek'), true)}{bintang(28, 42, isi.ayah, t('Ayah'))}{bintang(72, 42, isi.ibu, t('Ibu'))}{bintang(50, 78, isi.nama || t('Kamu'), isi.nama ? t('Kamu') : '')}</div></div>;
 }

@@ -7,9 +7,21 @@
 #   vps.sh email halo@b.c       menyambungkan kotak surat Hostinger, kata sandinya ditanyakan dan tidak terlihat
 #   vps.sh otomatis             server memeriksa cabang `rilis` setiap 5 menit dan memasangnya sendiri
 #   vps.sh otomatis mati        menghentikannya
+#   vps.sh google               menyambungkan masuk lewat Google, Client ID dan secret ditanyakan
 #   vps.sh admin a@b.c          menjadikan pemilik email ini admin, setelah ia mendaftar di situs
 # Kata sandi dibuat di server ini, disimpan di .env, dan tidak pernah ditampilkan.
 set -euo pipefail
+# Membaca isian rahasia ke `sandi`. Tiap huruf tampil sebagai bintang, supaya kelihatan bahwa ketikannya masuk
+rahasia() {
+  local h; sandi=''
+  printf '%s, lalu Enter (tampil sebagai bintang): ' "$1"
+  while IFS= read -rsn1 h && [ -n "$h" ]; do
+    case "$h" in
+      $'\177'|$'\b') if [ -n "$sandi" ]; then sandi="${sandi%?}"; printf '\b \b'; fi ;;
+      *) sandi+="$h"; printf '*' ;;
+    esac
+  done; echo
+}
 main() {
   local arah=/opt/onfamilytree sumber=https://github.com/onfamilytree/onfamilytree.git
   [ "$(id -u)" = 0 ] || { echo "Jalankan sebagai root"; exit 1; }
@@ -39,19 +51,19 @@ main() {
     if [ "$n" = 1 ]; then echo "Selesai. $2 sekarang admin."; else echo "Email ini belum punya akun di situs."; exit 1; fi
     return
   fi
+  if [ "${1:-}" = google ]; then
+    cd "$arah"; local nomor sandi; read -rp 'Tempel Client ID, lalu Enter: ' nomor; nomor=$(printf %s "$nomor" | tr -d '[:space:]')
+    [[ "$nomor" =~ ^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$ ]] || { echo "Client ID berakhiran .apps.googleusercontent.com. Tidak ada yang diubah."; exit 1; }
+    rahasia 'Tempel Client secret'; sandi=$(printf %s "$sandi" | tr -d '[:space:]')
+    [[ "$sandi" =~ ^[A-Za-z0-9_-]{20,}$ ]] || { echo "Client secret tidak lengkap. Tidak ada yang diubah."; exit 1; }
+    sed -i -e '/^GOOGLE_CLIENT_ID=/d' -e '/^GOOGLE_CLIENT_SECRET=/d' .env; printf 'GOOGLE_CLIENT_ID=%s\nGOOGLE_CLIENT_SECRET=%s\n' "$nomor" "$sandi" >> .env
+    docker compose up -d situs; echo "Selesai. Tombol Lanjut dengan Google sudah tampil."; return
+  fi
   if [ "${1:-}" = email ]; then
     local kotak="${2:-}" sandi aman
     [[ "$kotak" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Tulis alamatnya, misalnya: vps.sh email halo@onfamilytree.com"; exit 1; }
     cd "$arah"
-    # Tiap huruf tampil sebagai bintang, supaya kelihatan bahwa ketikannya masuk
-    local h; sandi=''
-    printf 'Ketik kata sandi %s, lalu Enter (tampil sebagai bintang): ' "$kotak"
-    while IFS= read -rsn1 h && [ -n "$h" ]; do
-      case "$h" in
-        $'\177'|$'\b') if [ -n "$sandi" ]; then sandi="${sandi%?}"; printf '\b \b'; fi ;;
-        *) sandi+="$h"; printf '*' ;;
-      esac
-    done; echo
+    rahasia "Ketik kata sandi $kotak"
     [ -n "$sandi" ] || { echo "Kata sandi kosong, tidak ada yang diubah."; exit 1; }
     # Dikodekan untuk alamat SMTP: hanya huruf, angka, dan %XX yang tersisa
     aman=$(printf %s "$sandi" | od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g'); unset sandi
