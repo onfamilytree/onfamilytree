@@ -1,6 +1,6 @@
 # PRD OnFamilyTree
 
-Versi 1.0, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
+Versi 1.1, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
 
 OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya diakui oleh keluarganya sendiri. Setiap marga bisa punya alamat sendiri, misalnya nasution.onfamilytree.com.
 
@@ -11,7 +11,7 @@ OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya dia
 | Pemakai pertama | Satu keluarga uji, lalu 5 marga pertama |
 | Kode | Terbuka, lisensi AGPL-3.0, di github.com/onfamilytree/onfamilytree |
 | Biaya | Paling banyak Rp1 juta per bulan sampai ada keputusan lain |
-| Keadaan | Masa uji. Pohon, undangan, pengakuan, halaman marga, dan cerita leluhur sudah berjalan. Pendaftaran belum bisa dipakai karena email situs belum tersambung |
+| Keadaan | Masa uji. Pohon, undangan, pengakuan, halaman marga, cerita leluhur, saudara jauh, chat, notifikasi HP, dan enam bahasa sudah dibuat. Jodoh dan akun remaja sudah dibuat tetapi dimatikan sampai pemeriksaan hukum selesai |
 
 ## Keputusan yang berlaku
 
@@ -115,7 +115,7 @@ A6 sampai A9 khusus akun remaja.
 | A3 | Hak akses per peran | Membuka alamat atau data milik peran lain menghasilkan “Tidak punya akses” | Wajib |
 | A4 | Pilih bahasa | Semua kalimat berubah ke Indonesia, Inggris, Mandarin, Jerman, Jepang, atau Arab tanpa teks yang tertinggal. Bahasa Arab tersusun dari kanan ke kiri | Wajib |
 | A5 | Verifikasi nomor HP sebelum jodoh | Satu nomor hanya bisa dipakai satu akun | Diinginkan |
-| A6 | Izin orang tua | Akun remaja baru aktif setelah orang tua yang terverifikasi di pohon yang sama menyetujui dari akunnya. Orang tua bisa menutup akun itu kapan saja | Wajib |
+| A6 | Izin orang tua | Anak masuk dengan emailnya sendiri dan menulis kode keluarga orang tuanya. Sebelum disetujui, yang tersimpan hanya nama panggilan, tanggal lahir, dan jenis kelaminnya, dan semuanya dihapus bila 30 hari tidak dijawab. Akun aktif setelah orang tua yang terverifikasi menyetujui dari akunnya. Orang tua bisa menutup akun itu kapan saja | Wajib |
 | A7 | Isi akun remaja | Bisa melihat pohon dan cerita keluarganya serta menulis cerita kakek nenek, yang tampil setelah disetujui orang tua. Jodoh, chat, connect, peta, dan sponsor tidak tersedia, termasuk bila alamatnya dibuka langsung | Wajib |
 | A8 | Remaja tidak bisa ditemukan | Akun remaja tidak muncul di pencarian, peta, atau jumlah kota, dan tidak bisa mengakui orang lain | Wajib |
 | A9 | Pindah ke akun penuh | Saat berusia 18 tahun, pemilik akun memberi persetujuan baru atas namanya sendiri. Jodoh dan peta tetap mati sampai ia menyalakannya | Wajib |
@@ -129,7 +129,7 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | Kode | Fungsi | Lulus jika | Prioritas |
 | --- | --- | --- | --- |
 | B1 | Tambah orang tua, pasangan, dan anak | Orang baru langsung tersambung di pohon dengan hubungan yang benar | Wajib |
-| B2 | Nama dalam beberapa bentuk | Nama lengkap, gelar atau nama adat, dan nama dalam aksara lain tersimpan. Mencari salah satunya menemukan orang yang sama | Wajib |
+| B2 | Nama dalam beberapa bentuk | Selain nama lengkap dan gelar, satu orang bisa punya sampai 8 nama lain: panggilan, Mandarin, adat, baptis, nama lama, atau aksara lain. Mencari salah satunya menemukan orang yang sama | Wajib |
 | B3 | Undang kerabat hidup | Kerabat menerima tautan dan bisa setuju atau menolak tanpa membuat akun | Wajib |
 | B4 | Kerabat belum menjawab | Sejak undangan dikirim, nama lengkapnya tidak tampil ke siapa pun, termasuk pengundang. Keluarga dekat melihat nama panggilannya, dan kerabat lain melihat “Belum ditampilkan”. Tampilannya sama saat menunggu, menolak, atau lewat waktu. Undangan diingatkan pada hari ke-30, 180, dan 330. Hari ke-366, atau saat ia menolak, nama lengkap, tahun lahir, marga, dan kotanya terhapus | Wajib |
 | B5 | Catat kerabat yang sudah wafat | Nama tampil di pohon, dan kerabat terverifikasi lain bisa mengajukan koreksi | Wajib |
@@ -184,8 +184,8 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | D2 | Konfirmasi lajang | Butuh 2 kerabat terverifikasi. Pertanyaannya netral, tanpa menyebut jodoh | Wajib |
 | D3 | Masa berlaku lajang | Hari ke-181 profil jodoh berhenti sampai dikonfirmasi ulang | Wajib |
 | D4 | Cerai dengan dua konfirmasi | Status berubah setelah kedua pihak mengonfirmasi | Wajib |
-| D5 | Cerai saat satu pihak tidak menjawab | Akta cerai diperiksa moderator, lalu file dihapus 7 hari setelah keputusan | Wajib |
-| D6 | Pasangan wafat | Status berubah setelah 2 kerabat mengonfirmasi atau akta kematian diperiksa | Wajib |
+| D5 | Cerai saat satu pihak tidak menjawab | Setelah 30 hari tanpa jawaban, peminta bisa bertanya ke kerabat dekat yang terverifikasi dari kedua pihak. Dua jawaban “sudah berakhir” mengubah status, dan satu jawaban “belum” menghentikan permintaannya. Tidak ada akta yang diminta atau disimpan | Wajib |
+| D6 | Pasangan wafat | Status berubah setelah kerabat dekat mengonfirmasi. Tidak ada akta yang diminta atau disimpan | Wajib |
 | D7 | Laporan “dia sudah menikah” | Profil jodoh langsung disembunyikan sampai moderator memutuskan | Wajib |
 | D8 | Lebih dari satu pernikahan aktif | Bisa dicatat setelah semua pasangan mengonfirmasi. Jodoh hanya terbuka lewat syarat E12 | Wajib |
 
@@ -580,7 +580,7 @@ Bagian ini bukan nasihat hukum. Konsultan hukum perlu memeriksanya sebelum penda
 | PP 33/2026, hak pengguna | Permintaan akses, salinan, dan tarik izin dipenuhi dalam 3 x 24 jam. Nama panggilan di B26 perlu diuji terhadap hak hapus ini. Denda sampai 2% pendapatan tahunan | [SIP Law Firm](https://siplawfirm.id/resources/pp-33-2026-pelindungan-data-pribadi) |
 | UU Perkawinan Pasal 8 | Hubungan yang dilarang menikah harus disembunyikan | [Hukumonline](https://www.hukumonline.com/klinik/a/pasal-8-uu-perkawinan-tentang-perkawinan-yang-dilarang-lt66f36a81527b4/) |
 | UU Perkawinan Pasal 5 | Poligami perlu izin pengadilan. Persetujuan istri disyaratkan, dengan pengecualian tertentu | [Hukumonline](https://www.hukumonline.com/berita/a/simak-begini-prosedur-poligami-yang-sah-lt60d1e6bc38a3f?page=all) |
-| PP 17/2025 tentang pelindungan anak di platform digital | Akun remaja: batas usia, verifikasi usia, dan izin orang tua. Wajib dicek sebelum akun remaja dibuka | Belum terverifikasi |
+| PP 17/2025 dan Peraturan Menteri Komdigi 9/2026 tentang pelindungan anak di platform digital | Di bawah 16 tahun hanya layanan berisiko rendah dengan izin orang tua, dan usia 16 sampai 17 juga perlu izin orang tua. Centang umur saja tidak cukup. Akun remaja tetap mati sampai penilaian risiko mandiri selesai | [Bisnis](https://teknologi.bisnis.com/read/20260505/84/1971467/pse-simak-ini-ketentuan-verifikasi-pengguna-anak-di-pp-tunas), [Smartlegal](https://smartlegal.id/legal-check-up/2026/04/17/pp-tunas-komdigi-sah-platform-anda-wajib-menyesuaikan/) |
 | Pendaftaran penyelenggara sistem elektronik | Kemungkinan wajib daftar sebelum dibuka untuk umum | Belum terverifikasi |
 | Aturan data pribadi negara lain | Berlaku bila ada pengguna di sana | Belum terverifikasi |
 

@@ -5,7 +5,7 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | Kode | Keadaan | Catatan |
 | --- | --- | --- |
 | A1 | Lulus sebagian | Kode email lulus. Google belum dicoba karena butuh kunci dari Google |
-| A2 | Lulus sebagian | Batas usia lulus. Akun remaja belum dibuat |
+| A2 | Lulus | Usia 13 sampai 17 diarahkan ke akun remaja |
 | A3, O1 | Lulus | Tamu, anggota, relawan, moderator, dan admin diuji |
 | B1, B13, B19, B20 | Lulus | |
 | B21 | Lulus | Kerabat lain mengirim usulan (B5) |
@@ -35,20 +35,24 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | M1, M7 | Lulus | |
 | M16, M17, M21, M23 | Lulus | |
 | M27 | Menunggu | Video belum dipasang karena belum disetujui |
-| O8 | Lulus sebagian | Tampil di aplikasi dan email. Notifikasi HP belum |
+| O8 | Lulus | Aplikasi, email, dan notifikasi HP. Pengiriman ke HP sungguhan belum dicoba |
 | A10, G7 | Lulus | Foto disusun ulang tanpa data lokasi. Foto cerita tayang bersama ceritanya |
 | B9, B10, C4 | Lulus | Cari kerabat terdaftar, saran catatan ganda, gabung, dan pisahkan lagi. Belum dicoba dengan data keluarga sungguhan |
 | E10 | Lulus | Berlaku di peta, pencarian kota, dan kenalan |
 | F1, F2, F3, F5, F7 | Lulus | |
-| F4 | Lulus sebagian | Setelah diterima yang terbuka baru kontak, karena chat belum ada |
+| F4 | Lulus | Kontak dan chat terbuka setelah diterima |
 | M4, M22 | Lulus sebagian | Tulisan dan marga galaksi diatur admin di Ruang petugas. Kalimat halaman lain masih di kode |
-| D2, D3, D4, D7, E1 sampai E8, E11, E16, E17, E18, E20, E21, E22 | Lulus | Dibuat dan diuji, tetapi dimatikan. Admin menyalakannya di Ruang petugas setelah uji keamanan dari luar dan pemeriksaan hukum. Karena chat belum ada, yang terbuka setelah saling setuju adalah kontak |
-| D6, E25 | Lulus sebagian | Pernikahan dengan orang yang tercatat wafat tidak dihitung lagi, dan foto buram dari server. Akta kematian dan rencana bertemu belum |
+| D2, D3, D4, D7, E1 sampai E8, E11, E16, E17, E18, E20, E21, E22 | Lulus | Dibuat dan diuji, tetapi dimatikan. Admin menyalakannya di Ruang petugas setelah uji keamanan dari luar dan pemeriksaan hukum. Setelah saling setuju, yang terbuka chat dan adalah kontak |
+| D6, E25 | Lulus sebagian | Pernikahan dengan orang yang tercatat wafat tidak dihitung lagi, dan foto buram dari server. Rencana bertemu belum |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O4 | Lulus sebagian | Cadangan harian disimpan 14 hari di server yang sama, dan pemulihannya sudah dilatih di komputer uji. Salinan di luar server belum ada, jadi data hilang bisa sampai satu hari |
 | O5 | Belum diuji | |
 | O6 | Lulus | Uji, build, dan pemasangan Docker berjalan di setiap perubahan |
 | O9 | Lulus | |
+| A4, M6 | Lulus | Enam bahasa di halaman, surat, dan notifikasi, tanpa memuat ulang. Ruang petugas baru Indonesia dan Inggris. Terjemahannya belum diperiksa penutur asli |
+| A6, A7, A8, A9 | Lulus | Dibuat dan diuji, tetapi dimatikan sampai penilaian risiko dan pemeriksaan hukum selesai |
+| D5 | Lulus | Tanpa akta. Dua kerabat menjawab setelah 30 hari |
+| K1 sampai K9 | Lulus | Dicoba dengan dua orang dan tiga perangkat di peramban sungguhan. Belum diperiksa ahli keamanan dari luar |
 
-Belum dibuat di server: enam bahasa, chat terenkripsi, akun remaja, cerai lewat akta (D5), pernikahan lebih dari satu (D8, E12 sampai E15), ejaan marga, jaring di alamat marga, notifikasi HP, dan cadangan di luar server.
+Belum dibuat di server: pernikahan lebih dari satu (D8, E12 sampai E15), ejaan marga (G2), jaring di alamat marga, rencana bertemu (E25), dan cadangan di luar server.
