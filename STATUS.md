@@ -42,7 +42,7 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | F1, F2, F3, F5, F7 | Lulus | |
 | F4 | Lulus | Kontak dan chat terbuka setelah diterima |
 | M4, M22 | Lulus sebagian | Tulisan dan marga galaksi diatur admin di Ruang petugas. Kalimat halaman lain masih di kode |
-| D2, D3, D4, D7, E1 sampai E8, E11, E16, E17, E18, E20, E21, E22 | Lulus | Dibuat dan diuji, tetapi dimatikan. Admin menyalakannya di Ruang petugas setelah uji keamanan dari luar dan pemeriksaan hukum. Setelah saling setuju, yang terbuka chat dan adalah kontak |
+| D2, D3, D4, D7, E1 sampai E8, E11, E16, E17, E18, E20, E21, E22 | Lulus | Dibuat dan diuji, tetapi dimatikan. Admin menyalakannya di Ruang petugas setelah uji keamanan dari luar dan pemeriksaan hukum. Setelah saling setuju, yang terbuka kontak dan chat |
 | D6, E25 | Lulus sebagian | Pernikahan dengan orang yang tercatat wafat tidak dihitung lagi, dan foto buram dari server. Rencana bertemu belum |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
