@@ -30,7 +30,7 @@ export const Rumpun = (S, fam, up, akar = 'me') => {
     const all = blk(), at = []; S.kids(id).forEach((k) => { if (used.has(k)) return; const c = down(k, row + 1), dx = at.length ? Math.max(right(all, c), at[at.length - 1] + 1) : 0; join(all, c, dx); at.push(dx); });
     if (at.length) join(b, all, (mt.length ? 0.5 : 0) - (at[0] + at[at.length - 1]) / 2); return b; };
   const rise = (id, row, side, more, co) => { const b = id === akar ? down(id, row) : blk(), at = [0]; if (id !== akar) { put(b, id, 0, row); S.mates(id).filter((k) => k !== co && S.has(k) && !used.has(k)).forEach((k, i) => put(b, k, (side === 'L' ? -1 : 1) * (i + 1), row)); }
-    if (more > 0) S.sibs(id).forEach((k) => { if (used.has(k)) return; const c = down(k, row), dx = side === 'L' ? left(b, c) : right(b, c); join(b, c, dx); at.push(dx); });
+    if (more > 0) (side === 'L' ? S.sibs(id).reverse() : S.sibs(id)).forEach((k) => { if (used.has(k)) return; const c = down(k, row), dx = side === 'L' ? left(b, c) : right(b, c); join(b, c, dx); at.push(dx); });
     const [fa, mo] = ((fam[id] && fam[id].p) || []).map((k) => (k && fam[k] && !used.has(k) ? k : '')), mid = (Math.min(...at) + Math.max(...at)) / 2; if (more < 1) return b;
     let fx = null; const G = blk(); join(G, b, 0);
     if (fa) { const c = rise(fa, row - 1, 'L', more - 1, mo); fx = Math.min(left(G, c), mo ? mid - 0.5 : mid); join(b, c, fx); }

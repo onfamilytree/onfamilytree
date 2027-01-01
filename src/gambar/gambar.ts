@@ -38,11 +38,12 @@ export function gambar(S: S, fam: Keluarga, pairs: string[][], naik: number, aka
 }
 export function kalimatJalur(S: S, fam: Keluarga, J: NonNullable<ReturnType<S['jauh']>>) {
   const n = J.a + J.b, laki = [J.path[J.a - 1], J.path[J.a + 1]].every((x) => x && fam[x]?.g === 'L'), awal = J.a === 3 && J.b === 3 ? (laki ? 'Kakek kalian bersaudara. ' : 'Kakek nenek kalian bersaudara. ') : J.a === 4 && J.b === 4 ? 'Buyut kalian bersaudara. ' : '';
-  return { rantai: J.path.filter(S.has).map((k) => (k === 'me' ? 'Kamu' : fam[k].n)), kalimat: `${awal}Jaraknya ${n} langkah${S.has(J.via) && fam[J.via].n !== BELUM ? ' lewat ' + fam[J.via].n : ''}.` };
+  return { rantai: J.path.filter(S.has).map((k) => (k === 'me' ? 'Kamu' : fam[k].n)), kalimat: `${awal}Jaraknya ${n} langkah${J.a && J.b && S.has(J.via) && fam[J.via].n !== BELUM ? ' lewat ' + fam[J.via].n : ''}.` };
 }
 export const tertinggi = (S: S, id: string, n = 0): number => Math.max(n, ...S.par(id).map((x) => tertinggi(S, x, S.has(x) ? n + 1 : n)));
-/** B12: nomor generasi dihitung dari leluhur yang nomornya diisi, jadi mengubah nomornya menggeser semua keturunannya. */
+/** B12: nomor generasi dihitung dari orang yang nomornya diisi, misalnya dari batu nisan, ke keturunannya dan ke garis ayah di atasnya. */
 export function nomorGenerasi(fam: Keluarga): Record<string, number> {
-  const hasil: Record<string, number> = {}, jalan = (id: string, lihat: Set<string>): number => { const o = fam[id]; if (!o || lihat.has(id)) return 0; if (o.gen) return o.gen; if (hasil[id]) return hasil[id]; lihat.add(id); const n = o.p.filter(Boolean).map((x) => jalan(x, lihat)).find((x) => x > 0) ?? 0; return n ? n + 1 : 0; };
+  const hasil: Record<string, number> = {}, atas: Record<string, number> = {}, jalan = (id: string, lihat: Set<string>): number => { const o = fam[id]; if (!o || lihat.has(id)) return 0; if (o.gen ?? atas[id]) return (o.gen ?? atas[id])!; if (hasil[id]) return hasil[id]; lihat.add(id); const n = o.p.filter(Boolean).map((x) => jalan(x, lihat)).find((x) => x > 0) ?? 0; return n ? n + 1 : 0; };
+  for (const id of Object.keys(fam)) { let n = jalan(id, new Set()), x = id; while (n > 1 && (x = fam[x].p[0]) && fam[x] && !fam[x].gen && !atas[x] && !jalan(x, new Set())) atas[x] = --n; }
   for (const id of Object.keys(fam)) { const n = jalan(id, new Set()); if (n) hasil[id] = n; } return hasil;
 }

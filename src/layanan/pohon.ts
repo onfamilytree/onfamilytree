@@ -132,7 +132,7 @@ export async function ubah(p: Pelaku, id: string, versi: number, d: Ubahan, tind
 export async function pohon(k: Klien, p: Pelaku, pusat: string, naik: number) {
   await ambil(k, p, pusat);
   const r = await k.query(`with g as (select id from sekeluarga($1, $2) union select n.b from pernikahan n join sekeluarga($1, $2) s on s.id = n.a union select n.a from pernikahan n join sekeluarga($1, $2) s on s.id = n.b)
-    select ${KOLOM}, tersembunyi(id, $3) tutup, (select f.id from foto f where f.orang=orang.id) foto, id in (select keluarga_dekat($3)) dekat, array(select h.ortu from hubungan_anak h where h.anak = orang.id) ortu from orang where id in (select id from g)`, [pusat, naik, p.orang]);
+    select ${KOLOM}, tersembunyi(id, $3) tutup, (select f.id from foto f where f.orang=orang.id) foto, id in (select keluarga_dekat($3)) dekat, array(select h.ortu from hubungan_anak h where h.anak = orang.id) ortu from orang where id in (select id from g) order by lahir_tahun nulls last, dibuat, id`, [pusat, naik, p.orang]);
   const orang: (Simpul & { ortu: string[] })[] = [], ada = new Set<string>();
   for (const o of r.rows) { const s = saring(o, p, o.ortu, o.dekat); if (s) { orang.push({ ...s, ortu: o.ortu }); ada.add(s.id); } }
   for (const o of orang) o.ortu = o.ortu.filter((x) => ada.has(x));

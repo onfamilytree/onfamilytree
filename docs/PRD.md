@@ -139,7 +139,7 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | B9 | Deteksi orang ganda | Dua orang dengan minimal 2 kecocokan dari tahun lahir, nama pasangan, dan nama anak memunculkan saran “Mungkin orang yang sama”, walau namanya beda bahasa. Sistem tidak pernah menggabungkan sendiri | Wajib |
 | B10 | Gabung dua pohon | Hanya terjadi setelah dua anggota terverifikasi dari tiap cabang setuju. Semua nama tetap tersimpan. Bisa dipisahkan lagi kapan saja tanpa data yang hilang | Wajib |
 | B11 | Tampilan pohon | Pohon 500 orang terbuka dalam 3 detik di HP menengah dengan jaringan 4G | Wajib |
-| B12 | Nomor generasi | Mengubah nomor leluhur pertama menggeser semua keturunannya dengan benar | Wajib |
+| B12 | Nomor generasi | Mengubah nomor leluhur pertama menggeser semua keturunannya dengan benar. Satu nomor dari batu nisan atau buku juga mengisi garis ayah di atasnya dan cabang saudaranya. Saudara kandung tampil dari kiri ke kanan menurut tahun lahir | Wajib |
 | B13 | Tolak data mustahil | Anak lahir sebelum orang tua, atau orang menjadi leluhur dirinya sendiri, tidak bisa disimpan | Wajib |
 | B14 | Riwayat perubahan | Setiap perubahan mencatat siapa, kapan, isi lama dan baru, dan bisa dikembalikan | Wajib |
 | B15 | Impor file silsilah GEDCOM | File contoh 200 orang masuk tanpa hubungan yang hilang | Nanti |
