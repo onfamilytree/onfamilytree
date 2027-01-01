@@ -1,17 +1,15 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { arah, BAHASA, kata, kataServer, LOKAL, ZONA_INDONESIA, type Bahasa, type Kamus } from '../src/bahasa';
+import { arah, BAHASA, kata, kataServer, LOKAL, pilihBahasa, type Bahasa, type Kamus } from '../src/bahasa';
 type Isi = { kode: Bahasa; kamus: Kamus; ganti: (b: Bahasa) => Promise<void> };
 const Konteks = createContext<Isi>({ kode: 'id', kamus: {}, ganti: async () => {} });
 export function PenyediaBahasa({ kode: k0, kamus: d0, children }: { kode: Bahasa; kamus: Kamus; children: ReactNode }) {
   const [x, setX] = useState({ kode: k0, kamus: d0 });
-  const ganti = useCallback(async (b: Bahasa) => {
-    const kamus = b === 'id' ? {} : await (await fetch('/kamus/' + b)).json();
-    const induk = /(^|\.)onfamilytree\.com$/.test(location.hostname) ? '; domain=.onfamilytree.com; secure' : ''; document.cookie = `bahasa=${b}; path=/; max-age=31536000; samesite=lax${induk}`; // M24: ikut ke alamat marga
-    document.documentElement.lang = b; document.documentElement.dir = arah(b); setX({ kode: b, kamus });
-  }, []);
-  // Alamat marga disajikan tanpa kuki, jadi pilihan bahasa dibaca lagi di perambannya
-  useEffect(() => { const b = /(?:^|; )bahasa=(\w\w)/.exec(document.cookie)?.[1]; const mau = b ?? (ZONA_INDONESIA.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'id' : k0); if (mau !== k0 && BAHASA.some(([k]) => k === mau)) void ganti(mau as Bahasa).catch(() => {}); }, []); // eslint-disable-line
+  const simpan = (n: string, v: string) => { const induk = /(^|\.)onfamilytree\.com$/.test(location.hostname) ? '; domain=.onfamilytree.com; secure' : ''; document.cookie = `${n}=${v}; path=/; max-age=31536000; samesite=lax${induk}`; }; // M24: ikut ke alamat marga
+  const pakai = useCallback(async (b: Bahasa) => { const kamus = b === 'id' ? {} : await (await fetch('/kamus/' + b)).json(); document.documentElement.lang = b; document.documentElement.dir = arah(b); setX({ kode: b, kamus }); }, []);
+  const ganti = useCallback(async (b: Bahasa) => { await pakai(b); simpan('bahasa', b); }, [pakai]); // hanya pilihan sendiri yang disimpan
+  // Zona waktu dibaca ulang setiap kunjungan, jadi orang yang pindah negara mendapat bahasa yang baru. Alamat marga disajikan tanpa kuki, jadi dihitung lagi di sini.
+  useEffect(() => { const zona = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '', mau = pilihBahasa(/(?:^|; )bahasa=(\w\w)/.exec(document.cookie)?.[1], (navigator.languages ?? [navigator.language]).join(','), zona); if (zona) simpan('zona', encodeURIComponent(zona)); if (mau !== k0) void pakai(mau).catch(() => {}); }, []); // eslint-disable-line
   return <Konteks.Provider value={{ ...x, ganti }}>{children}</Konteks.Provider>;
 }
 export type T = { (s: string, ...isi: unknown[]): string; s: (s: string) => string; tgl: (x: string | Date, o?: Intl.DateTimeFormatOptions) => string; kode: Bahasa };
