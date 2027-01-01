@@ -45,7 +45,7 @@ export async function hapusAkun(p: Pelaku, panggilan?: string) {
     for (const m of marga) await segarkan(k, m.slug);
     if (!tetap) await k.query('update orang set jk=null where id=$1', [p.orang]);
     await k.query('update riwayat set akun_id=null where akun_id=$1', [p.akun]);
-    if (email) { await k.query('delete from surat where ke=$1', [email]); await k.query('delete from verification where identifier like $1', ['%' + email.replace(/[\\%_]/g, '\\$&')]); }
+    if (email) { await k.query('delete from izin_masuk where email=lower($1)', [email]); await k.query('delete from surat where ke=$1', [email]); await k.query('delete from verification where identifier like $1', ['%' + email.replace(/[\\%_]/g, '\\$&')]); }
     await k.query("insert into daftar_hapus (jenis, nomor) values ('akun',$1) on conflict do nothing", [p.akun]);
     await k.query('delete from "user" where id=$1', [p.akun]);
     return { terhapus: true, panggilanTetapAda: tetap };
@@ -75,6 +75,7 @@ export async function tugasHarian() {
   await perbaruiAngkaPublik();
   await segarkanSemua();
   await jalankanPulih();
+  await kolamApp().query("delete from izin_masuk where dibuat < now() - interval '30 days'");
   return transaksi(async (k) => {
     const lewat = await k.query("select id from orang where izin='diundang' and diundang_pada < now() - interval '365 days' for update");
     for (const o of lewat.rows) await kosongkan(k, o.id, 'lewat');

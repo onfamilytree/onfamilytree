@@ -16,7 +16,7 @@ Many families once kept written records. Then the children moved away, the books
 - **Matchmaking with two checks.** Whether you are related, and whether the person is married.
 - **End-to-end encrypted chat**, teen accounts that need a parent's approval, phone notifications, and six languages.
 
-The site is in a closed trial, so sign-up is limited to invited email addresses.
+Anyone can sign up at [onfamilytree.com](https://onfamilytree.com).
 
 ## Run it locally
 

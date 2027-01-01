@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Memasang atau memperbarui OnFamilyTree di VPS Ubuntu yang sudah berisi Docker. Jalankan sebagai root.
 #   vps.sh                      pasang atau perbarui
-#   vps.sh izinkan a@b.c ...    menambah email yang boleh masuk selama masa uji
+#   vps.sh buka                 membuka pendaftaran untuk semua orang
+#   vps.sh tutup                hanya email yang diizinkan dan pembawa tautan undangan yang bisa mendaftar
+#   vps.sh izinkan a@b.c ...    menambah email yang boleh masuk selama ditutup
 #   vps.sh email halo@b.c       menyambungkan kotak surat Hostinger, kata sandinya ditanyakan dan tidak terlihat
 #   vps.sh otomatis             server memeriksa cabang `rilis` setiap 5 menit dan memasangnya sendiri
 #   vps.sh otomatis mati        menghentikannya
@@ -12,6 +14,10 @@ main() {
   local arah=/opt/onfamilytree sumber=https://github.com/onfamilytree/onfamilytree.git
   [ "$(id -u)" = 0 ] || { echo "Jalankan sebagai root"; exit 1; }
   docker compose version >/dev/null || { echo "Docker belum terpasang"; exit 1; }
+  if [ "${1:-}" = buka ] || [ "${1:-}" = tutup ]; then
+    cd "$arah"; sed -i '/^TERTUTUP=/d' .env; [ "$1" = buka ] || echo 'TERTUTUP=ya' >> .env
+    docker compose up -d situs; echo "Selesai. Pendaftaran di$1."; return
+  fi
   if [ "${1:-}" = izinkan ]; then
     shift; cd "$arah"; local e lama
     for e in "$@"; do
@@ -84,6 +90,7 @@ main() {
           -e "s|^SANDI_ADMIN=.*|SANDI_ADMIN=$(openssl rand -hex 24)|" \
           -e "s|^SANDI_APP=.*|SANDI_APP=$(openssl rand -hex 24)|" \
           -e "s|^SANDI_PUBLIK=.*|SANDI_PUBLIK=$(openssl rand -hex 24)|" \
+          -e "s|^TERTUTUP=.*|TERTUTUP=ya|" \
           -e "s|^EMAIL_UJI=.*|EMAIL_UJI=tertutup@onfamilytree.invalid|" .env.example > .env )
   fi
   # RAM 4 GB kadang kurang saat membangun

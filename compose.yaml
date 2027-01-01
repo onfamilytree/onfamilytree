@@ -7,7 +7,7 @@ x-app: &app
     BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?isi di .env}
     DATABASE_URL: postgres://oft_app:${SANDI_APP:?isi di .env}@db:5432/oft
     DATABASE_PUBLIK_URL: postgres://oft_publik:${SANDI_PUBLIK:?isi di .env}@db:5432/oft
-    EMAIL_UJI: ${EMAIL_UJI:-}
+    EMAIL_UJI: ${TERTUTUP:+${EMAIL_UJI:-}} # pendaftaran terbuka untuk umum, kecuali TERTUTUP diisi
     GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
 services:

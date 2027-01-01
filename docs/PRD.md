@@ -11,7 +11,7 @@ OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya dia
 | Pemakai pertama | Satu keluarga uji, lalu 5 marga pertama |
 | Kode | Terbuka, lisensi AGPL-3.0, di github.com/onfamilytree/onfamilytree |
 | Biaya | Paling banyak Rp1 juta per bulan sampai ada keputusan lain |
-| Keadaan | Masa uji. Pohon, undangan, pengakuan, halaman marga, cerita leluhur, saudara jauh, chat, notifikasi HP, dan enam bahasa sudah dibuat. Jodoh dan akun remaja sudah dibuat tetapi dimatikan sampai pemeriksaan hukum selesai |
+| Keadaan | Terbuka untuk umum sejak 1 Januari 2027. Pohon, undangan, pengakuan, halaman marga, cerita leluhur, saudara jauh, chat, notifikasi HP, dan enam bahasa sudah dibuat. Jodoh dan akun remaja juga sudah dinyalakan |
 
 ## Keputusan yang berlaku
 
@@ -352,6 +352,7 @@ Belum dikerjakan sampai fungsi Wajib selesai.
 | M26 | Contoh marga dari Indonesia | Halaman depan menampilkan contoh marga dari berbagai suku. Sebagian besar dari Indonesia, dan Tionghoa mendapat porsi yang wajar. Daftarnya diperiksa orang dari tiap suku sebelum pendaftaran umum | Wajib |
 | M28 | Jumlah kerabat | Halaman depan menampilkan jumlah kerabat tercatat dan terverifikasi setelah ada 100 yang tercatat, dibulatkan ke bawah ke kelipatan 5 | Wajib |
 | M29 | Hitungan pengunjung | Halaman petugas milik admin menampilkan pengunjung dan halaman dibuka per hari untuk 7, 30, atau 90 hari, lalu negara, kota, asal kunjungan, halaman, marga, perangkat, dan bahasa, serta jumlah video diputar dan akun baru. Satu orang dihitung sekali per hari. Alamat internet tidak disimpan, tidak ada kuki, dan tidak ada data yang dikirim ke pihak lain. Kunjungan admin dan robot tidak dihitung. Peran lain tidak bisa membukanya. Tautan dengan tanda `/?dari=whatsapp` tercatat sebagai WhatsApp | Diinginkan |
+| M30 | Masuk lewat undangan saat pendaftaran ditutup | Saat admin menutup pendaftaran, orang yang membuka tautan undangan atau ajakan yang sah dari pemilik akun bisa mendaftar dengan email apa pun. Tanpa tautan, emailnya harus didaftarkan dulu. Satu akun bisa membawa paling banyak 30 orang per hari. Tautan dari akun yang dibekukan tidak berlaku | Wajib |
 | M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan suara dan teks sesuai bahasa yang dipilih. Baru dipasang setelah pemilik proyek menyetujuinya. Fitur yang belum ada disebut masih dikerjakan | Wajib |
 
 ### N. Paket budaya
