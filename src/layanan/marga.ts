@@ -57,7 +57,8 @@ export async function margaku(k: Klien, p: Pelaku) {
   const r = (await k.query(`select m.slug, m.nama, exists (select 1 from marga_ikut i where i.slug = m.slug and i.orang = $1) ikut from marga m where m.slug = $2 or exists (select 1 from marga_ikut i where i.slug = m.slug and (i.orang = $1 or i.orang in (select kerabat_dekat($1)))) order by m.slug = $2 desc, m.nama`, [p.orang, slug])).rows;
   const isi = []; for (const m of r) isi.push({ ...m, ...(await publik(k, m.slug)), alamat: alamatMarga(m.slug), sendiri: m.slug === slug });
   if (slug && alamatSah(slug) && !r.some((m) => m.slug === slug)) isi.unshift({ slug, nama: o.marga, ikut: false, peminta: 0, terkumpul: 0, dibuka: null, alamat: alamatMarga(slug), sendiri: true });
-  return { marga: o.marga as string | null, daftar: isi.map((m) => ({ ...m, tahap: tahapMarga(m), tautan: `${SITUS()}/marga/${m.slug}` })) };
+  const daftar = []; for (const m of isi) daftar.push({ ...m, tahap: tahapMarga(m), tautan: (await tautanMarga(k, m.slug)).tautan });
+  return { marga: o.marga as string | null, daftar };
 }
 export async function ikutMarga(p: Pelaku, nama: string) {
   const slug = slugMarga(nama), rapi = nama.trim().replace(/\s+/g, ' ');
@@ -75,6 +76,15 @@ export async function ikutMarga(p: Pelaku, nama: string) {
 export async function keluarMarga(p: Pelaku, slug: string) {
   return transaksi(async (k) => { await k.query('delete from marga_ikut where slug = $1 and orang = $2', [slug, p.orang]); await segarkan(k, slug); return { selesai: true }; });
 }
+const JATAH = (diminta: boolean) => (diminta ? 45 : 25);
+const jatahTerpakai = async (k: Klien) => (await k.query("select count(*)::int n from alamat_aktif where waktu > now() - interval '7 days'")).rows[0].n as number;
+/** Tautan untuk dibagikan. Alamat marga sendiri kalau bisa dibuka, dan halaman di situs utama kalau jatah sertifikat minggu ini habis. */
+export async function tautanMarga(k: Klien, slug: string): Promise<{ tautan: string; aktif: boolean }> {
+  const aktif = !!(await k.query('select 1 from alamat_aktif where slug = $1', [slug])).rowCount;
+  if (aktif) return { tautan: alamatMarga(slug), aktif };
+  const diminta = !!(await k.query('select 1 from marga where slug = $1', [slug])).rowCount, bisa = alamatSah(slug) && (diminta || MARGA_UMUM.has(slug)) && (await jatahTerpakai(k)) < JATAH(diminta);
+  return { tautan: bisa ? alamatMarga(slug) : `${SITUS()}/marga/${slug}`, aktif };
+}
 /** Ditanyakan Caddy sebelum memasang sertifikat. Penerbit sertifikat membatasi 50 alamat baru per minggu, jadi sebagian jatah disimpan untuk marga yang benar-benar diminta. */
 export async function bolehBeralamat(domain: string): Promise<boolean> {
   const inti = new URL(SITUS()).hostname; if (!domain.endsWith('.' + inti)) return false;
@@ -84,8 +94,7 @@ export async function bolehBeralamat(domain: string): Promise<boolean> {
     if ((await k.query('select 1 from alamat_aktif where slug = $1', [slug])).rowCount) return true;
     const diminta = !!(await k.query('select 1 from marga where slug = $1', [slug])).rowCount;
     if (!diminta && !MARGA_UMUM.has(slug)) return false;
-    const n = (await k.query("select count(*)::int n from alamat_aktif where waktu > now() - interval '7 days'")).rows[0].n;
-    if (n >= (diminta ? 45 : 25)) return false;
+    if ((await jatahTerpakai(k)) >= JATAH(diminta)) return false;
     await k.query('insert into alamat_aktif (slug) values ($1)', [slug]); return true;
   });
 }
