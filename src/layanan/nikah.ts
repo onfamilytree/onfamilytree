@@ -12,7 +12,7 @@ export const rapikan = (k: string) => k.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const tulis = (k: string) => k.slice(0, 4) + '-' + k.slice(4);
 
 async function pemilik(k: Klien, kode: string, pencari: string) {
-  const r = await k.query("select o.id, o.nama, o.lahir_tahun, o.kota, a.kode, array(select x.nama from hubungan_anak h join orang x on x.id=h.ortu where h.anak=o.id and x.nama is not null and (x.wafat or x.izin='setuju') order by x.jk) ortu from akun a join orang o on o.akun_id=a.id where a.kode=$1 and a.dibekukan is null and not a.remaja and not o.wafat and not tersembunyi(o.id, $2)", [rapikan(kode), pencari]);
+  const r = await k.query("select o.id, o.nama, o.jk, o.lahir_tahun, o.kota, a.kode, array(select x.nama from hubungan_anak h join orang x on x.id=h.ortu where h.anak=o.id and x.nama is not null and (x.wafat or x.izin='setuju') order by x.jk) ortu from akun a join orang o on o.akun_id=a.id where a.kode=$1 and a.dibekukan is null and not a.remaja and not o.wafat and not tersembunyi(o.id, $2)", [rapikan(kode), pencari]);
   if (!r.rowCount) throw new Galat(404, 'KODE', 'Kode ini tidak ditemukan. Periksa lagi hurufnya.');
   return r.rows[0];
 }
@@ -20,7 +20,7 @@ async function pemilik(k: Klien, kode: string, pencari: string) {
 export async function cariKode(p: Pelaku, kode: string) {
   const k = kolamApp();
   await jaga(k, 'cari:' + p.akun, 20, 60, 'Terlalu banyak percobaan. Coba lagi dalam satu jam.');
-  const o = await pemilik(k, kode, p.orang); return { nama: o.nama, lahirTahun: o.lahir_tahun, kota: o.kota, orangTua: o.ortu, kode: tulis(o.kode) };
+  const o = await pemilik(k, kode, p.orang); return { nama: o.nama, jk: o.jk, lahirTahun: o.lahir_tahun, kota: o.kota, orangTua: o.ortu, kode: tulis(o.kode) };
 }
 const menikah = async (k: Klien, id: string) => !!(await k.query("select 1 from pernikahan where status='aktif' and (a=$1 or b=$1)", [id])).rowCount;
 const pria = async (k: Klien, id: string) => !!(await k.query("select 1 from orang where id=$1 and jk='L'", [id])).rowCount;
