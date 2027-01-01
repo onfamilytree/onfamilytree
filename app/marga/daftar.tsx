@@ -11,6 +11,6 @@ export default function DaftarMarga({ buka, ubahan }: { buka: MargaTampil[]; uba
   return <Bingkai kini="/marga"><div className="page"><h1>{t('Semua marga')}</h1><input type="search" className="field find" style={{ maxWidth: 420, marginTop: 22, border: '1px solid #6B7494', flex: 'none' }} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Cari marga')} placeholder={t('Cari marga')} autoComplete="off" />
     <label style={{ display: 'block', maxWidth: 420, marginTop: 14 }}><span className="mut sm">{t('Suku atau negara')}</span><select className="field" value={suku} onChange={(e) => setSuku(e.target.value)}><option value="">{t('Semua')}</option>{asal.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select></label>
     {!!on.length && <section className="sec"><h2>{t('Sudah terbuka')}</h2>{daftar(on, true)}</section>}
-    {!!belum.length && <section className="sec"><h2>{t('Belum dimulai')}</h2><p className="mut">{t('Nama contoh. Halamannya terbuka setelah 5 orang dari satu keluarga ikut.')}</p>{daftar(belum, false)}</section>}
+    {!!belum.length && <section className="sec"><h2>{t('Belum dimulai')}</h2>{daftar(belum, false)}</section>}
     <section className="sec read"><h2>{t('Margamu belum ada?')}</h2><p style={{ marginTop: 12 }}><a className="btn gold" href={'/?marga=' + (alamatSah(s) && !kena.length ? s : '')}>{t('Ajukan marga baru')}</a></p></section></div></Bingkai>;
 }
