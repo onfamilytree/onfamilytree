@@ -30,7 +30,15 @@ main() {
     local kotak="${2:-}" sandi aman
     [[ "$kotak" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Tulis alamatnya, misalnya: vps.sh email halo@onfamilytree.com"; exit 1; }
     cd "$arah"
-    read -rsp "Kata sandi $kotak (tidak akan terlihat), lalu Enter: " sandi; echo
+    # Tiap huruf tampil sebagai bintang, supaya kelihatan bahwa ketikannya masuk
+    local h; sandi=''
+    printf 'Ketik kata sandi %s, lalu Enter (tampil sebagai bintang): ' "$kotak"
+    while IFS= read -rsn1 h && [ -n "$h" ]; do
+      case "$h" in
+        $'\177'|$'\b') if [ -n "$sandi" ]; then sandi="${sandi%?}"; printf '\b \b'; fi ;;
+        *) sandi+="$h"; printf '*' ;;
+      esac
+    done; echo
     [ -n "$sandi" ] || { echo "Kata sandi kosong, tidak ada yang diubah."; exit 1; }
     # Dikodekan untuk alamat SMTP: hanya huruf, angka, dan %XX yang tersisa
     aman=$(printf %s "$sandi" | od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g'); unset sandi
