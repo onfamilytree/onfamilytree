@@ -1503,5 +1503,16 @@
 "tidak": ["no", "否", "nein", "いいえ", "لا"],
 "kosong": ["empty", "空白", "leer", "空欄", "فارغ"],
 "mengubah {0}": ["changed {0}", "修改了{0}", "hat geändert: {0}", "{0}を変更", "عدّل {0}"],
-"{0} menjadi {1}": ["{0} to {1}", "{0}改为{1}", "{0} zu {1}", "{0}を{1}に", "{0} إلى {1}"]
+"{0} menjadi {1}": ["{0} to {1}", "{0}改为{1}", "{0} zu {1}", "{0}を{1}に", "{0} إلى {1}"],
+"Per generasi": ["By generation", "按辈分", "Nach Generation", "世代ごと", "حسب الجيل"],
+"Bagan": ["Chart", "图表", "Diagramm", "図", "مخطط"],
+"{0} orang di pohon": ["{0} people in the tree", "家谱中有 {0} 人", "{0} Personen im Stammbaum", "家系図に{0}人", "{0} شخصًا في الشجرة"],
+"Pilih satu nama untuk melihat datanya atau menambah keluarganya.": ["Choose a name to see its details or add family.", "选择一个名字，查看资料或添加家人。", "Wähle einen Namen, um Angaben zu sehen oder Familie hinzuzufügen.", "名前を選ぶと、情報を見たり家族を追加したりできます。", "اختر اسمًا لرؤية بياناته أو إضافة عائلته."],
+"{0} tersimpan. Isi nama berikutnya.": ["{0} saved. Enter the next name.", "{0} 已保存。请填写下一个名字。", "{0} gespeichert. Gib den nächsten Namen ein.", "{0}さんを保存しました。次の名前を入力してください。", "حُفظ {0}. اكتب الاسم التالي."],
+"Simpan dan tambah lagi": ["Save and add another", "保存并继续添加", "Speichern und weitere hinzufügen", "保存して続けて追加", "احفظ وأضف آخر"],
+"Tutup leluhur jauh": ["Hide distant ancestors", "收起远祖", "Ferne Vorfahren ausblenden", "遠い先祖を閉じる", "إخفاء الأجداد البعيدين"],
+"Buka {0} generasi di atasnya": ["Show {0} generations above", "展开上面 {0} 代", "{0} Generationen darüber zeigen", "上の{0}世代を開く", "إظهار {0} أجيال أعلى"],
+"Buka garis {0}": ["Show the line of {0}", "展开 {0} 的家系", "Linie von {0} zeigen", "{0}さんの家系を開く", "إظهار نسب {0}"],
+"Tutup cabang {0}": ["Close the branch of {0}", "收起 {0} 的分支", "Zweig von {0} schließen", "{0}さんの枝を閉じる", "إغلاق فرع {0}"],
+"Buka cabang {0}, {1} orang": ["Open the branch of {0}, {1} people", "展开 {0} 的分支，共 {1} 人", "Zweig von {0} öffnen, {1} Personen", "{0}さんの枝を開く、{1}人", "فتح فرع {0}، {1} أشخاص"]
 }
