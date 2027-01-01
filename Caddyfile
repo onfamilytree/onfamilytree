@@ -23,7 +23,7 @@ www.onfamilytree.com {
 	encode zstd gzip
 	@halaman path /
 	@cerita path /cerita/*
-	@berkas path /_next/static/* /sampul.jpg /foto/* /kamus/*
+	@berkas path /_next/static/* /sampul.jpg /foto/* /kamus/* /api/publik/hitung
 	handle @halaman {
 		rewrite * /marga/{labels.2}
 		reverse_proxy situs:3000 {

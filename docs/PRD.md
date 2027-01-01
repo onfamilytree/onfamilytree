@@ -1,6 +1,6 @@
 # PRD OnFamilyTree
 
-Versi 1.3, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
+Versi 1.4, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
 
 OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya diakui oleh keluarganya sendiri. Setiap marga bisa punya alamat sendiri, misalnya nasution.onfamilytree.com.
 
@@ -347,6 +347,7 @@ Belum dikerjakan sampai fungsi Wajib selesai.
 | M25 | Sesi hanya di alamat utama | Permintaan ke alamat marga tidak pernah memuat sesi login. Nama seperti admin, api, www, mail, dan masuk ditolak sebagai alamat marga | Wajib |
 | M26 | Contoh marga dari Indonesia | Halaman depan menampilkan contoh marga dari berbagai suku. Sebagian besar dari Indonesia, dan Tionghoa mendapat porsi yang wajar. Daftarnya diperiksa orang dari tiap suku sebelum pendaftaran umum | Wajib |
 | M28 | Jumlah kerabat | Halaman depan menampilkan jumlah kerabat tercatat dan terverifikasi setelah ada 100 yang tercatat, dibulatkan ke bawah ke kelipatan 5 | Wajib |
+| M29 | Hitungan pengunjung | Halaman petugas milik admin menampilkan pengunjung dan halaman dibuka per hari untuk 7, 30, atau 90 hari, lalu negara, kota, asal kunjungan, halaman, marga, perangkat, dan bahasa, serta jumlah video diputar dan akun baru. Satu orang dihitung sekali per hari. Alamat internet tidak disimpan, tidak ada kuki, dan tidak ada data yang dikirim ke pihak lain. Kunjungan admin dan robot tidak dihitung. Peran lain tidak bisa membukanya. Tautan dengan tanda `/?dari=whatsapp` tercatat sebagai WhatsApp | Diinginkan |
 | M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan suara dan teks sesuai bahasa yang dipilih. Baru dipasang setelah pemilik proyek menyetujuinya. Fitur yang belum ada disebut masih dikerjakan | Wajib |
 
 ### N. Paket budaya

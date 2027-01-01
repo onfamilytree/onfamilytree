@@ -25,6 +25,7 @@ import * as K from '../../../src/layanan/remaja.ts';
 import * as O from '../../../src/layanan/dorong.ts';
 import * as Y from '../../../src/layanan/publik.ts';
 import * as R from '../../../src/layanan/privasi.ts';
+import { catatKunjungan, ringkasanKunjungan } from '../../../src/layanan/kunjungan.ts';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -131,6 +132,7 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST cadangan': async (c) => G.mulaiCadangan(await c.pelaku(), (await c.isi(z.object({ kunciPublik: z.string().min(40).max(50) }))).kunciPublik),
   'PATCH cadangan': async (c) => { const p = await c.pelaku(), d = await c.isi(z.object({ versi: z.number().int(), isi: z.object({ rooms: z.record(z.string(), z.object({ sessions: z.record(z.string(), OBJEK) })) }) })); return G.simpanCadangan(p, d.versi, d.isi); },
   'GET cadangan': async (c) => G.ambilCadangan(kolamApp(), await c.pelaku()),
+  'GET pengunjung': async (c) => ringkasanKunjungan(kolamApp(), await c.pelaku(), z.coerce.number().int().min(1).max(365).parse(c.url.searchParams.get('hari') ?? 30)),
   'GET pesan': async (c) => Y.daftarPesan(kolamApp(), await c.pelaku()),
   'DELETE pesan/:': async (c, x) => Y.selesaikanPesan(kolamApp(), await c.pelaku(), x),
   'POST bahasa': async (c) => Y.aturBahasa(kolamApp(), await c.pelaku(), (await c.isi(z.object({ bahasa: z.enum(['id', 'en', 'zh', 'de', 'ja', 'ar']) }))).bahasa),
@@ -171,9 +173,19 @@ const berkas = (r: Request) => async () => {
   const f = await r.formData().catch(() => null), b = f?.get('foto'); if (!f || !(b instanceof Blob)) throw new Galat(422, 'BUKAN_FOTO', 'Pilih satu foto dulu.'); if (b.size > F.BATAS_FOTO) throw new Galat(413, 'FOTO_BESAR', 'Fotonya lebih dari 5 MB. Pilih yang lebih kecil.');
   return { foto: Buffer.from(await b.arrayBuffer()), keterangan: String(f.get('keterangan') ?? ''), sumber: String(f.get('sumber') ?? '') };
 };
+/** M29: juga dipanggil dari alamat marga, misalnya nasution.onfamilytree.com. Kunjungan admin tidak dihitung. */
+async function hitungTamu(r: Request) {
+  const situs = new URL(process.env.SITUS_URL ?? 'http://localhost:3000'), asal = r.headers.get('origin') ?? '', sub = asal.startsWith(situs.protocol + '//') && asal.endsWith('.' + situs.host) ? asal.slice(situs.protocol.length + 2, -situs.host.length - 1) : undefined;
+  if (asal !== situs.origin && !sub) throw new Galat(403, 'ASAL', 'Permintaan ditolak.');
+  const d = await isiJson(r)(z.object({ jalur: z.string().max(200), asal: z.string().max(300).optional(), dari: z.string().max(30).optional(), bahasa: z.enum(['id', 'en', 'zh', 'de', 'ja', 'ar']), video: z.boolean().optional() }));
+  const s = sub ? null : await masuk().api.getSession({ headers: r.headers }), peran = s && (await kolamApp().query('select peran from akun where id=$1', [s.user.id])).rows[0]?.peran;
+  if (peran !== 'admin') await catatKunjungan(kolamApp(), d, { ip: r.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '', ua: r.headers.get('user-agent') ?? '', situs: situs.hostname, sub, masuk: !!s });
+  return new Response(null, { status: 204 });
+}
 async function tangani(r: Request): Promise<Response> {
   const url = new URL(r.url), jalur = url.pathname.replace(/^\/api\//, '').replace(/\/$/, '');
   try {
+    if (r.method === 'POST' && jalur === 'publik/hitung') return await hitungTamu(r);
     if (r.method !== 'GET') { const asal = r.headers.get('origin'), situs = new URL(process.env.SITUS_URL ?? 'http://localhost:3000').origin; if (asal !== situs) throw new Galat(403, 'ASAL', 'Permintaan ditolak.'); }
     if (jalur.startsWith('auth/')) return await login(r, jalur);
     if (r.method === 'GET' && jalur === 'publik/angka') return jawab((await kolamPublik().query('select marga, kota, teks from angka_publik order by marga, kota')).rows, 200, { 'cache-control': 'public, max-age=3600' });
