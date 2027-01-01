@@ -181,6 +181,7 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | C15 | Tautan email tidak mengubah data | Membuka semua tautan di email 10 kali tanpa menekan tombol di situs tidak menghasilkan pengakuan atau penolakan | Wajib |
 | C16 | Setiap permintaan menunjukkan orangnya | Semua permintaan di beranda menampilkan foto, nama, dan hubungan. Mengkliknya membuka tahun lahir, kota, siapa yang sudah mengakui, jalur keluarga, dan tautan ke pohon. Selalu ada pilihan “Tidak kenal” untuk permintaan dari kerabat | Wajib |
 | C17 | Ajakan kerabat lewat tautan | Pengguna memilih hubungannya (ayah, ibu, anak, atau saudara kandung), lalu menyalin ajakan atau mengirimnya lewat WhatsApp. Penerima yang belum punya akun mendaftar dulu. Yang sudah punya akun langsung melihat tombol Terima. Setelah itu pengajak memastikan orangnya di Beranda, dan barulah kedua pohon tersambung. Tautan yang jatuh ke orang lain tidak membuka pohon siapa pun | Wajib |
+| C18 | Ajak dan sambungkan sepupu | Pengajak memilih kakek, nenek, atau buyut yang sama, atau “Belum tahu, sambungkan nanti”. Sepupunya memilih orang tua atau kakek neneknya yang bersaudara dengan pihak pengajak. Pengajak memastikan, dan bisa menunjuk kalau orang itu sudah tercatat di pohonnya supaya tidak ganda. Sesudah itu kedua pohon menyatu di leluhur yang sama. Sepupu yang belum tahu leluhurnya tetap tercatat dan bisa disambungkan kapan saja. Orang yang punya akun sendiri tidak dipindahkan oleh orang lain | Wajib |
 
 ### D. Status nikah
 

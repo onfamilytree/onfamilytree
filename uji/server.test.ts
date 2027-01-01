@@ -453,3 +453,29 @@ describe('perbaikan pemeriksaan 1 Januari 2027', () => {
     expect((await kirim('GET', 'aku', a.kuki)).d.anak).toBe(true); expect((await kirim('DELETE', 'akun', a.kuki, {})).s).toBe(200); expect((await admin.query("select 1 from \"user\" where email='anakwali@contoh.test'")).rowCount).toBe(0);
   });
 });
+
+describe('sepupu (C18)', () => {
+  const tambah = async (o: Orang, relasi: string, nama: string, terhadap = o.id, lagi: object = {}) => { const h = await kirim('POST', 'orang', o.kuki, { relasi, terhadap, nama, wafat: true, ...lagi }); expect(h.s, JSON.stringify(h.d)).toBe(200); return h.d.id as string; }, kode = async (o: Orang) => (await kirim('GET', 'aku', o.kuki)).d.kode as string, kotak = async (o: Orang) => (await kirim('GET', 'hubung', o.kuki)).d as Record<string, unknown>[], pohon = async (o: Orang) => (await kirim('GET', 'pohon?naik=6', o.kuki)).d.orang as { id: string; nama: string; ortu: string[] }[];
+  it('tersambung lewat kakek yang sama, dan kakek yang tercatat dua kali menjadi satu', async () => {
+    const a = await orangBaru('Sepupu Satu'), b = await orangBaru('Sepupu Dua'), ayahA = await tambah(a, 'ayah', 'Ayah Satu'), kakek = await tambah(a, 'ayah', 'Kakek Sama', ayahA), ayahB = await tambah(b, 'ayah', 'Ayah Dua'); await tambah(b, 'ayah', 'Kakek Sama', ayahB);
+    expect((await kirim('POST', 'hubung', b.kuki, { kode: await kode(a), hubungan: 'sepupu', garis: ayahA, garisnya: ayahA })).s).toBe(404); // leluhur orang lain tidak bisa dipakai sebagai milik sendiri
+    expect((await kirim('POST', 'hubung', b.kuki, { kode: await kode(a), hubungan: 'sepupu', garis: ayahB, garisnya: ayahA })).s).toBe(200); const m = (await kotak(a))[0]; expect(m).toMatchObject({ hubungan: 'sepupu', garis_ke: ayahA, ada_garis: true, nama_garis: 'Ayah Dua', tingkat: 1 });
+    expect((await kirim('POST', 'hubung/' + m.id, a.kuki, { ya: true })).s).toBe(200); const P = await pohon(a); expect(P.find((x) => x.nama === 'Ayah Dua')!.ortu).toEqual([kakek]); expect(P.filter((x) => x.nama === 'Kakek Sama')).toHaveLength(1); expect(P.some((x) => x.id === b.id)).toBe(true);
+  });
+  it('paman yang sudah tercatat tidak menjadi dua orang', async () => {
+    const a = await orangBaru('Sepupu Tiga'), b = await orangBaru('Sepupu Empat'), ayahA = await tambah(a, 'ayah', 'Ayah Tiga'); await tambah(a, 'ayah', 'Kakek Tiga', ayahA); const paman = await tambah(a, 'saudara', 'Paman Empat', ayahA, { jk: 'L' }), asing = await tambah(a, 'anak', 'Bukan Paman', a.id, { jk: 'L' }), ayahB = await tambah(b, 'ayah', 'Paman Empat');
+    await kirim('POST', 'hubung', b.kuki, { kode: await kode(a), hubungan: 'sepupu', garis: ayahB, garisnya: ayahA }); const id = (await kotak(a))[0].id; expect((await kirim('POST', 'hubung/' + id, a.kuki, { ya: true, sama: asing })).s).toBe(404); expect(await kotak(a)).toHaveLength(1); expect((await kirim('POST', 'hubung/' + id, a.kuki, { ya: true, sama: paman })).s).toBe(200);
+    const P = await pohon(a); expect(P.filter((x) => x.nama === 'Paman Empat').map((x) => x.id)).toEqual([paman]); expect(P.find((x) => x.id === b.id)!.ortu).toEqual([paman]);
+  });
+  it('belum tahu kakeknya: tercatat dulu, lalu disambungkan lewat buyut', async () => {
+    const a = await orangBaru('Sepupu Lima'), b = await orangBaru('Sepupu Enam'), ayahA = await tambah(a, 'ayah', 'Ayah Lima'), kakekA = await tambah(a, 'ayah', 'Kakek Lima', ayahA), buyut = await tambah(a, 'ayah', 'Buyut Sama', kakekA), ayahB = await tambah(b, 'ayah', 'Ayah Enam'), kakekB = await tambah(b, 'ayah', 'Kakek Enam', ayahB);
+    await kirim('POST', 'hubung', b.kuki, { kode: await kode(a), hubungan: 'sepupu' }); const m = (await kotak(a))[0]; expect(m).toMatchObject({ ada_garis: false, garis_ke: null }); expect((await kirim('POST', 'hubung/' + m.id, a.kuki, { ya: true })).d.tersambung).toBe(false);
+    for (const [o, n] of [[a, 'Sepupu Enam'], [b, 'Sepupu Lima']] as const) expect((await kirim('GET', 'sepupu', o.kuki)).d.map((x: { nama: string }) => x.nama)).toEqual([n]); expect((await pohon(a)).some((x) => x.id === b.id)).toBe(false);
+    expect((await kirim('POST', 'hubung', a.kuki, { ke: b.id, hubungan: 'sepupu', garis: kakekA })).s).toBe(200); expect((await kirim('GET', 'sepupu', a.kuki)).d[0].menunggu).toBe(true); const n = (await kotak(b))[0]; expect(n).toMatchObject({ garis_ke: null, tingkat: 2, nama_garis: 'Kakek Lima' });
+    expect((await kirim('POST', 'hubung/' + n.id, b.kuki, { ya: true, garis: ayahB })).d.kode).toBe('GARIS'); expect((await kirim('POST', 'hubung/' + n.id, b.kuki, { ya: true, garis: kakekB })).s).toBe(200); expect((await pohon(b)).find((x) => x.id === kakekB)!.ortu).toEqual([buyut]); expect((await kirim('GET', 'sepupu', a.kuki)).d).toEqual([]);
+  });
+  it('orang tua yang punya akun sendiri tidak dipindahkan orang lain', async () => {
+    const a = await orangBaru('Sepupu Tujuh'), ayahA = await tambah(a, 'ayah', 'Ayah Tujuh'); await tambah(a, 'ayah', 'Kakek Tujuh', ayahA); const papa = await orangBaru('Papa Delapan', '1960-01-01'), b = await kerabat(papa, { relasi: 'anak', jk: 'L' }, 'Sepupu Delapan', '1990-01-01', false);
+    await kirim('POST', 'hubung', b.kuki, { kode: await kode(a), hubungan: 'sepupu', garis: papa.id, garisnya: ayahA }); const m = (await kotak(a))[0]; expect((await kirim('POST', 'hubung/' + m.id, a.kuki, { ya: true })).d.kode).toBe('BERAKUN'); expect(await kotak(a)).toHaveLength(1);
+  });
+});

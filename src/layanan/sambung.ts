@@ -7,7 +7,7 @@ import { jaga } from './batas.ts';
 import { beri, beriOrang } from './kabar.ts';
 import { rapikan } from './nikah.ts';
 import type { Pelaku } from './pohon.ts';
-export type Hub = 'ayah' | 'ibu' | 'anak' | 'saudara';
+export type Hub = 'ayah' | 'ibu' | 'anak' | 'saudara' | 'sepupu';
 const BISA = "o.akun_id is not null and o.izin='setuju' and not o.wafat and a.dibekukan is null and a.lahir <= current_date - interval '18 years' and not tersembunyi(o.id, $1)";
 /** C4: hanya di marga sendiri, marga orang tua, dan marga kakek nenek, supaya bukan tempat mencari orang asing. */
 export async function margaKeluarga(k: Klien, p: Pelaku) { const r = (await k.query("select o.marga, min(l.d) d from leluhur($1, 2) l join orang o on o.id=l.id where o.marga is not null and slug_marga(o.marga)<>'' group by 1 order by 2, 1", [p.orang])).rows as { marga: string }[], ada = new Set<string>(); return r.map((x) => x.marga).filter((m) => { const s = slugMarga(m) + hurufMarga(m).join(); if (ada.has(s)) return false; ada.add(s); return true; }); }
@@ -18,7 +18,7 @@ export async function cariTerdaftar(p: Pelaku, nama: string, marga: string) {
     return ((await k.query(`select o.id, o.nama, o.lahir_tahun, o.kota, o.marga from orang o join akun a on a.id=o.akun_id where ${BISA} and slug_marga(o.marga)=slug_marga($2) and (lower(o.nama) like lower($3) || '%' or lower(o.nama) like '% ' || lower($3) || '%' or lower(o.nama_lain) like '%|' || lower($3) || '%') and o.id not in (select jangkauan($1, 14)) order by o.nama limit 60`, [p.orang, marga, nama.replace(/[\\%_]/g, '\\$&')])).rows as { id: string; nama: string; lahir_tahun: number; kota: string | null; marga: string }[]).filter((x) => bandingMarga(x.marga, marga) !== 'beda').slice(0, 10);
   });
 }
-export async function mintaHubung(p: Pelaku, d: { ke?: string; kode?: string; hubungan: Hub }) {
+export async function mintaHubung(p: Pelaku, d: { ke?: string; kode?: string; hubungan: Hub; garis?: string; garisnya?: string }) {
   // Di luar transaksi, supaya percobaan yang gagal tetap terhitung
   if (d.kode) await jaga(kolamApp(), 'cari:' + p.akun, 20, 60, 'Terlalu banyak percobaan. Coba lagi dalam satu jam.');
   return transaksi(async (k) => {
@@ -28,17 +28,25 @@ export async function mintaHubung(p: Pelaku, d: { ke?: string; kode?: string; hu
     if ((d.hubungan === 'ayah' && o.jk !== 'L') || (d.hubungan === 'ibu' && o.jk !== 'P')) throw new Galat(422, 'HUBUNGAN', d.hubungan === 'ayah' ? 'Orang ini tercatat perempuan, jadi tidak bisa menjadi ayah.' : 'Orang ini tercatat laki-laki, jadi tidak bisa menjadi ibu.');
     if ((await k.query("select 1 from permintaan_hubung where dari=$1 and ke=$2 and status='tidak' and dijawab > now() - interval '90 days'", [p.orang, o.id])).rowCount) return { tercatat: true }; // penolakan tidak diperlihatkan
     await jaga(k, 'hubung:' + p.akun, 10, 1440, 'Kamu sudah mengirim 10 permintaan hari ini. Coba lagi besok.');
-    const r = await k.query('insert into permintaan_hubung (dari, ke, hubungan) values ($1,$2,$3) on conflict do nothing returning id', [p.orang, o.id, d.hubungan]);
+    let gd: string | null = null, gk: string | null = null;
+    if (d.hubungan === 'sepupu') { if (d.garis) { if (!(await tingkat(k, p.orang, d.garis))) throw tidakAda(); gd = d.garis; } if (d.garisnya && (await tingkat(k, o.id, d.garisnya))) gk = d.garisnya; if (gd && gk && (await tingkat(k, p.orang, gd)) !== (await tingkat(k, o.id, gk))) gk = null; } // jarak yang berbeda berarti bukan sepupu segenerasi
+    const r = await k.query('insert into permintaan_hubung (dari, ke, hubungan, garis_dari, garis_ke) values ($1,$2,$3,$4,$5) on conflict do nothing returning id', [p.orang, o.id, d.hubungan, gd, gk]);
     if (r.rowCount) await beri(k, o.akun_id, 'Ada yang ingin menyambungkan pohonnya dengan pohonmu.', 'beranda', 'hubung:' + r.rows[0].id); return { tercatat: true };
   });
 }
-export const kotakHubung = async (k: Klien, p: Pelaku) => (await k.query("select m.id, m.hubungan, o.nama, o.lahir_tahun, o.kota, o.marga from permintaan_hubung m join orang o on o.id=m.dari where m.ke=$1 and m.status='menunggu' order by m.dibuat", [p.orang])).rows;
-export async function jawabHubung(p: Pelaku, id: string, ya: boolean) {
+/** Nama leluhur pengirim hanya tampil kalau orangnya sudah wafat atau sudah setuju. */
+export const kotakHubung = async (k: Klien, p: Pelaku) => (await k.query("select m.id, m.hubungan, o.nama, o.lahir_tahun, o.kota, o.marga, m.garis_ke, m.garis_dari is not null ada_garis, (select g.nama from orang g where g.id=m.garis_dari and (g.wafat or g.izin='setuju')) nama_garis, (select l.d from leluhur(m.dari, 3) l where l.id=m.garis_dari) tingkat from permintaan_hubung m join orang o on o.id=m.dari where m.ke=$1 and m.status='menunggu' order by m.dibuat", [p.orang])).rows;
+/** C18: sepupu yang sudah saling mengakui tetapi pohonnya belum tersambung. */
+export const sepupuLepas = async (k: Klien, p: Pelaku) => (await k.query("select distinct o.id, o.nama, exists (select 1 from permintaan_hubung w where w.status='menunggu' and ((w.dari=$1 and w.ke=o.id) or (w.ke=$1 and w.dari=o.id))) menunggu from permintaan_hubung m join orang o on o.id = case when m.dari=$1 then m.ke else m.dari end where $1 in (m.dari, m.ke) and m.hubungan='sepupu' and m.status='ya' and o.akun_id is not null and not tersembunyi(o.id, $1) and o.id not in (select jangkauan($1, 60)) order by o.nama", [p.orang])).rows;
+/** 1 untuk orang tua, 2 untuk kakek dan nenek, 3 untuk buyut. */
+const tingkat = async (k: Klien, anak: string, id: string): Promise<number> => (await k.query('select d from leluhur($1, 3) where id=$2 and d > 0', [anak, id])).rows[0]?.d ?? 0;
+export async function jawabHubung(p: Pelaku, id: string, ya: boolean, d: { garis?: string; sama?: string } = {}) {
   return transaksi(async (k) => {
-    const m = (await k.query("select dari, hubungan from permintaan_hubung where id=$1 and ke=$2 and status='menunggu' for update", [id, p.orang])).rows[0]; if (!m) throw tidakAda();
+    const m = (await k.query("select dari, hubungan, garis_dari, garis_ke from permintaan_hubung where id=$1 and ke=$2 and status='menunggu' for update", [id, p.orang])).rows[0]; if (!m) throw tidakAda();
     await k.query('update permintaan_hubung set status=$2, dijawab=now() where id=$1', [id, ya ? 'ya' : 'tidak']); if (!ya) return { tercatat: true };
     await k.query('select pg_advisory_xact_lock(7701)');
-    if (m.hubungan === 'saudara') await jadikanSaudara(k, m.dari, p.orang); else await jadikanAnak(k, m.hubungan === 'anak' ? p.orang : m.dari, m.hubungan === 'anak' ? m.dari : p.orang);
+    if (m.hubungan === 'sepupu') { const punyaku = m.garis_ke ?? d.garis; if (!m.garis_dari || !punyaku) { await beriOrang(k, m.dari, 'Kalian sudah saling mengakui sebagai sepupu. Pilih leluhur yang sama di halaman Pohon untuk menyambungkan pohonnya.', 'pohon'); return { tercatat: true, tersambung: false }; } await jadikanSepupu(k, p.orang, punyaku, m.dari, m.garis_dari, d.sama); await k.query('update permintaan_hubung set garis_ke=$2 where id=$1', [id, punyaku]); }
+    else if (m.hubungan === 'saudara') await jadikanSaudara(k, m.dari, p.orang); else await jadikanAnak(k, m.hubungan === 'anak' ? p.orang : m.dari, m.hubungan === 'anak' ? m.dari : p.orang);
     await beriOrang(k, m.dari, 'Pohonmu sudah tersambung dengan pohon kerabatmu.', 'pohon'); return { tercatat: true };
   });
 }
@@ -54,6 +62,14 @@ async function jadikanAnak(k: PoolClient, anak: string, tua: string) {
 async function jadikanSaudara(k: PoolClient, a: string, b: string) {
   const [A, B] = [await ortu(k, a), await ortu(k, b)]; if (!A.length && !B.length) throw new Galat(422, 'ISI_ORTU', 'Catat dulu orang tua kalian di salah satu pohon, lalu kirim lagi permintaannya.');
   for (const jk of ['L', 'P']) { const x = A.find((o) => o.jk === jk), y = B.find((o) => o.jk === jk); if (x && y) { const u = y.akun_id ? y : x, s = u === x ? y : x; if (u.id !== s.id && !(await satu(k, s.id))?.akun_id && !(await k.query('select 1 from orang where id=$1 and digabung_ke is not null', [s.id])).rowCount) await laksanakan(k, (await k.query('insert into gabungan (utama, salinan) values ($1,$2) on conflict do nothing returning id', [u.id, s.id])).rows[0].id, u.id, s.id); else if (x.akun_id && y.akun_id && x.id !== y.id) throw new Galat(409, 'BEDA_AKUN', 'Orang tua kalian tercatat sebagai dua akun yang berbeda, jadi belum bisa disambungkan.'); } else if (x && !y) await k.query('insert into hubungan_anak (ortu, anak) values ($1,$2) on conflict do nothing', [x.id, b]); else if (y && !x) await k.query('insert into hubungan_anak (ortu, anak) values ($1,$2) on conflict do nothing', [y.id, a]); }
+}
+/** Dua orang sepupu kalau orang tuanya bersaudara, dan sepupu dua kali kalau kakek neneknya bersaudara. `sama`: leluhur sepupunya sudah tercatat di pohonku sebagai saudara leluhurku. */
+async function jadikanSepupu(k: PoolClient, aku: string, punyaku: string, dia: string, punyanya: string, sama?: string) {
+  const t = await tingkat(k, aku, punyaku); if (!t || t !== (await tingkat(k, dia, punyanya)) || punyaku === punyanya) throw new Galat(422, 'GARIS', 'Pilih orang tua dengan orang tua, atau kakek nenek dengan kakek nenek.');
+  if ((await satu(k, punyanya)).akun_id || ((await satu(k, punyaku)).akun_id && !(await ortu(k, punyaku)).length)) throw new Galat(409, 'BERAKUN', 'Orang tua ini punya akun sendiri, jadi dia yang perlu disambungkan dulu.');
+  if (!sama) { if (!(await ortu(k, punyaku)).length && !(await ortu(k, punyanya)).length) throw new Galat(422, 'ISI_LELUHUR', 'Catat dulu kakek, nenek, atau buyut yang sama di salah satu pohon, lalu coba lagi.'); return jadikanSaudara(k, punyaku, punyanya); }
+  const S = (await k.query('select o.akun_id from hubungan_anak x join hubungan_anak y on y.ortu=x.ortu and y.anak<>x.anak join orang o on o.id=y.anak where x.anak=$1 and y.anak=$2 limit 1', [punyaku, sama])).rows[0]; if (!S || S.akun_id) throw tidakAda();
+  await laksanakan(k, (await k.query('insert into gabungan (utama, salinan) values ($1,$2) returning id', [sama, punyanya])).rows[0].id, sama, punyanya);
 }
 /** Orang tua dari dua catatan yang sama juga orang yang sama, jadi pasangannya dihitung sampai ke atas. */
 async function rangkaian(k: Klien, u: string, s: string, hasil: [O, O][] = []): Promise<[O, O][]> {
