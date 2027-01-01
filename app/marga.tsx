@@ -1,4 +1,5 @@
 'use client';
+import IsianMarga from './isianmarga';
 import { useT } from './bahasa';
 import { useCallback, useEffect, useState } from 'react';
 import { api, isian, kirimFoto, type Jalan } from './alat';
@@ -16,7 +17,7 @@ export default function Marga({ jalan, sibuk, kePohon, diminta }: { jalan: Jalan
   const lain = diminta && d.marga && slugMarga(d.marga) !== slugMarga(diminta) && !d.daftar.some((m) => m.slug === slugMarga(diminta));
   return <><h1>{tr('Marga')}</h1><p className="lead">{tr('Setiap marga bisa punya alamatnya sendiri. Halamannya terbuka setelah {0} orang dari satu keluarga dekat ikut.', PEMBUKA_MARGA)}</p>
     {lain && <p>{tr('Kamu datang dari halaman marga lain, tapi margamu tercatat {0}. Kirim halaman itu ke temanmu, nanti dia yang mengajak keluarganya.', d.marga)}</p>}
-    {!d.marga && <form className="isian" onSubmit={(e) => { const x = isian(e); void jalan(async () => { await api('POST', 'marga', { marga: x.marga }); await muat(); }, tr('Kamu orang yang ikut membuka marga ini.'))(); }}><label><span>{tr('Apa margamu?')}</span><input className="field" name="marga" required minLength={2} maxLength={60} defaultValue={diminta ?? ''} placeholder={tr('Nasution')} /></label><button className="btn gold" disabled={sibuk}>{tr('Minta halaman margaku')}</button></form>}
+    {!d.marga && <form className="isian" onSubmit={(e) => { const x = isian(e); void jalan(async () => { await api('POST', 'marga', { marga: x.marga }); await muat(); }, tr('Kamu orang yang ikut membuka marga ini.'))(); }}><IsianMarga label={tr('Apa margamu?')} nilai={diminta} required placeholder={tr('Nasution')} /><button className="btn gold" disabled={sibuk}>{tr('Minta halaman margaku')}</button></form>}
     {d.daftar.map((m) => <section className={'kartu' + (m.sendiri ? ' penting' : '')} key={m.slug}><p className="mut sm">{m.alamat.replace(/^https?:\/\//, '')}</p><h2>{m.nama}</h2>
       {m.dibuka ? <p>{tr('Halamannya sudah terbuka.')}{' '}<a href={m.alamat}>{tr('Lihat halaman {0}', m.nama)}</a></p> : <><div className="bulatan" aria-hidden="true">{Array.from({ length: PEMBUKA_MARGA }, (_, i) => <i key={i} className={i < m.terkumpul ? 'isi' : ''} />)}</div><p>{tr('{0} dari {1} orang dari satu keluarga{2}.', m.terkumpul, PEMBUKA_MARGA, m.tahap === 'antre' ? tr('. Sudah masuk daftar tunggu') : '')}</p></>}
       {!m.ikut ? <div><button className="btn gold" disabled={sibuk} onClick={jalan(async () => { await api('POST', 'marga', { marga: m.nama }); await muat(); }, tr('Kamu sudah ikut.'))}>{m.dibuka ? tr('Gabung') : m.peminta ? tr('Ikut membuka') : tr('Minta halaman margaku')}</button></div>

@@ -20,5 +20,5 @@ export default async function HalamanMarga(p: P) {
   // Yang membuka lewat situs utama dipindahkan ke alamat marganya, kalau alamat itu sudah pernah dibuka
   if (aktif && situs.startsWith('https:') && (await headers()).get('host') === new URL(situs).host) redirect(tautan);
   const { m } = await ambil(p), cerita = m.tahap === 'terbuka' ? await ceritaTayang(kolamPublik(), slug) : [];
-  return <IsiMarga slug={slug} m={{ ...m, sambung: m.sambung.map((x) => ({ ...x, alamat: alamatMarga(x.slug) })) } as never} cerita={cerita.map(({ id, judul, isi, sumber }) => ({ id, judul, isi, sumber }))} situs={situs} tautan={tautan} dasar={alamatMarga(slug)} uji={!!process.env.EMAIL_UJI?.trim()} />;
+  return <IsiMarga slug={slug} m={{ ...m, sambung: m.sambung.map((x) => ({ ...x, alamat: alamatMarga(x.slug) })) } as never} cerita={cerita.map(({ id, judul, isi, sumber, huruf }) => ({ id, judul, isi, sumber, huruf }))} situs={situs} tautan={tautan} dasar={alamatMarga(slug)} uji={!!process.env.EMAIL_UJI?.trim()} />;
 }

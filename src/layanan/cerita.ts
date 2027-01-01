@@ -7,8 +7,8 @@ import type { Pelaku } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
 import { beriOrang } from './kabar.ts';
 const ikut = async (k: Klien, p: Pelaku, slug: string) => !!(await k.query('select 1 from marga_ikut where slug = $1 and orang = $2', [slug, p.orang])).rowCount;
-export const ceritaTayang = async (k: Klien, slug: string) => (await k.query('select id, judul, isi, sumber, tayang from cerita_tayang where slug = $1 order by tayang limit 50', [slug])).rows as { id: string; judul: string; isi: string; sumber: string; tayang: Date }[];
-export const satuCerita = async (k: Klien, slug: string, id: string) => (await k.query('select id, judul, isi, sumber, tayang from cerita_tayang where slug = $1 and id = $2', [slug, id])).rows[0] as Awaited<ReturnType<typeof ceritaTayang>>[number] | undefined;
+export const ceritaTayang = async (k: Klien, slug: string) => (await k.query('select id, judul, isi, sumber, tayang, huruf from cerita_tayang where slug = $1 order by tayang limit 50', [slug])).rows as { id: string; judul: string; isi: string; sumber: string; tayang: Date; huruf: string | null }[];
+export const satuCerita = async (k: Klien, slug: string, id: string) => (await k.query('select id, judul, isi, sumber, tayang, huruf from cerita_tayang where slug = $1 and id = $2', [slug, id])).rows[0] as Awaited<ReturnType<typeof ceritaTayang>>[number] | undefined;
 /** Cerita di marga yang diikuti pembaca, termasuk yang masih menunggu dibaca. */
 const WALI = '(select a.wali from orang o join akun a on a.id = o.akun_id where o.id = c.penulis and a.remaja)';
 export async function daftarCerita(k: Klien, p: Pelaku) {

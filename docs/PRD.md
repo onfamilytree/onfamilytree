@@ -1,6 +1,6 @@
 # PRD OnFamilyTree
 
-Versi 1.2, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
+Versi 1.3, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
 
 OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya diakui oleh keluarganya sendiri. Setiap marga bisa punya alamat sendiri, misalnya nasution.onfamilytree.com.
 
@@ -134,7 +134,7 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | B4 | Kerabat belum menjawab | Sejak undangan dikirim, nama lengkapnya tidak tampil ke siapa pun, termasuk pengundang. Keluarga dekat melihat nama panggilannya, dan kerabat lain melihat “Belum ditampilkan”. Tampilannya sama saat menunggu, menolak, atau lewat waktu. Undangan diingatkan pada hari ke-30, 180, dan 330. Hari ke-366, atau saat ia menolak, nama lengkap, tahun lahir, marga, dan kotanya terhapus | Wajib |
 | B5 | Catat kerabat yang sudah wafat | Nama tampil di pohon, dan kerabat terverifikasi lain bisa mengajukan koreksi | Wajib |
 | B6 | Catat anak di bawah umur | Hanya orang tuanya yang melihat nama. Orang lain tidak melihat anak itu sama sekali | Wajib |
-| B7 | Anak kandung, tiri, dan angkat | Ketiganya tampil sama. Jenis hubungan hanya terlihat oleh orang itu dan orang tuanya | Wajib |
+| B7 | Anak kandung, tiri, dan angkat | Ketiganya tampil sama. Jenis hubungan hanya terlihat oleh orang itu dan orang tuanya. Untuk orang wafat, pencatatnya juga melihatnya | Wajib |
 | B8 | Satu orang tua saja | Pohon tersimpan tanpa peringatan dan tanpa tanda khusus | Wajib |
 | B9 | Deteksi orang ganda | Dua orang dengan minimal 2 kecocokan dari tahun lahir, nama pasangan, dan nama anak memunculkan saran “Mungkin orang yang sama”, walau namanya beda bahasa. Sistem tidak pernah menggabungkan sendiri | Wajib |
 | B10 | Gabung dua pohon | Hanya terjadi setelah dua anggota terverifikasi dari tiap cabang setuju. Semua nama tetap tersimpan. Bisa dipisahkan lagi kapan saja tanpa data yang hilang | Wajib |
@@ -153,6 +153,8 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | B23 | Jalur ke saudara jauh | Memilih seseorang menyalakan garis dari pengguna ke leluhur bersama lalu ke orang itu, dengan sebutan dan jumlah langkahnya. Contoh: “Kakek kalian bersaudara. Jaraknya 6 langkah”. Orang yang belum setuju tampil dengan nama panggilan untuk keluarga dekatnya, dan “Belum ditampilkan” untuk yang lain | Wajib |
 | B24 | Cari nama di pohon | Memilih hasil membuka generasi yang diperlukan dan memusatkan pohon ke orang itu. Nama orang yang belum setuju tidak muncul di hasil | Wajib |
 | B25 | Kode keluarga | Setiap akun punya satu kode 8 huruf dan angka yang tidak pernah sama, misalnya 4H7K-9Q2M. Kode dipakai untuk menunjuk pasangan atau kerabat yang tepat. Sebelum memilih, pengguna melihat nama, tahun lahir, kota, dan orang tuanya. Percobaan ke-21 dalam satu jam ditolak | Wajib |
+| B27 | Cara baca Latin | Nama beraksara Mandarin tampil dengan cara bacanya di bawahnya, misalnya 文福 dengan “Wen Fu”. Keluarga bisa menggantinya dengan ejaan sendiri, misalnya ejaan Hakka. Mengetik “wen fu” atau “wenfu” menemukan orangnya | Wajib |
+| B28 | Nama yang mirip | Dua orang dengan nama atau bunyi yang sama tetap dua orang. Mencari 陈 menemukan 陳 dan sebaliknya. Hasil pencarian menampilkan hubungan, tahun lahir, dan nama ayahnya. Penggabungan hanya disarankan bila minimal dua hal cocok: tahun lahir, pasangan, atau anak, dan baru terjadi setelah keluarga setuju (B10) | Wajib |
 | B26 | Kerabat yang menolak atau menghapus akun tetap ada di pohon | Yang tampil hanya nama panggilan, hubungan, dan “belum terverifikasi”. Yang melihatnya hanya orang tua, kakek nenek, anak, cucu, saudara, paman, bibi, keponakan, sepupu, dan pasangan. Ia bisa memilih nama panggilannya saat menolak atau menghapus akun. Namanya tidak muncul di pencarian, peta, jodoh, halaman marga, dan unduhan, dan tidak ada yang bisa menghubunginya atau mendapat kabar tentangnya lewat aplikasi. Anak di bawah 18 tahun tidak bisa diundang | Wajib |
 
 ### C. Verifikasi
@@ -200,7 +202,7 @@ E12 sampai E15 khusus pria yang sudah menikah. Yang sengaja tidak dipakai: geser
 | E3 | Terlihat sesama pencari saja | Orang yang tidak mengaktifkan jodoh, termasuk keluarga, tidak bisa melihat siapa yang aktif | Wajib |
 | E4 | Isi profil terbatas | Tampil nama panggilan, umur, kota, marga, foto, dan cerita singkat. Pohon dan tanggal lahir lengkap tidak tampil | Wajib |
 | E5 | Sembunyikan yang masih saudara | Saudara dekat menurut bab 8 tidak pernah saling tampil, dan alasannya tidak disebut | Wajib |
-| E6 | Pilihan semarga | Awalnya mati. Dua orang semarga saling tampil hanya bila keduanya menyalakan, dan batas saudara di bab 8 tetap berlaku | Wajib |
+| E6 | Pilihan semarga | Awalnya mati. Dua orang semarga saling tampil hanya bila keduanya menyalakan, dan batas saudara di bab 8 tetap berlaku. Semarga ditentukan dari hurufnya (G16). Bila hurufnya belum diketahui, orangnya tampil dengan tulisan “Mungkin semarga” | Wajib |
 | E7 | Keterangan pengecekan | Saudara jauh menampilkan hubungannya dan tombol “Kenapa ini penting?” berisi penjelasan 3 generasi. Selain itu tampil “Tidak ditemukan hubungan keluarga dari data yang tercatat”, tanpa menyebut bagian yang kosong | Wajib |
 | E8 | Permintaan kenal | Chat baru terbuka setelah dua pihak setuju. Batas 10 permintaan per hari | Wajib |
 | E9 | Chat teks | Pesan sampai dalam 2 detik. Saat koneksi putus, pesan menunggu lalu terkirim sekali | Wajib |
@@ -254,6 +256,7 @@ Halaman marga dan ajakan lewat teman adalah cara utama situs ini menyebar.
 | G11 | Peran peneliti | Peneliti yang diangkat admin bisa menyunting sejarah marga dengan sumber wajib diisi. Ia tidak bisa membuka data orang hidup atau mengubah cerita keluarga | Diinginkan |
 | G13 | Cerita leluhur | Siapa pun yang ikut di marga itu bisa menulis cerita, dan sumbernya wajib diisi. Cerita tayang untuk umum setelah halaman marga terbuka dan satu orang lain yang ikut menyetujuinya. Nama lengkap kerabat hidup di pohon penulis ditolak. Cerita yang dilaporkan langsung disembunyikan sampai moderator memeriksanya | Wajib |
 | G14 | Daftar tunggu | Dari orang ketiga, halaman marga menampilkan “Masuk daftar tunggu” dan jumlah yang masih kurang dari satu keluarga | Wajib |
+| G16 | Huruf marga | Saat mengetik ejaan marga Tionghoa, misalnya Wu, muncul pilihan 吳, 伍, 武, 鄔, 巫, dan “Belum tahu”, masing-masing dengan ejaan lain yang sering dipakai. 张 dan 張 dianggap satu marga, dan tulisan asli keluarganya tetap. Huruf sederhana yang bisa berasal dari dua huruf, misalnya 钟, ditanyakan dan tidak ditebak. Marga yang hanya ditulis Mandarin tetap mendapat alamat Latin | Wajib |
 | G15 | Ajak teman yang semarga | Setiap halaman marga punya teks ajakan berisi nama marga, sisa orang yang dibutuhkan, dan tautannya. Bisa disalin atau dikirim lewat WhatsApp oleh siapa pun, termasuk yang marganya berbeda dan belum punya akun | Wajib |
 
 ### H. Cerita dan ajakan lain
@@ -329,10 +332,10 @@ Belum dikerjakan sampai fungsi Wajib selesai.
 | M5 | Batas data publik | Tanpa akun terlihat: jumlah anggota yang dibulatkan, generasi, kota, marga yang tersambung, dan cerita leluhur wafat. Nama orang hidup tidak pernah dikirim server, bukan hanya diburamkan | Wajib |
 | M6 | Ganti bahasa di tempat | Bahasa dipilih dari satu menu. Keenam bahasa di A4 mengubah seluruh halaman tanpa memuat ulang, dan pilihan diingat. Bahasa lain bisa ditambah, dan bagian yang belum diterjemahkan tampil dalam bahasa Inggris. Bahasa Arab tersusun dari kanan ke kiri | Wajib |
 | M7 | Gerakan jaring | Jaring bergerak pelan terus. Ada tombol berhenti, dan jaring diam bila perangkat meminta gerakan dikurangi | Wajib |
-| M8 | Halaman depan | onfamilytree.com menjelaskan cara kerja, alamat marga, dan privasi tanpa perlu akun. Orang yang sudah masuk langsung menuju berandanya | Wajib |
+| M8 | Halaman depan | onfamilytree.com menjelaskan cara kerja, alamat marga, dan privasi tanpa perlu akun. Orang yang sudah masuk langsung menuju berandanya, dan menekan logo membuka halaman depan lagi | Wajib |
 | M9 | Jaring mulai dari marga | Di alamat marga, jaring dimulai dari marga itu. Cabang keluarga mengelilinginya, lalu marga yang tersambung lewat pernikahan | Wajib |
 | M10 | Alamat marga tidak pernah kosong | Membuka marga yang belum terbuka menampilkan hitungan dari 5, cara ikut, dan ajakan (G15), bukan halaman galat | Wajib |
-| M13 | Satu ejaan untuk beberapa marga | Bila satu ejaan dipakai beberapa marga yang berbeda, misalnya Ng atau Xu, muncul halaman pilihan | Diinginkan |
+| M13 | Satu ejaan untuk beberapa marga | Alamatnya tetap satu, misalnya wu.onfamilytree.com. Halamannya menyebut semua marga yang memakai ejaan itu. Setelah terbuka dan anggotanya lebih dari satu marga, pengunjung memilih hurufnya untuk melihat angka dan cerita marga itu saja | Wajib |
 | M14 | Pencarian di pusat galaksi | Kotak pencarian berada di tengah saat galaksi dibuka, lalu pindah ke atas setelah satu marga dipilih | Diinginkan |
 | M16 | Pratinjau tautan | Tautan yang dibagikan ke WhatsApp dan Threads menampilkan judul sesuai halaman, marga, atau ceritanya, tanpa nama orang hidup | Wajib |
 | M17 | Alamat tiap halaman | Setiap halaman dan tulisan punya alamat sendiri, dan tombol kembali di browser menuju halaman sebelumnya | Wajib |
@@ -343,7 +346,8 @@ Belum dikerjakan sampai fungsi Wajib selesai.
 | M24 | Pilihan bahasa ikut antar alamat | Memilih bahasa Jepang di onfamilytree.com lalu membuka nasution.onfamilytree.com tetap menampilkan bahasa Jepang | Wajib |
 | M25 | Sesi hanya di alamat utama | Permintaan ke alamat marga tidak pernah memuat sesi login. Nama seperti admin, api, www, mail, dan masuk ditolak sebagai alamat marga | Wajib |
 | M26 | Contoh marga dari Indonesia | Halaman depan menampilkan contoh marga dari berbagai suku. Sebagian besar dari Indonesia, dan Tionghoa mendapat porsi yang wajar. Daftarnya diperiksa orang dari tiap suku sebelum pendaftaran umum | Wajib |
-| M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan teks. Baru dipasang setelah pemilik proyek menyetujuinya. Fitur yang belum ada disebut masih dikerjakan | Wajib |
+| M28 | Jumlah kerabat | Halaman depan menampilkan jumlah kerabat tercatat dan terverifikasi setelah ada 100 yang tercatat, dibulatkan ke bawah ke kelipatan 5 | Wajib |
+| M27 | Video penjelasan | Satu video sekitar 2 menit di halaman depan, dengan suara dan teks sesuai bahasa yang dipilih. Baru dipasang setelah pemilik proyek menyetujuinya. Fitur yang belum ada disebut masih dikerjakan | Wajib |
 
 ### N. Paket budaya
 
@@ -471,6 +475,17 @@ Teks di aplikasi: “Kakek kalian bersaudara. Banyak keluarga memakai patokan 3 
 
 Kota tanpa anggota tidak tampil. Aturan ini juga berlaku untuk jumlah terdaftar dan terverifikasi. Isi 1 sampai 4 ditulis “kurang dari 5”. Selebihnya dibulatkan ke bawah ke kelipatan 5. Total dunia memakai angka yang sudah dibulatkan, supaya kota kecil tidak bisa ditebak dari selisihnya.
 
+### Membandingkan marga
+
+Hasilnya satu dari tiga: sama, mungkin, atau beda.
+
+- Kedua hurufnya diketahui: sama bila hurufnya sama setelah disamakan ke tulisan lama, dan beda bila tidak. Ejaan Latinnya tidak ikut dihitung, jadi Zhang 張 dan Thio 張 adalah marga yang sama.
+- Salah satu atau kedua hurufnya belum diketahui: mungkin, bila ejaannya bisa milik huruf yang sama. Bila ejaan itu hanya dipakai satu huruf dan ejaan keduanya sama, misalnya Lim dan Lim, hasilnya sama.
+- Huruf sederhana yang punya dua asal: mungkin, sampai orangnya memilih.
+- Marga selain Tionghoa: sama bila ejaannya sama.
+
+Halaman marga terbuka dari ejaannya, jadi 5 orang di wu.onfamilytree.com membuka halaman untuk semua marga Wu.
+
 ### Masa lajang dan pembukaan kota
 
 Konfirmasi lajang berlaku 180 hari. Fitur jodoh di satu kota terbuka saat ada minimal 100 laki-laki dan 100 perempuan lajang yang memenuhi syarat. Profil yang sudah menikah tidak ikut dihitung.
@@ -512,6 +527,11 @@ Medali dimulai dari 3 karena tiga nama pertama, yaitu diri sendiri, ayah, dan ib
 | Kota berisi 1 orang | 1 | Tampil “kurang dari 5” |
 | Lajang dikonfirmasi 1 Maret 2027 | + 180 hari | Berlaku sampai 28 Agustus 2027 |
 | Kota contoh 140 laki-laki, 96 perempuan | Ambang 100 dan 100 | Belum terbuka |
+| Zhang 张 dan Thio 張 | Huruf yang sama | Semarga |
+| Wu 吳 dan Wu 伍 | Huruf berbeda | Bukan semarga |
+| Wu dan Wu 伍 | Satu huruf belum diketahui | “Mungkin semarga” |
+| Lim dan Lim, tanpa huruf | Ejaan milik satu huruf | Semarga |
+| Nasution dan Nasution | Ejaan yang sama | Semarga |
 | Diri sendiri, ayah, dan kakek, semuanya diakui | 3 generasi | Medali 3 generasi |
 | Lima generasi tercatat, tetapi kakeknya belum dibenarkan | Berhenti di ayah, 2 generasi | Belum ada medali |
 | Sembilan generasi diakui, generasi ke-8 tanpa sumber | 7 generasi | Medali 7 generasi |
@@ -616,6 +636,7 @@ Dasar patokan 3 generasi: [cara menghitung generasi](https://blogs.loc.gov/law/2
 | 5 marga mana yang diajak pertama, dan siapa yang memulai di tiap marga? | Pengelola | Tujuan 2 tidak bisa dikejar |
 | Siapa relawan dan moderator pertama? | Pengelola | Orang pertama di setiap keluarga tidak bisa terverifikasi, dan laporan tidak ada yang memeriksa |
 | Bolehkah nama panggilan orang yang menolak atau menghapus akun tetap disimpan? | Konsultan hukum | Bila tidak, B26 dan J3 kembali menjadi kotak tanpa nama |
+| Apakah daftar huruf dan ejaan marga Tionghoa sudah benar, termasuk ejaan Hokkien, Hakka, dan Kanton? | Orang yang paham marga Tionghoa | Ejaan yang keliru menawarkan huruf yang salah |
 | Bolehkah kerabat yang belum menjawab dicatat sampai 1 tahun? | Konsultan hukum | Batasnya bisa jadi harus dipersingkat |
 | Apakah contoh marga per suku di halaman depan sudah benar? | Orang dari tiap suku | Salah kelompok bisa menyinggung |
 | Apakah satu pembenaran cukup untuk leluhur wafat, dan apakah batas medalinya sudah pas? | Keluarga uji | Terlalu longgar mengundang leluhur karangan, terlalu ketat membuat orang berhenti mencatat |

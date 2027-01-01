@@ -1,4 +1,5 @@
 import type { Klien } from '../db.ts';
+import { bandingMarga } from '../aturan/marga.ts';
 import { transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import { BAWAAN, bolehTampilDiJodoh, golongan, kotaTerbuka, pohonCukup, tampilanKota, type Leluhur } from '../aturan/index.ts';
@@ -87,9 +88,9 @@ const aktif = async (k: Klien, p: Pelaku) => { await wajibNyala(k); const r = (a
 const HUBUNGAN = "left join lateral jalur($1, o.id) g on true";
 export async function calon(k: Klien, p: Pelaku, f: { dari: number; sampai: number; kota?: string; tujuan?: string; hanya?: string }) {
   const aku = await aktif(k, p); if (!(await kotaku(k, aku.kota)).terbuka) return [];
-  const r = (await k.query(`select ${ISI}, j.semarga, g.a, g.b, keluarga_kawin($1, o.id) kawin, slug_marga(o.marga)<>'' and slug_marga(o.marga)=(select slug_marga(x.marga) from orang x where x.id=$1) sama from jodoh_profil j join orang o on o.id=j.orang join akun a on a.id=o.akun_id ${HUBUNGAN}
+  const r = (await k.query(`select ${ISI}, j.semarga, g.a, g.b, keluarga_kawin($1, o.id) kawin, (select x.marga from orang x where x.id=$1) margaku from jodoh_profil j join orang o on o.id=j.orang join akun a on a.id=o.akun_id ${HUBUNGAN}
     where ${HIDUP} and o.id<>$1 and o.jk<>$2 and not tersembunyi(o.id, $1) and not tersembunyi($1, o.id) and not terblokir(o.id, $1) and date_part('year', age(a.lahir)) between $3 and $4 and ($5='' or kunci_kota(o.kota)=kunci_kota($5)) and ($6='' or j.tujuan=$6) and ($8='' or j.id::text=$8) and ($9 or not punya_pasangan(o.id)) and (not $10 or j.mau_menikah) and not exists (select 1 from jodoh_kenal n where $7 in (n.dari, n.ke) and j.id in (n.dari, n.ke)) order by j.dibuat desc limit 400`, [p.orang, aku.jk, f.dari, f.sampai, f.kota ?? '', f.tujuan ?? '', aku.id, f.hanya ?? '', aku.mau, aku.menikah])).rows;
-  return r.filter((x) => bolehTampilDiJodoh({ jarak: x.a === null ? null : x.a + x.b, keluargaKawin: x.kawin, semarga: !!x.sama, aMauSemarga: aku.semarga, bMauSemarga: x.semarga })).slice(0, 60).map(({ a, b, kawin, sama, semarga, jk, ...x }) => ({ ...x, saudaraJauh: golongan(a === null ? null : a + b) === 'jauh', hubungan: golongan(a === null ? null : a + b) === 'jauh' ? sebutan(a, b) : 'Tidak ditemukan hubungan keluarga dari data yang tercatat' }));
+  return r.map((x) => ({ ...x, banding: bandingMarga(x.marga, x.margaku) })).filter((x) => bolehTampilDiJodoh({ jarak: x.a === null ? null : x.a + x.b, keluargaKawin: x.kawin, semarga: x.banding === 'sama', aMauSemarga: aku.semarga, bMauSemarga: x.semarga })).slice(0, 60).map(({ a, b, kawin, margaku, banding, semarga, jk, ...x }) => ({ ...x, mungkinSemarga: banding === 'mungkin', saudaraJauh: golongan(a === null ? null : a + b) === 'jauh', hubungan: golongan(a === null ? null : a + b) === 'jauh' ? sebutan(a, b) : 'Tidak ditemukan hubungan keluarga dari data yang tercatat' }));
 }
 export async function ajak(p: Pelaku, profil: string) { return transaksi(async (k) => { const aku = await aktif(k, p); if (!(await calon(k, p, { dari: 18, sampai: 120, hanya: profil })).length) throw tidakAda(); await jaga(k, 'jodoh:' + p.akun, 10, 1440, 'Kamu sudah mengirim 10 permintaan hari ini. Coba lagi besok.'); await k.query('insert into jodoh_kenal (dari, ke) values ($1,$2)', [aku.id, profil]); await beriOrang(k, (await k.query('select orang from jodoh_profil where id=$1', [profil])).rows[0].orang, 'Ada yang ingin berkenalan denganmu.', 'jodoh'); return { tercatat: true }; }); }
 /** E18: hubungan dihitung ulang setiap kali dibuka, jadi perubahan pohon langsung berlaku. */

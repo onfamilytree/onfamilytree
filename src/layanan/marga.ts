@@ -2,7 +2,7 @@ import type { Klien } from '../db.ts';
 import { kolamApp, transaksi } from '../db.ts';
 import { Galat } from '../galat.ts';
 import { tampilanKota } from '../aturan/index.ts';
-import { alamatSah, MARGA_UMUM, namaDariSlug, PEMBUKA_MARGA, slugMarga, tahapMarga } from '../aturan/marga.ts';
+import { alamatSah, hurufMarga, MARGA_UMUM, namaDariSlug, PEMBUKA_MARGA, slugMarga, tahapMarga, tanpaHan } from '../aturan/marga.ts';
 import type { Pelaku } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
 import { beriOrang } from './kabar.ts';
@@ -14,6 +14,13 @@ const AKTIF = "o.akun_id is not null and not o.wafat and exists (select 1 from a
 async function terkumpul(k: Klien, slug: string): Promise<number> {
   return (await k.query(`with i as (select o.id, slug_marga(o.marga) = $1 inti from marga_ikut m join orang o on o.id = m.orang where m.slug = $1 and ${AKTIF})
     select coalesce(max(n), 0)::int n from (select 1 + count(j.id) n, c.inti or coalesce(bool_or(j.inti), false) ada from i c left join i j on j.id in (select kerabat_dekat(c.id)) group by c.id, c.inti) x where ada`, [slug])).rows[0].n;
+}
+export type PerHuruf = { huruf: string; terdaftar: string; terverifikasi: string };
+/** M13: anggota per huruf marga. Huruf kosong berarti belum diketahui. */
+async function perHuruf(k: Klien, slug: string): Promise<PerHuruf[]> {
+  const n = new Map<string, [number, number]>();
+  for (const x of (await k.query(`select coalesce(substring(o.marga from '[㐀-鿿]+'), '') h, count(*)::int d, count(*) filter (where o.terverifikasi_pada is not null)::int v from orang o where slug_marga(o.marga) = $1 and ${AKTIF} group by 1`, [slug])).rows) { const H = hurufMarga(x.h), h = H.length === 1 ? H[0] : '', y = n.get(h) ?? [0, 0]; n.set(h, [y[0] + x.d, y[1] + x.v]); }
+  return [...n].sort((a, b) => Number(!a[0]) - Number(!b[0]) || b[1][0] - a[1][0]).map(([huruf, [d, v]]) => ({ huruf, terdaftar: tampilanKota(d)?.teks ?? '0', terverifikasi: tampilanKota(v)?.teks ?? '0' }));
 }
 /** Menghitung ulang angka publik satu marga, lalu membukanya bila syaratnya terpenuhi. */
 export async function segarkan(k: Klien, slug: string) {
@@ -29,7 +36,7 @@ export async function segarkan(k: Klien, slug: string) {
   }
   await k.query('delete from marga_publik where slug = $1', [slug]);
   if (!h.peminta && !m.dibuka) { await k.query('delete from marga where slug = $1', [slug]); return; }
-  await k.query('insert into marga_publik values ($1,$2,$3,$4,$5,$6,$7)', [slug, m.nama, h.peminta, Math.min(n, PEMBUKA_MARGA), m.dibuka, m.dibuka ? tampilanKota(h.terdaftar)?.teks ?? '0' : null, m.dibuka ? tampilanKota(h.terverifikasi)?.teks ?? '0' : null]);
+  await k.query('insert into marga_publik values ($1,$2,$3,$4,$5,$6,$7,$8)', [slug, m.nama, h.peminta, Math.min(n, PEMBUKA_MARGA), m.dibuka, m.dibuka ? tampilanKota(h.terdaftar)?.teks ?? '0' : null, m.dibuka ? tampilanKota(h.terverifikasi)?.teks ?? '0' : null, JSON.stringify(m.dibuka ? await perHuruf(k, slug) : [])]);
   if (!m.dibuka) return;
   for (const x of (await k.query(`select initcap(lower(trim(o.kota))) kota, count(*)::int n from orang o where slug_marga(o.marga) = $1 and trim(coalesce(o.kota, '')) <> '' and ${AKTIF} group by 1`, [slug])).rows) { const t = tampilanKota(x.n)!; await k.query('insert into marga_kota values ($1,$2,$3,$4)', [slug, x.kota, t.teks, t.angka]); }
   // Hanya antar marga yang sudah terbuka, supaya satu pernikahan tidak bisa ditebak dari marga yang masih sepi
@@ -40,10 +47,10 @@ export async function segarkanSemua() { for (const m of (await kolamApp().query(
 const publik = async (k: Klien, slug: string) => (await k.query('select nama, peminta, terkumpul, dibuka from marga_publik where slug = $1', [slug])).rows[0] ?? null;
 /** Dipakai halaman publik dengan akun database yang tidak bisa membaca tabel orang. */
 export async function halamanMarga(k: Klien, slug: string) {
-  const m = (await k.query('select nama, peminta, terkumpul, dibuka, terdaftar, terverifikasi from marga_publik where slug = $1', [slug])).rows[0] ?? null;
+  const m = (await k.query('select nama, peminta, terkumpul, dibuka, terdaftar, terverifikasi, huruf from marga_publik where slug = $1', [slug])).rows[0] ?? null;
   const kota = m?.dibuka ? (await k.query('select kota, teks from marga_kota where slug = $1 order by angka desc, kota limit 30', [slug])).rows as { kota: string; teks: string }[] : [];
   const sambung = m?.dibuka ? (await k.query('select p.slug, p.nama from marga_sambung s join marga_publik p on p.slug = s.ke where s.slug = $1 order by p.nama limit 30', [slug])).rows as { slug: string; nama: string }[] : [];
-  return { nama: (m?.nama ?? namaDariSlug(slug)) as string, tahap: tahapMarga(m), peminta: m?.peminta ?? 0, terkumpul: m?.terkumpul ?? 0, terdaftar: m?.terdaftar as string | null, terverifikasi: m?.terverifikasi as string | null, kota, sambung };
+  return { nama: (m?.nama ?? namaDariSlug(slug)) as string, tahap: tahapMarga(m), peminta: m?.peminta ?? 0, terkumpul: m?.terkumpul ?? 0, terdaftar: m?.terdaftar as string | null, terverifikasi: m?.terverifikasi as string | null, huruf: (m?.huruf ?? []) as PerHuruf[], kota, sambung };
 }
 /** Hanya marga yang halamannya sudah terbuka, dan hubungan antar marga itu. */
 export async function margaDiGalaksi(k: Klien) {
@@ -61,14 +68,14 @@ export async function margaku(k: Klien, p: Pelaku) {
   return { marga: o.marga as string | null, daftar };
 }
 export async function ikutMarga(p: Pelaku, nama: string) {
-  const slug = slugMarga(nama), rapi = nama.trim().replace(/\s+/g, ' ');
+  const slug = slugMarga(nama), rapi = nama.trim().replace(/\s+/g, ' '), latin = tanpaHan(rapi);
   if (!alamatSah(slug)) throw new Galat(422, 'MARGA', 'Tulis marga dengan huruf Latin, misalnya Nasution atau Lim.');
   return transaksi(async (k) => {
     const o = (await k.query('select marga from orang where id = $1 for update', [p.orang])).rows[0];
     if (!o.marga) await k.query('update orang set marga = $1, versi = versi + 1 where id = $2', [rapi, p.orang]);
     else if (slugMarga(o.marga) !== slug && !(await k.query('select 1 from marga_ikut where slug = $1 and orang in (select kerabat_dekat($2))', [slug, p.orang])).rowCount)
       throw new Galat(403, 'BUKAN_KERABAT', 'Kamu bisa ikut membuka marga lain setelah kerabat dekatmu yang bermarga itu ikut lebih dulu.');
-    await k.query('insert into marga (slug, nama) values ($1,$2) on conflict do nothing', [slug, rapi === rapi.toLowerCase() || rapi === rapi.toUpperCase() ? namaDariSlug(slug) : rapi]);
+    await k.query('insert into marga (slug, nama) values ($1,$2) on conflict do nothing', [slug, latin === latin.toLowerCase() || latin === latin.toUpperCase() ? namaDariSlug(slug) : latin]);
     await k.query('insert into marga_ikut (slug, orang) values ($1,$2) on conflict do nothing', [slug, p.orang]);
     await segarkan(k, slug); return { slug, ...(await publik(k, slug)) };
   });

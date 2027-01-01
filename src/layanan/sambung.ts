@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg';
 import type { Klien } from '../db.ts';
 import { kolamApp, transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
-import { slugMarga } from '../aturan/marga.ts';
+import { bandingMarga, hurufMarga, slugMarga } from '../aturan/marga.ts';
 import { jaga } from './batas.ts';
 import { beri, beriOrang } from './kabar.ts';
 import { rapikan } from './nikah.ts';
@@ -10,12 +10,12 @@ import type { Pelaku } from './pohon.ts';
 export type Hub = 'ayah' | 'ibu' | 'anak' | 'saudara';
 const BISA = "o.akun_id is not null and o.izin='setuju' and not o.wafat and a.dibekukan is null and a.lahir <= current_date - interval '18 years' and not tersembunyi(o.id, $1)";
 /** C4: hanya di marga sendiri, marga orang tua, dan marga kakek nenek, supaya bukan tempat mencari orang asing. */
-export async function margaKeluarga(k: Klien, p: Pelaku) { const r = (await k.query("select o.marga, min(l.d) d from leluhur($1, 2) l join orang o on o.id=l.id where o.marga is not null and slug_marga(o.marga)<>'' group by 1 order by 2, 1", [p.orang])).rows as { marga: string }[], ada = new Set<string>(); return r.map((x) => x.marga).filter((m) => { const s = slugMarga(m); if (ada.has(s)) return false; ada.add(s); return true; }); }
+export async function margaKeluarga(k: Klien, p: Pelaku) { const r = (await k.query("select o.marga, min(l.d) d from leluhur($1, 2) l join orang o on o.id=l.id where o.marga is not null and slug_marga(o.marga)<>'' group by 1 order by 2, 1", [p.orang])).rows as { marga: string }[], ada = new Set<string>(); return r.map((x) => x.marga).filter((m) => { const s = slugMarga(m) + hurufMarga(m).join(); if (ada.has(s)) return false; ada.add(s); return true; }); }
 export async function cariTerdaftar(p: Pelaku, nama: string, marga: string) {
   return transaksi(async (k) => {
     if (!(await margaKeluarga(k, p)).some((m) => slugMarga(m) === slugMarga(marga))) throw new Galat(403, 'BUKAN_MARGAMU', 'Pencarian ini hanya untuk margamu, marga orang tuamu, dan marga kakek nenekmu. Catat dulu marga mereka di pohon.');
     await jaga(k, 'cariorang:' + p.akun, 30, 60, 'Terlalu banyak pencarian. Coba lagi dalam satu jam.');
-    return (await k.query(`select o.id, o.nama, o.lahir_tahun, o.kota, o.marga from orang o join akun a on a.id=o.akun_id where ${BISA} and slug_marga(o.marga)=slug_marga($2) and (lower(o.nama) like lower($3) || '%' or lower(o.nama) like '% ' || lower($3) || '%' or lower(o.nama_lain) like '%|' || lower($3) || '%') and o.id not in (select jangkauan($1, 14)) order by o.nama limit 10`, [p.orang, marga, nama.replace(/[\\%_]/g, '\\$&')])).rows;
+    return ((await k.query(`select o.id, o.nama, o.lahir_tahun, o.kota, o.marga from orang o join akun a on a.id=o.akun_id where ${BISA} and slug_marga(o.marga)=slug_marga($2) and (lower(o.nama) like lower($3) || '%' or lower(o.nama) like '% ' || lower($3) || '%' or lower(o.nama_lain) like '%|' || lower($3) || '%') and o.id not in (select jangkauan($1, 14)) order by o.nama limit 60`, [p.orang, marga, nama.replace(/[\\%_]/g, '\\$&')])).rows as { id: string; nama: string; lahir_tahun: number; kota: string | null; marga: string }[]).filter((x) => bandingMarga(x.marga, marga) !== 'beda').slice(0, 10);
   });
 }
 export async function mintaHubung(p: Pelaku, d: { ke?: string; kode?: string; hubungan: Hub }) {
