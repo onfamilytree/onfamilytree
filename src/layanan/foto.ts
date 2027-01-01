@@ -32,7 +32,7 @@ export async function fotoCerita(p: Pelaku, cerita: string, mentah: Buffer, kete
 export async function lihatFoto(k: Klien, p: Pelaku, id: string): Promise<Buffer> {
   const f = (await k.query('select isi, orang, cerita from foto where id=$1', [id])).rows[0]; if (!f) throw tidakAda();
   if (f.orang) {
-    if (f.orang !== p.orang && !(await k.query("select 1 from permintaan where pemohon=$1 and penerima=$2 and status='menunggu'", [f.orang, p.orang])).rowCount) { const o = await ambil(k, p, f.orang), s = saring(o, p, (await ortuDari(k, f.orang)).map((x) => x.id)); if (!s || s.tersembunyi || !s.nama) throw tidakAda(); }
+    if (f.orang !== p.orang && !(await k.query("select 1 from permintaan where pemohon=$1 and penerima=$2 and status='menunggu'", [f.orang, p.orang])).rowCount) { const o = await ambil(k, p, f.orang), s = saring(o, p, (await ortuDari(k, f.orang)).map((x) => x.id)); if (s.tersembunyi || !s.nama) throw tidakAda(); }
   } else if (!(await k.query('select 1 from cerita c where c.id=$1 and (c.penulis=$2 or $3 or exists (select 1 from marga_ikut i where i.slug=c.slug and i.orang=$2))', [f.cerita, p.orang, ['moderator', 'admin'].includes(p.peran)])).rowCount) throw tidakAda();
   return f.isi;
 }

@@ -23,11 +23,10 @@ export async function pelaku(k: Klien, akun: string): Promise<Pelaku> {
 }
 const anakDiBawahUmur = (o: Baris) => !o.wafat && o.lahir_tahun !== null && new Date().getUTCFullYear() - o.lahir_tahun < 18;
 
-/** Satu-satunya tempat yang memutuskan nama siapa yang boleh keluar dari server. null berarti orang itu tidak boleh terlihat sama sekali. */
-export function saring(o: Baris, p: Pelaku, ortu: string[], dekat = false): Simpul | null {
-  const aku = o.id === p.orang;
-  if (!aku && anakDiBawahUmur(o) && !ortu.includes(p.orang)) return null;
-  const boleh = !o.tutup && (aku || o.wafat || o.izin === 'setuju' || (o.izin === 'belum' && o.dibuat_oleh === p.akun) || (anakDiBawahUmur(o) && ortu.includes(p.orang)));
+/** Satu-satunya tempat yang memutuskan nama siapa yang boleh keluar dari server. B6: anak di bawah 18 tahun tetap ada di silsilah, keluarga dekatnya melihat nama depan, dan isi lengkapnya hanya untuk orang tua dan pencatatnya. */
+export function saring(o: Baris, p: Pelaku, ortu: string[], dekat = false): Simpul {
+  const aku = o.id === p.orang, anak = anakDiBawahUmur(o);
+  const boleh = !o.tutup && (aku || o.wafat || (o.izin === 'setuju' && !anak) || (o.izin === 'belum' && o.dibuat_oleh === p.akun) || (anak && ortu.includes(p.orang)));
   // B4: menunggu, menolak, dan lewat waktu harus tampak persis sama, termasuk nomor versinya
   const sembunyi = !boleh && (o.nama !== null || o.panggilan !== null || ['diundang', 'tolak', 'lewat'].includes(o.izin));
   return { id: o.id, nama: boleh ? o.nama : null, panggilan: sembunyi && dekat ? o.panggilan ?? o.nama?.trim().split(/\s+/)[0].slice(0, 40) ?? null : null, tersembunyi: sembunyi, jk: boleh || sembunyi ? o.jk : null, wafat: o.wafat, lahirTahun: boleh ? o.lahir_tahun : null, terverifikasi: boleh && !!o.terverifikasi_pada, versi: sembunyi ? 0 : o.versi, aku, ...(boleh ? { gelar: o.gelar, namaLain: o.nama_lain, aksara: o.aksara, latin: latinOrang(o.nama, o.nama_lain), generasiKe: o.generasi_ke, punyaAkun: !!o.akun_id, foto: o.foto ?? null } : {}) };
@@ -133,8 +132,7 @@ export async function pohon(k: Klien, p: Pelaku, pusat: string, naik: number) {
   await ambil(k, p, pusat);
   const r = await k.query(`with g as (select id from sekeluarga($1, $2) union select n.b from pernikahan n join sekeluarga($1, $2) s on s.id = n.a union select n.a from pernikahan n join sekeluarga($1, $2) s on s.id = n.b)
     select ${KOLOM}, tersembunyi(id, $3) tutup, (select f.id from foto f where f.orang=orang.id) foto, id in (select keluarga_dekat($3)) dekat, array(select h.ortu from hubungan_anak h where h.anak = orang.id) ortu from orang where id in (select id from g) order by lahir_tahun nulls last, dibuat, id`, [pusat, naik, p.orang]);
-  const orang: (Simpul & { ortu: string[] })[] = [], ada = new Set<string>();
-  for (const o of r.rows) { const s = saring(o, p, o.ortu, o.dekat); if (s) { orang.push({ ...s, ortu: o.ortu }); ada.add(s.id); } }
+  const orang: (Simpul & { ortu: string[] })[] = r.rows.map((o) => ({ ...saring(o, p, o.ortu, o.dekat), ortu: o.ortu })), ada = new Set(orang.map((o) => o.id));
   for (const o of orang) o.ortu = o.ortu.filter((x) => ada.has(x));
   const n = await k.query('select a, b, status from pernikahan where a = any($1) and b = any($1)', [[...ada]]);
   return { pusat, orang, pasangan: n.rows };
@@ -154,7 +152,7 @@ export async function undang(p: Pelaku, id: string, email?: string) {
     // Jawaban yang sama untuk menunggu, menolak, dan lewat waktu, supaya penolakan tidak bisa ditebak
     if (o.tutup || (!o.akun_id && ['diundang', 'tolak', 'lewat'].includes(o.izin))) throw new Galat(409, 'SUDAH_DIUNDANG', 'Undangan sudah dibuat. Bagikan lagi tautan yang sama.');
     if (o.akun_id || o.wafat || !o.nama || o.dibuat_oleh !== p.akun || o.izin !== 'belum') throw tidakAda();
-    if (anakDiBawahUmur(o)) throw new Galat(422, 'ANAK', 'Anak di bawah 18 tahun tidak perlu diundang. Namanya hanya terlihat oleh orang tuanya.');
+    if (anakDiBawahUmur(o)) throw new Galat(422, 'ANAK', 'Anak di bawah 18 tahun tidak perlu diundang. Keluarga dekatnya melihat nama depannya saja.');
     const token = randomBytes(24).toString('base64url');
     await k.query("insert into undangan (sidik, orang_id, dari, kedaluwarsa, rahasia) values ($1,$2,$3, now() + interval '365 days', $4)", [sidik(token), id, p.akun, tutupi(token)]);
     await k.query("update orang set izin='diundang', panggilan=left(split_part(trim(nama), ' ', 1), 40), diundang_pada=coalesce(diundang_pada, now()) where id=$1", [id]);

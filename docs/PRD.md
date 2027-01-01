@@ -133,7 +133,7 @@ B26 berlaku untuk orang yang menolak undangan, tidak menjawab, atau menghapus ak
 | B3 | Undang kerabat hidup | Kerabat menerima tautan dan bisa setuju atau menolak tanpa membuat akun | Wajib |
 | B4 | Kerabat belum menjawab | Sejak undangan dikirim, nama lengkapnya tidak tampil ke siapa pun, termasuk pengundang. Keluarga dekat melihat nama panggilannya, dan kerabat lain melihat “Belum ditampilkan”. Tampilannya sama saat menunggu, menolak, atau lewat waktu. Undangan diingatkan pada hari ke-30, 180, dan 330. Hari ke-366, atau saat ia menolak, nama lengkap, tahun lahir, marga, dan kotanya terhapus | Wajib |
 | B5 | Catat kerabat yang sudah wafat | Nama tampil di pohon, dan kerabat terverifikasi lain bisa mengajukan koreksi | Wajib |
-| B6 | Catat anak di bawah umur | Hanya orang tuanya yang melihat nama. Orang lain tidak melihat anak itu sama sekali | Wajib |
+| B6 | Catat anak di bawah umur | Anak itu tampil di silsilah untuk semua kerabat yang pohonnya tersambung. Keluarga dekat melihat nama depannya saja, tanpa tahun lahir dan foto. Kerabat jauh melihat “Belum ditampilkan”. Isi lengkapnya hanya untuk orang tua dan pencatatnya. Anak itu tidak pernah muncul di jodoh, pencarian, peta, dan halaman publik | Wajib |
 | B7 | Anak kandung, tiri, dan angkat | Ketiganya tampil sama. Jenis hubungan hanya terlihat oleh orang itu dan orang tuanya. Untuk orang wafat, pencatatnya juga melihatnya | Wajib |
 | B8 | Satu orang tua saja | Pohon tersimpan tanpa peringatan dan tanpa tanda khusus | Wajib |
 | B9 | Deteksi orang ganda | Dua orang dengan minimal 2 kecocokan dari tahun lahir, nama pasangan, dan nama anak memunculkan saran “Mungkin orang yang sama”, walau namanya beda bahasa. Sistem tidak pernah menggabungkan sendiri | Wajib |
