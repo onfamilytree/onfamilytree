@@ -144,3 +144,4 @@ label:not(.btn){display:block}.isian{max-width:460px}.kartu .isian{margin-top:4p
 @media(max-width:700px){.oft .jaring text{font-size:24px}}
 .oft .canvas .node>.dua{font-size:15px;color:#E6EAF8}.oft h1 .dua,.oft h2 .dua{font-weight:400;color:#A9B2D0}
 .oft .keluar{display:inline-flex;align-items:center;gap:8px}.oft .keluar svg{display:none}@media (max-width:720px){.oft .keluar{padding:0;width:44px;justify-content:center}.oft .keluar svg{display:block}.oft .keluar span{display:none}}
+.oft .film{display:block;width:100%;aspect-ratio:16/9;margin:22px auto 0;border:1px solid #2A3147;border-radius:16px;background:#0B0E16}
