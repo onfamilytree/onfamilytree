@@ -106,9 +106,13 @@ const cukup = (S: Awaited<ReturnType<typeof sisi>>, setuju: string[]) => S.every
 export async function usulGabung(p: Pelaku, satuId: string, duaId: string) {
   return transaksi(async (k) => {
     const sini = (await k.query('select count(*)::int n from orang where id = any($2) and digabung_ke is null and nama is not null and id in (select jangkauan($1, 14))', [p.orang, [satuId, duaId]])).rows[0].n; if (sini < 2 && !(await saranGanda(k, p)).some((x) => [x.satu, x.dua].sort().join() === [satuId, duaId].sort().join())) throw tidakAda();
+    return usulkanGabung(k, p, satuId, duaId);
+  });
+}
+/** Yang memanggil sudah memastikan kedua catatan boleh dilihat pengusulnya. */
+export async function usulkanGabung(k: PoolClient, p: Pelaku, satuId: string, duaId: string) {
     const R = await rangkaian(k, satuId, duaId), [U, Z] = R[0], r = await k.query('insert into gabungan (utama, salinan) values ($1,$2) on conflict do nothing returning id', [U.id, Z.id]); if (!r.rowCount) throw new Galat(409, 'SUDAH_DIUSULKAN', 'Penggabungan ini sudah diusulkan.');
     const id = r.rows[0].id as string, S = await sisi(k, U.id, Z.id); for (const o of S.flat()) if (o.id !== p.orang) await beri(k, o.akun_id, `Ada usulan menggabungkan catatan ganda: ${U.nama} dan ${Z.nama}.`, 'beranda', `gabung:${id}:${o.id}`); return setujuiDalam(k, p, id, S);
-  });
 }
 async function setujuiDalam(k: PoolClient, p: Pelaku, id: string, S: Awaited<ReturnType<typeof sisi>>) {
   await k.query('insert into gabungan_setuju values ($1,$2) on conflict do nothing', [id, p.orang]); const setuju = (await k.query('select orang from gabungan_setuju where gabungan=$1', [id])).rows.map((x) => x.orang as string); if (!cukup(S, setuju)) return { id, jadi: false };

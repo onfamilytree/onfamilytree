@@ -19,6 +19,7 @@ import * as F from '../../../src/layanan/foto.ts';
 import * as S from '../../../src/layanan/isi.ts';
 import * as H from '../../../src/layanan/sambung.ts';
 import * as J from '../../../src/layanan/saudara.ts';
+import * as E from '../../../src/layanan/semarga.ts';
 import * as D from '../../../src/layanan/jodoh.ts';
 import * as G from '../../../src/layanan/chat.ts';
 import * as K from '../../../src/layanan/remaja.ts';
@@ -99,6 +100,10 @@ const RUTE: Record<string, (c: Konteks, x: string) => Promise<unknown>> = {
   'POST tulisan': async (c) => S.simpanTulisan(await c.pelaku(), await c.isi(z.object({ slug: z.string().max(80).optional(), judul: z.string().trim().min(3).max(140), kategori: z.string().trim().min(2).max(60), ringkas: z.string().trim().max(300), isi: z.string().trim().min(40).max(40_000), sumber: z.string().trim().min(3).max(3000), pemeriksa: z.string().trim().max(120), urut: z.number().int().min(0).max(9999), tayang: z.boolean() }))),
   'POST margacontoh': async (c) => S.simpanMargaContoh(await c.pelaku(), await c.isi(z.object({ nama: z.string().trim().min(2).max(60), asal: z.string().trim().max(60), besar: z.number().int().min(5).max(20), tampil: z.boolean() }))),
   'POST riwayatisi': async (c) => S.kembalikanIsi(await c.pelaku(), (await c.isi(z.object({ nomor: z.number().int().positive() }))).nomor),
+  'GET semarga': async (c) => E.titikTemu(kolamApp(), await c.pelaku()),
+  'POST semarga': async (c) => E.ikutTitik(await c.pelaku(), await c.isi(z.object({ kampung: teks(120), kota: teks(80), generasi: teks(200), versiTeks: z.string().max(20) }))),
+  'DELETE semarga': async (c) => E.berhentiTitik(await c.pelaku()),
+  'POST semarga/:': async (c, x) => { const d = await c.isi(z.object({ kita: id, mereka: id }).or(z.object({ bicara: z.literal(true) }))); return 'bicara' in d ? E.bicara(await c.pelaku(), x) : E.samakan(await c.pelaku(), x, d); },
   'GET margakeluarga': async (c) => H.margaKeluarga(kolamApp(), await c.pelaku()),
   'POST cari': async (c) => { const d = await c.isi(z.object({ nama: z.string().trim().min(3).max(60), marga: z.string().trim().min(1).max(60) })); return H.cariTerdaftar(await c.pelaku(), d.nama, d.marga); },
   'GET hubung': async (c) => H.kotakHubung(kolamApp(), await c.pelaku()),

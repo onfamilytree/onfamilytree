@@ -32,8 +32,9 @@ export async function diKota(k: Klien, p: Pelaku, kota: string) {
     from bisa_ditemukan t join orang o on o.id=t.orang join akun a on a.id=o.akun_id left join lateral jalur($1, o.id) j on true where ${TAMPIL} and kunci_kota(o.kota)=$2 order by j.a+j.b nulls last, o.nama limit 60`, [p.orang, kunciKota(kota)])).rows;
   return r.map(({ a, b, ...x }) => ({ ...x, hubungan: sebutan(a, b) }));
 }
-export async function ajakKenal(p: Pelaku, ke: string) {
-  return transaksi(async (k) => { await sah(k, p); const o = (await k.query(`select o.akun_id from bisa_ditemukan t join orang o on o.id=t.orang join akun a on a.id=o.akun_id where ${TAMPIL} and o.id=$2`, [p.orang, ke])).rows[0]; if (!o) throw tidakAda();
+/** `semarga`: penghubung keluarga semarga yang sudah ikut titik temu (G17), jadi tidak perlu menyalakan peta. */
+export async function ajakKenal(p: Pelaku, ke: string, semarga = false) {
+  return transaksi(async (k) => { await sah(k, p); const o = (await k.query(`select o.akun_id from orang o join akun a on a.id=o.akun_id where ${TAMPIL} and o.id=$2 and ($3 or exists (select 1 from bisa_ditemukan t where t.orang=o.id))`, [p.orang, ke, semarga])).rows[0]; if (!o) throw tidakAda();
     if ((await k.query("select 1 from kenalan where dari=$1 and ke=$2 and status='tidak' and dijawab > now() - interval '90 days'", [p.orang, ke])).rowCount) return { tercatat: true }; // F4: tidak terkirim lagi, dan penolakannya tidak diperlihatkan
     const balik = (await k.query("select id from kenalan where dari=$2 and ke=$1 and status='menunggu' for update", [p.orang, ke])).rows[0]; if (balik) { await k.query("update kenalan set status='ya', dijawab=now() where id=$1", [balik.id]); await beri(k, o.akun_id, 'Kalian sudah terhubung.', 'saudara'); return { tercatat: true }; }
     if ((await k.query("select 1 from kenalan where least(dari, ke)=least($1::uuid,$2::uuid) and greatest(dari, ke)=greatest($1::uuid,$2::uuid) and status<>'tidak'", [p.orang, ke])).rowCount) throw new Galat(409, 'SUDAH', 'Permintaan ini sudah dikirim.');

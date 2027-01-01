@@ -481,3 +481,21 @@ describe('sepupu (C18)', () => {
     await kirim('POST', 'hubung', b.kuki, { kode: await kode(a), hubungan: 'sepupu', garis: papa.id, garisnya: ayahA }); const m = (await kotak(a))[0]; expect((await kirim('POST', 'hubung/' + m.id, a.kuki, { ya: true })).d.kode).toBe('BERAKUN'); expect(await kotak(a)).toHaveLength(1);
   });
 });
+describe('titik temu semarga (G17 sampai G19)', () => {
+  const tambah = async (o: Orang, relasi: string, nama: string, terhadap = o.id, lagi: object = {}) => { const h = await kirim('POST', 'orang', o.kuki, { relasi, terhadap, nama, wafat: true, ...lagi }); expect(h.s, JSON.stringify(h.d)).toBe(200); return h.d.id as string; }, ikut = (o: Orang, d: object = {}) => kirim('POST', 'semarga', o.kuki, { versiTeks: 'draf-1', ...d }), lihat = async (o: Orang) => (await kirim('GET', 'semarga', o.kuki)).d;
+  it('keluarga semarga bertemu, saling menemukan leluhur, lalu pohonnya menyatu setelah kedua sisi setuju', async () => {
+    const a = await orangBaru('Temu Satu', '1990-01-01', { marga: 'Zhang 張' }), b = await orangBaru('Temu Dua', '1991-01-01', { marga: 'Thio 張' }), c = await orangBaru('Temu Tiga', '1992-01-01', { marga: 'Zhang 章' }), z = await orangBaru('Temu Asing', '1992-01-01', { marga: 'Lubis' });
+    expect((await ikut(a)).d.kode).toBe('ISI_LELUHUR_MARGA'); const ayahA = (await kirim('POST', 'orang', a.kuki, { relasi: 'ayah', terhadap: a.id, nama: 'Ayah Masih Hidup' })).d.id, kakekA = await tambah(a, 'ayah', '張國泰', ayahA), buyutA = await tambah(a, 'ayah', '張文光', kakekA, { lahirTahun: 1880 });
+    const ayahB = await tambah(b, 'ayah', 'Thio Ayah Dua'), buyutB = await tambah(b, 'ayah', '文光', ayahB, { lahirTahun: 1881 }); await tambah(c, 'ayah', '章文光'); await tambah(z, 'ayah', 'Ompung Lubis');
+    expect((await ikut(b, { kampung: 'Meixian', kota: 'Surabaya' })).s).toBe(200); expect((await ikut(c)).s).toBe(200); expect((await ikut(z)).s).toBe(200);
+    const sebelum = await lihat(a); expect(sebelum).toMatchObject({ jumlah: 1, lain: [] }); expect(JSON.stringify(sebelum)).not.toContain('Thio Ayah Dua'); // belum ikut: hanya jumlahnya
+    expect((await ikut(a, { kampung: 'Meixian' })).s).toBe(200); const d = await lihat(a); expect(d.aku).toMatchObject({ tinggi: 4, puncak: { nama: '張文光' } }); expect(d.lain).toHaveLength(1); // 章 marga lain, walau ejaannya sama
+    expect(d.lain[0]).toMatchObject({ kuat: true, pasti: true, kampung: 'Meixian', tinggi: 3, sah: false }); expect(d.lain[0].petunjuk).toMatchObject([{ jenis: 'nama', kita: buyutA, mereka: buyutB, tahun: true }, { jenis: 'kampung' }]);
+    for (const x of ['Ayah Masih Hidup', 'Temu Satu', 'Temu Dua']) expect(JSON.stringify(d.lain) + JSON.stringify(await lihat(b)), x).not.toContain(x); expect((await kirim('GET', 'kabar', b.kuki)).d.some((x: { teks: string }) => x.teks.includes('mungkin satu leluhur'))).toBe(true);
+    const id = d.lain[0].id; expect((await kirim('POST', 'semarga/' + id, a.kuki, { bicara: true })).d.kode).toBe('PENGHUBUNG'); await tua(a.id); await tua(b.id); expect((await kirim('POST', 'semarga/' + id, a.kuki, { bicara: true })).s).toBe(200); expect((await lihat(a)).lain[0].kenal).toBe('terkirim'); expect((await lihat(b)).lain[0].kenal).toBe('untukku');
+    expect((await kirim('POST', 'semarga/' + id, z.kuki, { kita: buyutA, mereka: buyutB })).s).toBe(404); expect((await kirim('POST', 'semarga/' + id, a.kuki, { kita: ayahA, mereka: buyutB })).s).toBe(404); expect((await kirim('POST', 'semarga/' + id, a.kuki, { kita: buyutA, mereka: buyutA })).s).toBe(404);
+    const g = await kirim('POST', 'semarga/' + id, a.kuki, { kita: buyutA, mereka: buyutB }); expect(g.d.jadi).toBe(false); expect((await lihat(a)).lain[0].diusulkan).toBe(true); const semua = async () => (await kirim('GET', 'pohon?naik=6', a.kuki)).d.orang.some((x: { id: string }) => x.id === b.id); expect(await semua()).toBe(false);
+    expect((await kirim('POST', 'gabung/' + g.d.id, b.kuki, { ya: true })).d.jadi).toBe(true); expect(await semua()).toBe(true); const akhir = await lihat(a); expect(akhir.lain).toEqual([]); expect(akhir.sambung).toHaveLength(1);
+    expect((await kirim('DELETE', 'semarga', a.kuki)).s).toBe(200); expect((await admin.query('select count(*)::int n from keluarga_marga where orang = any($1)', [[a.id, b.id]])).rows[0].n).toBe(0);
+  });
+});
