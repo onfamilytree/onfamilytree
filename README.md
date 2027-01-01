@@ -33,6 +33,10 @@ Open http://localhost:3000. While `SMTP_URL` is empty, no email is sent. To sign
 docker compose exec db psql -U postgres oft -c "select ke, isi from surat order by dibuat desc limit 1"
 ```
 
+## Releases
+
+Work goes to `main`. A server set up with `scripts/vps.sh otomatis` installs only what is on the `rilis` branch, checks it every 5 minutes, and returns to the previous version if the new one does not start.
+
 ## Tests
 
 ```sh
