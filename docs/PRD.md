@@ -1,6 +1,6 @@
 # PRD OnFamilyTree
 
-Versi 1.1, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
+Versi 1.2, 1 Januari 2027. Nama orang di dokumen ini hanya contoh.
 
 OnFamilyTree adalah tempat keluarga mencatat silsilahnya bersama, dan isinya diakui oleh keluarganya sendiri. Setiap marga bisa punya alamat sendiri, misalnya nasution.onfamilytree.com.
 
@@ -264,6 +264,11 @@ Halaman marga dan ajakan lewat teman adalah cara utama situs ini menyebar.
 | H2 | Kartu untuk Threads | Gambar siap bagi tidak memuat nama orang lain | Diinginkan |
 | H3 | Rekaman suara kakek nenek | Rekaman 10 menit bisa diputar di HP | Nanti |
 | H4 | Kalender keluarga | Ulang tahun, hari peringatan, dan hari besar pilihan keluarga itu muncul di tanggal yang benar | Nanti |
+| H5 | Medali generasi | Keluarga mendapat medali saat garis leluhurnya mencapai 3, 5, 7, 10, 15, dan 20 generasi menurut hitungan bab 8. Di atas 20, medalinya bertambah setiap 5 generasi. Beranda menampilkan medali tertinggi dan berapa generasi lagi ke medali berikutnya | Nanti |
+| H6 | Membenarkan leluhur | Kerabat terverifikasi melihat tombol “Benar, ini leluhur kita” di profil leluhur yang wafat. Pencatatnya tidak bisa membenarkan catatannya sendiri. Tanpa pembenaran, leluhur itu tetap ada di pohon tetapi tidak dihitung untuk medali | Nanti |
+| H7 | Medali mengikuti data | Bila satu leluhur di garis itu dihapus atau pembenarannya dicabut, hitungan dan medalinya turun pada pembukaan halaman berikutnya | Nanti |
+| H8 | Membagikan medali | Gambar siap bagi hanya memuat nama marga dan jumlah generasi, misalnya “Keluarga Nasution, 7 generasi tercatat”. Tidak ada nama orang | Nanti |
+| H9 | Tanpa peringkat | Medali hanya terlihat anggota pohon itu, kecuali dibagikan sendiri (H8). Tidak ada halaman yang mengurutkan keluarga atau marga menurut jumlah generasi | Nanti |
 
 ### I. Moderasi
 
@@ -470,6 +475,18 @@ Kota tanpa anggota tidak tampil. Aturan ini juga berlaku untuk jumlah terdaftar 
 
 Konfirmasi lajang berlaku 180 hari. Fitur jodoh di satu kota terbuka saat ada minimal 100 laki-laki dan 100 perempuan lajang yang memenuhi syarat. Profil yang sudah menikah tidak ikut dihitung.
 
+### Medali generasi
+
+Ambil satu anggota terverifikasi sebagai generasi pertama, lalu naik lewat orang tuanya, generasi demi generasi. Garisnya boleh lewat ayah atau ibu, jadi berlaku untuk budaya garis ayah maupun garis ibu. Hitungan keluarga adalah garis terpanjang yang tidak putus di pohonnya.
+
+- Satu generasi dihitung bila namanya terisi dan kebenarannya sudah diakui: orang hidup dengan akun terverifikasi, atau orang wafat yang dibenarkan satu kerabat terverifikasi selain pencatatnya (H6).
+- Mulai generasi ke-8, sumbernya juga wajib diisi, misalnya buku silsilah atau batu nisan, karena tidak ada lagi kerabat yang mengenal orangnya.
+- Hitungan berhenti di generasi pertama yang belum memenuhi syarat. Leluhur di atasnya tidak ikut dihitung.
+- Hubungan tiri tidak dihitung. Anak angkat dihitung.
+- Angka “generasi ke-” yang ditulis sendiri di profil tidak memberi medali.
+
+Medali dimulai dari 3 karena tiga nama pertama, yaitu diri sendiri, ayah, dan ibu, sudah dua generasi.
+
 ### Contoh yang harus cocok
 
 | Kasus | Masukan | Hasil |
@@ -495,6 +512,11 @@ Konfirmasi lajang berlaku 180 hari. Fitur jodoh di satu kota terbuka saat ada mi
 | Kota berisi 1 orang | 1 | Tampil “kurang dari 5” |
 | Lajang dikonfirmasi 1 Maret 2027 | + 180 hari | Berlaku sampai 28 Agustus 2027 |
 | Kota contoh 140 laki-laki, 96 perempuan | Ambang 100 dan 100 | Belum terbuka |
+| Diri sendiri, ayah, dan kakek, semuanya diakui | 3 generasi | Medali 3 generasi |
+| Lima generasi tercatat, tetapi kakeknya belum dibenarkan | Berhenti di ayah, 2 generasi | Belum ada medali |
+| Sembilan generasi diakui, generasi ke-8 tanpa sumber | 7 generasi | Medali 7 generasi |
+| Dua belas generasi diakui dengan sumber | 12 generasi | Medali 10 generasi, kurang 3 ke medali berikutnya |
+| Menulis “generasi ke-26”, tetapi baru 4 generasi diakui | 4 generasi | Medali 3 generasi |
 
 ## 9. Teknologi
 
@@ -596,3 +618,4 @@ Dasar patokan 3 generasi: [cara menghitung generasi](https://blogs.loc.gov/law/2
 | Bolehkah nama panggilan orang yang menolak atau menghapus akun tetap disimpan? | Konsultan hukum | Bila tidak, B26 dan J3 kembali menjadi kotak tanpa nama |
 | Bolehkah kerabat yang belum menjawab dicatat sampai 1 tahun? | Konsultan hukum | Batasnya bisa jadi harus dipersingkat |
 | Apakah contoh marga per suku di halaman depan sudah benar? | Orang dari tiap suku | Salah kelompok bisa menyinggung |
+| Apakah satu pembenaran cukup untuk leluhur wafat, dan apakah batas medalinya sudah pas? | Keluarga uji | Terlalu longgar mengundang leluhur karangan, terlalu ketat membuat orang berhenti mencatat |
