@@ -1,73 +1,80 @@
-# OnFamilyTree, server tahap awal
+# OnFamilyTree
 
-Pohon keluarga yang diakui keluarganya sendiri. Lisensi AGPL-3.0.
+English | [Bahasa Indonesia](README.id.md)
 
-Kode ini berisi login, pohon keluarga, verifikasi, kode keluarga, pernikahan, unduh data, dan hapus akun. Beranda, pohon, dan verifikasi sudah mengikuti desain. Halaman lain masih sederhana, dan bahasanya baru Indonesia. Rancangan lengkapnya ada di [docs/PRD.md](docs/PRD.md), dan status tiap fungsi ada di [STATUS.md](STATUS.md).
+A family tree that is confirmed by the family itself. Live at [onfamilytree.com](https://onfamilytree.com), licensed under AGPL-3.0.
 
-## Menjalankan di komputer atau VPS
+Many families once kept written records. Then the children moved away, the books stayed in someone's cupboard, and the people who remembered the names grew old. OnFamilyTree helps families put those records back together.
 
-Butuh Docker.
+## What it does
+
+- **Family tree.** Start with three names and invite relatives to fill in the rest. Living people appear with their full name only after they agree.
+- **Confirmed by relatives.** People are verified by their own family, not by uploading an ID.
+- **A page for every surname.** For example `nasution.onfamilytree.com`. It opens once five close relatives from one family have joined.
+- **Ancestor stories and old photos**, written by the family and confirmed by another relative.
+- **Distant relatives.** See how two people are related through a shared ancestor.
+- **Matchmaking with two checks.** Whether you are related, and whether the person is married.
+- **End-to-end encrypted chat**, teen accounts that need a parent's approval, phone notifications, and six languages.
+
+The site is in a closed trial, so sign-up is limited to invited email addresses.
+
+## Run it locally
+
+You need Docker.
 
 ```sh
-cp .env.example .env     # isi rahasia dan kata sandi, cara membuatnya tertulis di berkas itu
+cp .env.example .env     # fill in the secrets, the file explains how
 docker compose up -d --build db pasang situs pekerja
 ```
 
-Buka http://localhost:3000. Selama `SMTP_URL` kosong, surat tidak dikirim. Untuk mencoba tanpa email, baca kodenya dari database:
+Open http://localhost:3000. While `SMTP_URL` is empty, no email is sent. To sign in without email, stop the worker (`docker compose stop pekerja`) and read the code from the database:
 
 ```sh
 docker compose exec db psql -U postgres oft -c "select ke, isi from surat order by dibuat desc limit 1"
 ```
 
-Isi surat dihapus setelah diproses. Matikan dulu pekerja (`docker compose stop pekerja`) supaya kodenya masih terlihat.
-
-## Memasang di onfamilytree.com
-
-1. Siapkan VPS Ubuntu yang sudah berisi Docker, lalu arahkan DNS `onfamilytree.com` ke alamatnya.
-2. Jalankan sebagai root di VPS: `curl -fsSL https://raw.githubusercontent.com/onfamilytree/onfamilytree/main/scripts/vps.sh | bash`. Perintah yang sama dipakai untuk memperbarui.
-3. Sambungkan kotak surat Hostinger: `/opt/onfamilytree/scripts/vps.sh email halo@onfamilytree.com`. Untuk penyedia lain, isi `SMTP_URL` dan `SURAT_DARI` di `/opt/onfamilytree/.env`. Pasang SPF, DKIM, dan DMARC sesuai petunjuk penyedia email.
-4. Tambah email penguji: `/opt/onfamilytree/scripts/vps.sh izinkan nama@contoh.com`. Selama `EMAIL_UJI` terisi, email lain tidak bisa masuk.
-
-## Alamat marga
-
-Setiap marga punya halaman di `onfamilytree.com/marga/nasution` dan alamat `nasution.onfamilytree.com`. Untuk alamat pendeknya, arahkan DNS `*` ke VPS yang sama.
-
-- Orang pertama yang meminta marganya memunculkan halaman dengan hitungan 1 dari 5. Orang ketiga membuatnya masuk daftar tunggu. Halaman terbuka sendiri setelah 5 orang dari satu keluarga dekat ikut dari akunnya masing-masing.
-- Caddy memasang sertifikat saat alamat pertama kali dibuka. Penerbit sertifikat membatasi 50 alamat baru per minggu, jadi aplikasi hanya mengizinkan marga yang sudah diminta dan contoh di `src/aturan/marga.ts`, paling banyak 45 per minggu. Marga lain tetap bisa dibuka lewat `/marga/`.
-- Halaman publik hanya memuat angka yang dibulatkan. Tidak ada nama orang.
-
-**Jangan membuka pendaftaran umum dulu.** Kebijakan privasi belum diperiksa konsultan hukum, dan cadangan terus-menerus (O4) belum dipasang.
-
-## Uji
+## Tests
 
 ```sh
 npm ci
-npm test        # menyalakan PostgreSQL sementara, atau pakai DATABASE_UJI_URL
+npm test                 # starts a temporary PostgreSQL, or uses DATABASE_UJI_URL
 npm run types && npm run build
 ```
 
-## Susunan
+## Where things are
 
-| Folder | Isi |
+The code uses Indonesian names. This table explains the folders, and the glossary below covers the words you will meet most.
+
+| Folder | Contents |
 | --- | --- |
-| `src/aturan` | Aturan bab 8 PRD, tanpa akses database |
-| `src/layanan` | Pohon, verifikasi, pernikahan, marga, privasi, dan surat |
-| `src/gambar` | Susunan pohon dan jalur ke saudara jauh |
-| `app` | Layar |
-| `app/api` | Satu pintu masuk untuk semua permintaan |
-| `db` | Tabel dan hak akses. Berkas baru dijalankan berurutan |
-| `scripts` | Pemasangan database dan pekerja surat |
-| `video` | Sumber draf video penjelasan, belum dipasang di situs |
-| `docs` | PRD, tinjauan teknis, dan rencana kerja |
-| `uji` | Uji aturan dan uji server |
+| `src/aturan` | Rules, with no database access |
+| `src/layanan` | Services: tree, verification, marriage, surnames, privacy, email |
+| `src/gambar` | Tree layout and the path between relatives |
+| `src/kamus` | Translations. The key is the Indonesian sentence |
+| `app` | Screens |
+| `app/api` | One entry point for every request |
+| `db` | Tables and permissions. Files run in order |
+| `uji` | Tests |
 
-Aturan penting: nama orang hanya boleh keluar lewat fungsi `saring` di `src/layanan/pohon.ts`. Halaman publik memakai akun database `oft_publik`, yang tidak bisa membaca tabel orang.
+| Word | Meaning |
+| --- | --- |
+| orang, akun | person, account |
+| marga | surname or clan |
+| pohon | tree |
+| kerabat, saudara | relative, sibling or relative |
+| ortu, anak | parent, child |
+| nikah, lajang, jodoh | marriage, single, matchmaking |
+| undang, izin, setuju | invite, permission, agree |
+| kabar, surat | notification, email |
+| petugas, relawan | staff, volunteer |
 
-## Memulihkan cadangan
+## Two rules that matter most
 
-Setelah cadangan dipulihkan dan sebelum situs dibuka, jalankan `jalankanDaftarHapus` dengan isi tabel `daftar_hapus` terbaru. Tanpa langkah ini, nama yang sudah dihapus bisa muncul lagi.
+1. A person's name may leave the server only through the `saring` function in `src/layanan/pohon.ts`.
+2. Public pages use the `oft_publik` database account, which cannot read the table of people.
 
-## Batas yang perlu diketahui
+Installing on a server, surname addresses, and restoring backups are described in the [Indonesian README](README.id.md). The full product plan is in [docs/PRD.md](docs/PRD.md) (Indonesian), and the status of each feature is in [STATUS.md](STATUS.md).
 
-- Surat bisa terkirim dua kali bila server mati tepat setelah penyedia email menerimanya. Nomor suratnya tetap sama, jadi sebagian penyedia membuang yang kedua.
-- Kontributor hanya memakai data buatan.
+## Help out
+
+You do not need to write code. See [CONTRIBUTING.md](CONTRIBUTING.md).
