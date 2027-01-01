@@ -143,3 +143,4 @@ label:not(.btn){display:block}.isian{max-width:460px}.kartu .isian{margin-top:4p
 .oft .jaring{display:block;overflow:visible;width:100%;height:auto;margin-top:14px}.oft .jaring line{stroke:#E8C15A;stroke-opacity:.38}.oft .jaring circle{fill:#E6EAF8}.oft .jaring a circle:first-child{fill:transparent}.oft .jaring text{fill:#E6EAF8;font-size:16px;text-anchor:middle}.oft .jaring .pusat{fill:#F2C94C}.oft .jaring text.pusat{font-weight:600}.oft .jaring a:hover text,.oft .jaring a:focus text{text-decoration:underline}
 @media(max-width:700px){.oft .jaring text{font-size:24px}}
 .oft .canvas .node>.dua{font-size:15px;color:#E6EAF8}.oft h1 .dua,.oft h2 .dua{font-weight:400;color:#A9B2D0}
+.oft .keluar{display:inline-flex;align-items:center;gap:8px}.oft .keluar svg{display:none}@media (max-width:720px){.oft .keluar{padding:0;width:44px;justify-content:center}.oft .keluar svg{display:block}.oft .keluar span{display:none}}
