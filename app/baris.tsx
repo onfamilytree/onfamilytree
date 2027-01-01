@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BELUM, type susun } from '../src/gambar/gambar';
+import { garisAtas, jalurKe } from '../src/gambar/turun';
 import { useT } from './bahasa';
 type Susunan = ReturnType<typeof susun>;
 const DEKAT = 4;
@@ -10,13 +11,11 @@ export default function Baris({ t, akar, pilih, pilihkan, tambahAyah }: { t: Sus
   const { fam, S } = t, [ibu, setIbu] = useState(new Set<string>()), [buka, setBuka] = useState(new Set<string>()), [semua, setSemua] = useState(false);
   const pasangan = (id: string) => S.mates(id).filter(S.has), anak = (id: string) => S.kids(id).filter(S.has), saudara = (id: string) => S.sibs(id).filter(S.has);
   const isi = useMemo(() => { const ingat: Record<string, number> = {}, n = (id: string): number => { if (id in ingat) return ingat[id]; ingat[id] = 0; return (ingat[id] = pasangan(id).length + anak(id).reduce((a, k) => a + 1 + n(k), 0)); }; return n; }, [S]); // eslint-disable-line
-  const garis = useMemo(() => { const L: { id: string; dari: string }[] = [{ id: akar, dari: '' }], lihat = new Set([akar]); for (let x = akar; ;) { const [a, b] = ibu.has(x) ? [fam[x].p[1], fam[x].p[0]] : fam[x].p, y = [a, b].find((k) => k && S.has(k) && !lihat.has(k)); if (!y) return L; L.push({ id: y, dari: x }); lihat.add(y); x = y; } }, [fam, S, akar, ibu]);
+  const garis = useMemo(() => garisAtas(S, fam, akar, ibu), [fam, S, akar, ibu]);
   // Orang yang dipilih dari pencarian atau baru ditambahkan: semua lipatan sampai ke orangnya dibuka
   useEffect(() => { if (!pilih || !S.has(pilih)) return;
-    const naik = (id: string) => { const M: Record<string, string[]> = { [id]: [id] }, Q = [id]; while (Q.length) { const x = Q.shift()!; S.par(x).forEach((y) => { if (!M[y]) { M[y] = [...M[x], y]; Q.push(y); } }); } return M; }, A = naik(akar);
-    const cari = (id: string) => { const B = naik(id), c = Object.keys(A).filter((k) => B[k]).sort((x, y) => A[x].length + B[x].length - A[y].length - B[y].length)[0]; return c ? { atas: A[c], turun: B[c].slice(1) } : null; };
-    let J = cari(pilih), lewat: string[] = []; if (!J) for (const m of pasangan(pilih)) if ((J = cari(m))) { lewat = [m]; break; } if (!J) return;
-    const kiri = J.atas.slice(0, -1), lewatIbu = kiri.filter((x, i) => fam[x].p[1] === J!.atas[i + 1] && S.has(fam[x].p[0])); setIbu((s) => beda(s, lewatIbu, kiri.filter((x) => !lewatIbu.includes(x)))); setBuka((s) => beda(s, [...J!.turun, ...lewat])); if (J.atas.length - 1 > DEKAT) setSemua(true);
+    const J = jalurKe(S, akar, pilih); if (!J) return;
+    const kiri = J.atas.slice(0, -1), lewatIbu = kiri.filter((x, i) => fam[x].p[1] === J.atas[i + 1] && S.has(fam[x].p[0])); setIbu((s) => beda(s, lewatIbu, kiri.filter((x) => !lewatIbu.includes(x)))); setBuka((s) => beda(s, J.turun)); if (J.atas.length - 1 > DEKAT) setSemua(true);
   }, [pilih, akar]); // eslint-disable-line
   const dulu = useRef({ pilih, n: 0 }), kini = pilih && S.has(pilih) ? isi(pilih) : 0; useEffect(() => { if (dulu.current.pilih === pilih && kini > dulu.current.n) setBuka((s) => beda(s, [pilih])); dulu.current = { pilih, n: kini }; }, [pilih, kini]);
   const Nama = ({ id, utama }: { id: string; utama?: boolean }) => { const f = fam[id]; return <button type="button" data-id={id} className={utama ? 'utama' : 'nama1'} aria-pressed={pilih === id} onClick={() => pilihkan(id)}><b>{f.n === BELUM ? tr(BELUM) : f.n}</b>{f.dua && <span>{f.dua}</span>}{utama && <span>{tr.s(S.rel(id)[0])}</span>}</button>; };

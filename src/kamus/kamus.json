@@ -1535,5 +1535,9 @@
 "Kalau sudah punya akun, masuk lalu tekan Terima. Kalau belum, mulai dari namamu di bawah ini.": ["If you have an account, sign in and press Accept. If not, start with your name below.", "如果已有账号，请登录后点“接受”。如果没有，请从下面填写名字开始。", "Wenn du ein Konto hast, melde dich an und tippe auf Annehmen. Sonst beginne unten mit deinem Namen.", "アカウントがあればログインして「受ける」を押してください。なければ、下で名前から始めてください。", "إن كان لديك حساب فسجّل الدخول واضغط «قبول». وإلا فابدأ باسمك أدناه."],
 "Aku sudah punya akun": ["I already have an account", "我已有账号", "Ich habe schon ein Konto", "アカウントを持っています", "لدي حساب"],
 "Generasi ke berapa, kalau tertulis di batu nisan atau buku": ["Which generation, if written on a gravestone or in a book", "第几代（如果墓碑或家谱上有写）", "Welche Generation, falls auf einem Grabstein oder in einem Buch vermerkt", "何世代目か（墓石や本に書かれている場合）", "رقم الجيل، إن كان مكتوبًا على شاهد قبر أو في كتاب"],
-"Generasi ke-{0} menurut catatan": ["Generation {0} according to family records", "据家族记录为第 {0} 代", "Generation {0} laut Aufzeichnungen", "記録によると{0}世代目", "الجيل {0} بحسب سجلات العائلة"]
+"Generasi ke-{0} menurut catatan": ["Generation {0} according to family records", "据家族记录为第 {0} 代", "Generation {0} laut Aufzeichnungen", "記録によると{0}世代目", "الجيل {0} بحسب سجلات العائلة"],
+"Mendatar": ["Sideways", "横向", "Waagerecht", "横向き", "أفقي"],
+"Langit": ["Sky", "星空", "Himmel", "星空", "السماء"],
+"Keturunan {0}": ["Descendants of {0}", "{0} 的后代", "Nachkommen von {0}", "{0}さんの子孫", "ذرية {0}"],
+"Cara melihat pohon": ["Ways to view the tree", "查看家谱的方式", "Ansichten des Stammbaums", "家系図の見方", "طرق عرض الشجرة"]
 }
