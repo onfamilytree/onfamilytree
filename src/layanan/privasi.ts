@@ -82,6 +82,7 @@ export async function tugasHarian() {
     await bersihkanChat(k);
     await k.query("delete from minta_remaja where dibuat < now() - interval '30 days'");
     await k.query("delete from pesan_masuk where dibuat < now() - interval '180 days'");
+    await k.query('delete from temu where tanggal < current_date - 1');
     await k.query('delete from undangan where kedaluwarsa < now()');
     return { dihapus: lewat.rowCount };
   });

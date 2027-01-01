@@ -43,7 +43,7 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | F4 | Lulus | Kontak dan chat terbuka setelah diterima |
 | M4, M22 | Lulus sebagian | Tulisan dan marga galaksi diatur admin di Ruang petugas. Kalimat halaman lain masih di kode |
 | D2, D3, D4, D7, E1 sampai E8, E11, E16, E17, E18, E20, E21, E22 | Lulus | Dibuat dan diuji, tetapi dimatikan. Admin menyalakannya di Ruang petugas setelah uji keamanan dari luar dan pemeriksaan hukum. Setelah saling setuju, yang terbuka kontak dan chat |
-| D6, E25 | Lulus sebagian | Pernikahan dengan orang yang tercatat wafat tidak dihitung lagi, dan foto buram dari server. Rencana bertemu belum |
+| D6 | Lulus | Pernikahan dengan orang yang tercatat wafat tidak dihitung lagi |
 | M25 | Lulus | Sesi tidak dibagikan, dan nama milik situs ditolak sebagai marga |
 | O3 | Lulus sebagian | Lihat batas di README |
 | O4 | Lulus sebagian | Cadangan harian disimpan 14 hari di server yang sama, dan pemulihannya sudah dilatih di komputer uji. Salinan di luar server belum ada, jadi data hilang bisa sampai satu hari |
@@ -54,5 +54,10 @@ Lulus berarti diperiksa uji otomatis di `uji/`. Fungsi yang tidak tercantum belu
 | A6, A7, A8, A9 | Lulus | Dibuat dan diuji, tetapi dimatikan sampai penilaian risiko dan pemeriksaan hukum selesai |
 | D5 | Lulus | Tanpa akta. Dua kerabat menjawab setelah 30 hari |
 | K1 sampai K9 | Lulus | Dicoba dengan dua orang dan tiga perangkat di peramban sungguhan. Belum diperiksa ahli keamanan dari luar |
+| D8 | Lulus | Pasangan baru menjawab lebih dulu, lalu semua istri yang tercatat. Hanya untuk pria |
+| E12 sampai E15 | Lulus | Izin istri dicabut langsung berlaku. Tanda "Sudah menikah" tampil di kartu, ajakan, dan chat |
+| E25 | Lulus | Satu kerabat menerima tempat dan tanggal, tanpa nama orang yang ditemui. Terhapus dua hari setelahnya |
+| G2, M13 | Lulus | 20 kelompok ejaan. Daftarnya ada di `src/aturan/marga.ts` dan bisa ditambah |
+| M9 | Lulus sebagian | Jaring berpusat di marga itu. Cabang keluarga menunggu G9 |
 
-Belum dibuat di server: pernikahan lebih dari satu (D8, E12 sampai E15), ejaan marga (G2), jaring di alamat marga, rencana bertemu (E25), dan cadangan di luar server.
+Belum dibuat di server: cabang keluarga (G9, N4), catatan pemrosesan data (J8), dan cadangan di luar server.

@@ -3,7 +3,7 @@ import { api, GalatApi } from '../../app/alat';
 import { bacaKode, tulisKode } from '../aturan/pesan';
 /** Enkripsi di perangkat, memakai pustaka enkripsi Matrix. Kunci pribadi disimpan di peramban ini dan tidak pernah dikirim. */
 type Pustaka = typeof import('@matrix-org/matrix-sdk-crypto-wasm');
-export type Ruang = { id: string; jenis: 'saudara' | 'jodoh'; nama: string; hubungan: string; sasaran: string; sejak: string; lawan: string | null; siap: boolean; akhir: number; baru: number };
+export type Ruang = { menikah?: boolean; id: string; jenis: 'saudara' | 'jodoh'; nama: string; hubungan: string; sasaran: string; sejak: string; lawan: string | null; siap: boolean; akhir: number; baru: number };
 export type Pesan = { id: number; dari: string; waktu: string; teks: string | null; kunci?: string; sebab?: 'kunci' | 'cap' };
 export type Daftar = { aku: string; ruang: Ruang[]; cadangan: { versi: number; kunci_publik: string } | null };
 const b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))), dari64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));

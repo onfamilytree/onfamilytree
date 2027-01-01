@@ -19,6 +19,11 @@ main() {
     done
     docker compose up -d situs; echo "Selesai. Email yang diizinkan sudah diperbarui."; return
   fi
+  if [ "${1:-}" = fitur ]; then
+    local ya; case "${3:-}" in nyala) ya=true ;; mati) ya=false ;; *) ya='' ;; esac
+    [[ "${2:-}" =~ ^(jodoh|remaja)$ && -n "$ya" ]] || { echo "Tulis misalnya: vps.sh fitur jodoh nyala"; exit 1; }
+    cd "$arah"; docker compose exec -T db psql -U postgres oft -qc "update fitur set nyala=$ya where nama='$2'"; echo "Selesai. Fitur $2 sekarang $3."; return
+  fi
   if [ "${1:-}" = admin ]; then
     [[ "${2:-}" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Tulis emailnya, misalnya: vps.sh admin nama@contoh.com"; exit 1; }
     cd "$arah"; local n

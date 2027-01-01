@@ -27,3 +27,13 @@ export const ajakan = (nama: string, tautan: string, m: { terkumpul: number; dib
   : `Kamu bermarga ${nama}? Halaman marganya terbuka kalau ${PEMBUKA_MARGA} orang dari satu keluarga dekat ikut${m?.terkumpul ? `, sekarang sudah ${m.terkumpul}` : ''}. Ajak orang tua, saudara, atau sepupumu: ${tautan}`;
 /** Marga dari luar Indonesia di galaksi: nama, negara, besar bintang. */
 export const MARGA_DUNIA: [string, string, number][] = [['Wang 王', 'Tiongkok', 19], ['Li 李', 'Tiongkok', 19], ['Nguyễn', 'Vietnam', 17], ['Devi', 'India', 18], ['Singh', 'India', 17], ['García', 'Spanyol', 14], ['Mohamed', 'Mesir', 15], ['Silva', 'Brasil', 15], ['Smith', 'Inggris', 14], ['Kim 김', 'Korea Selatan', 15], ['Müller', 'Jerman', 11], ['Diallo', 'Guinea', 12], ['Hernández', 'Meksiko', 13], ['Sato 佐藤', 'Jepang', 12], ['Ivanov', 'Rusia', 11], ['Nkosi', 'Afrika Selatan', 11], ['Yılmaz', 'Turki', 12], ['Rossi', 'Italia', 10], ['Quispe', 'Peru', 11], ['Mwangi', 'Kenya', 11], ['Martin', 'Prancis', 10], ['Dela Cruz', 'Filipina', 12], ['Traoré', 'Mali', 11], ['Nowak', 'Polandia', 10], ['Cohen', 'Israel', 10], ['Andersson', 'Swedia', 10], ['Mensah', 'Ghana', 11], ['Perera', 'Sri Lanka', 11], ['Murphy', 'Irlandia', 10], ['Dlamini', 'Eswatini', 11], ['Ibrahim', 'Nigeria', 13], ['Banda', 'Malawi', 10]];
+
+/** G2 dan M13: ejaan yang bisa berasal dari marga yang sama. Satu ejaan bisa masuk lebih dari satu kelompok, misalnya Wong. Silakan ditambah. */
+export const EJAAN: { asal?: string; nama: string[] }[] = [
+  { asal: '林', nama: ['Lim', 'Liem', 'Lin', 'Lam'] }, { asal: '陳', nama: ['Tan', 'Chen', 'Chan'] }, { asal: '黃', nama: ['Oei', 'Oey', 'Ng', 'Huang', 'Wong'] }, { asal: '王', nama: ['Ong', 'Wang', 'Wong'] },
+  { asal: '吳', nama: ['Go', 'Gouw', 'Goh', 'Wu', 'Ng'] }, { asal: '李', nama: ['Lie', 'Li', 'Lee'] }, { asal: '張', nama: ['Thio', 'Tio', 'Teo', 'Zhang', 'Chang', 'Cheung'] }, { asal: '劉', nama: ['Lauw', 'Lau', 'Liu', 'Low'] },
+  { asal: '蔡', nama: ['Tjoa', 'Chua', 'Cai', 'Tsai'] }, { asal: '楊', nama: ['Njoo', 'Nyoo', 'Yeo', 'Yang', 'Yeung'] }, { asal: '葉', nama: ['Yap', 'Jap', 'Ye', 'Yip'] }, { asal: '鄭', nama: ['The', 'Tee', 'Zheng', 'Cheng'] },
+  { asal: '許', nama: ['Kho', 'Khouw', 'Xu', 'Hsu'] }, { asal: '郭', nama: ['Kwee', 'Kwik', 'Kwok', 'Guo'] }, { asal: '徐', nama: ['Tjhie', 'Xu', 'Hsu', 'Chui'] },
+  { nama: ['Caniago', 'Chaniago'] }, { nama: ['Guci', 'Gutji'] }, { nama: ['Rangkuti', 'Rangkuty'] }, { nama: ['Perangin-angin', 'Peranginangin'] }, { nama: ['Karo-karo', 'Karokaro'] },
+];
+export const ejaanLain = (slug: string) => EJAAN.filter((e) => e.nama.some((n) => slugMarga(n) === slug)).map((e) => ({ asal: e.asal ?? null, nama: e.nama.filter((n) => slugMarga(n) !== slug).map((n) => ({ nama: n, slug: slugMarga(n) })) }));
