@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import type { Klien } from '../db.ts';
-import { transaksi } from '../db.ts';
+import { kolamApp, transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import type { Pelaku } from './pohon.ts';
 import { jaga } from './batas.ts';
@@ -18,7 +18,7 @@ async function pemilik(k: Klien, kode: string, pencari: string) {
 }
 /** Pencarian kode dibatasi 20 kali per jam supaya kode tidak bisa ditebak satu per satu. */
 export async function cariKode(p: Pelaku, kode: string) {
-  const k = (await import('../db.ts')).kolamApp();
+  const k = kolamApp();
   await jaga(k, 'cari:' + p.akun, 20, 60, 'Terlalu banyak percobaan. Coba lagi dalam satu jam.');
   const o = await pemilik(k, kode, p.orang); return { nama: o.nama, lahirTahun: o.lahir_tahun, kota: o.kota, orangTua: o.ortu, kode: tulis(o.kode) };
 }

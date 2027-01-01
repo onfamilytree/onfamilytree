@@ -1,5 +1,5 @@
 import type { Klien } from '../db.ts';
-import { transaksi } from '../db.ts';
+import { kolamApp, transaksi } from '../db.ts';
 import { Galat } from '../galat.ts';
 import { tampilanKota } from '../aturan/index.ts';
 import { alamatSah, MARGA_UMUM, namaDariSlug, PEMBUKA_MARGA, slugMarga, tahapMarga } from '../aturan/marga.ts';
@@ -35,7 +35,7 @@ export async function segarkan(k: Klien, slug: string) {
   // Hanya antar marga yang sudah terbuka, supaya satu pernikahan tidak bisa ditebak dari marga yang masih sepi
   await k.query(`insert into marga_sambung select distinct $1, b.slug from pernikahan n join orang x on x.id in (n.a, n.b) join orang y on y.id in (n.a, n.b) and y.id <> x.id join marga b on b.slug = slug_marga(y.marga) and b.dibuka is not null where slug_marga(x.marga) = $1 and b.slug <> $1`, [slug]);
 }
-export async function segarkanSemua() { for (const m of (await (await import('../db.ts')).kolamApp().query('select slug from marga order by slug')).rows) await transaksi((k) => segarkan(k, m.slug)); }
+export async function segarkanSemua() { for (const m of (await kolamApp().query('select slug from marga order by slug')).rows) await transaksi((k) => segarkan(k, m.slug)); }
 
 const publik = async (k: Klien, slug: string) => (await k.query('select nama, peminta, terkumpul, dibuka from marga_publik where slug = $1', [slug])).rows[0] ?? null;
 /** Dipakai halaman publik dengan akun database yang tidak bisa membaca tabel orang. */

@@ -1,11 +1,10 @@
 import type { Klien } from '../db.ts';
-import { transaksi } from '../db.ts';
+import { kolamApp, transaksi } from '../db.ts';
 import { Galat, tidakAda } from '../galat.ts';
 import { jaga } from './batas.ts';
 import { beri, beriOrang } from './kabar.ts';
-import { ambil, bolehUbah, kosongkan, ortuDari, saring, ubah, type Baris, type Pelaku, type Ubahan } from './pohon.ts';
+import { ambil, bolehUbah, ortuDari, saring, ubah, type Baris, type Pelaku, type Ubahan } from './pohon.ts';
 import { tulisSurat } from './surat.ts';
-const LAMA = ['nama', 'lahir_tahun', 'wafat', 'kota', 'marga', 'gelar', 'nama_lain', 'aksara', 'wafat_tahun', 'makam', 'kisah', 'generasi_ke', 'budaya'] as const;
 /** Isi lengkap satu orang. Yang belum boleh tampil hanya membawa nama panggilan. */
 export async function rincian(k: Klien, p: Pelaku, id: string) {
   const o = await ambil(k, p, id), ortu = await ortuDari(k, id), dekat = !!(await k.query('select 1 where $1::uuid in (select keluarga_dekat($2))', [id, p.orang])).rowCount, s = saring(o, p, ortu.map((x) => x.id), dekat);
@@ -22,7 +21,7 @@ export async function riwayat(k: Klien, p: Pelaku, id: string) {
   return (await k.query("select r.id, r.tindakan, r.lama, r.waktu, case when r.akun_id=$2 then 'Kamu' else coalesce((select x.nama from orang x where x.akun_id=r.akun_id and x.izin='setuju'), 'Kerabat') end oleh from riwayat r where r.orang_id=$1 order by r.id desc limit 50", [id, p.akun])).rows.map((r) => ({ ...r, id: Number(r.id), bisa: r.tindakan !== 'tambah' && !!r.lama }));
 }
 export async function kembalikan(p: Pelaku, id: string, nomor: number, versi: number) {
-  const { kolamApp } = await import('../db.ts'), r = (await kolamApp().query("select lama from riwayat where id=$1 and orang_id=$2 and tindakan<>'tambah' and lama is not null", [nomor, id])).rows[0]; if (!r) throw tidakAda();
+  const r = (await kolamApp().query("select lama from riwayat where id=$1 and orang_id=$2 and tindakan<>'tambah' and lama is not null", [nomor, id])).rows[0]; if (!r) throw tidakAda();
   const l = r.lama as Record<string, never>, d: Record<string, unknown> = {}; for (const [a, b] of [['nama', 'nama'], ['lahir_tahun', 'lahirTahun'], ['wafat', 'wafat'], ['kota', 'kota'], ['marga', 'marga'], ['gelar', 'gelar'], ['nama_lain', 'namaLain'], ['aksara', 'aksara'], ['wafat_tahun', 'wafatTahun'], ['makam', 'makam'], ['kisah', 'kisah'], ['generasi_ke', 'generasiKe'], ['budaya', 'budaya']]) if (a in l) d[b] = l[a];
   return ubah(p, id, versi, d as Ubahan, 'kembalikan');
 }
@@ -48,7 +47,7 @@ export async function usulkan(p: Pelaku, id: string, isi: Ubahan, catatan: strin
   });
 }
 export async function putuskanUsulan(p: Pelaku, usulan: string, terima: boolean) {
-  const { kolamApp } = await import('../db.ts'), c = (await kolamApp().query('select orang, isi from koreksi where id=$1 and diputus is null', [usulan])).rows[0]; if (!c) throw tidakAda();
+  const c = (await kolamApp().query('select orang, isi from koreksi where id=$1 and diputus is null', [usulan])).rows[0]; if (!c) throw tidakAda();
   const o = await ambil(kolamApp(), p, c.orang); if (!(await bolehUbah(kolamApp(), p, o))) throw tidakAda();
   if (terima) await ubah(p, c.orang, o.versi, c.isi, 'usulan diterima');
   return transaksi(async (k) => { const r = (await k.query('update koreksi set diputus=now(), diterima=$2 where id=$1 and diputus is null returning pengusul', [usulan, terima])).rows[0]; if (!r) throw tidakAda(); await beriOrang(k, r.pengusul, terima ? `Usulanmu untuk ${o.nama} diterima.` : `Usulanmu untuk ${o.nama} tidak dipakai.`, 'orang:' + c.orang); return { tercatat: true }; });
@@ -72,4 +71,3 @@ export const daftarSembunyi = async (k: Klien, p: Pelaku) => (await k.query("sel
 export async function sembunyikan(p: Pelaku, dari: string | null, ya: boolean) { return transaksi(async (k) => { if (dari) await ambil(k, p, dari); if (ya) await k.query('insert into sembunyi (orang, dari) values ($1,$2) on conflict do nothing', [p.orang, dari]); else await k.query('delete from sembunyi where orang=$1 and dari is not distinct from $2::uuid', [p.orang, dari]); return { tercatat: true }; }); }
 export const daftarIzin = async (k: Klien, p: Pelaku) => ({ izin: (await k.query('select tujuan, versi_teks, diberikan, ditarik from persetujuan where akun_id=$1 order by id desc', [p.akun])).rows, pengingat: (await k.query('select pengingat from akun where id=$1', [p.akun])).rows[0].pengingat as boolean });
 export const aturPengingat = async (k: Klien, p: Pelaku, ya: boolean) => { await k.query('update akun set pengingat=$2 where id=$1', [p.akun, ya]); return { tercatat: true }; };
-export { LAMA, kosongkan };

@@ -3,8 +3,7 @@ import { kataServer, type Bahasa } from '../bahasa.ts';
 import { kamusUntuk } from '../kamus/muat.ts';
 import type { Klien } from '../db.ts';
 export type Surat = { ke: string; judul: string; isi: string; tunggal?: string; bahasa?: Bahasa; menit?: number };
-/** Surat ditulis ke antrean dulu. `tunggal` mencegah satu orang menerima surat yang sama dua kali (O3). */
-/** Surat memakai bahasa akun penerimanya. Orang yang belum punya akun memakai bahasa yang ia pilih di situs. */
+/** Surat ditulis ke antrean dulu. `tunggal` mencegah satu orang menerima surat yang sama dua kali (O3). Surat memakai bahasa akun penerimanya. Orang yang belum punya akun memakai bahasa yang ia pilih di situs. */
 export async function tulisSurat(k: Klien, s: Surat) {
   const b = s.bahasa ?? ((await k.query('select a.bahasa from akun a join "user" u on u.id = a.id where lower(u.email) = lower($1)', [s.ke])).rows[0]?.bahasa as Bahasa | undefined) ?? 'id', K = kamusUntuk(b), isi = s.isi.split('\n').map((x) => (x.trim() ? kataServer(K, x) : x)).join('\n');
   await k.query('insert into surat (tunggal, ke, judul, isi, habis) values ($1,$2,$3,$4, now() + make_interval(mins => $5)) on conflict (tunggal) do nothing', [s.tunggal ?? null, s.ke, kataServer(K, s.judul), isi, s.menit ?? null]);

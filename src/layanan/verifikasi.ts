@@ -75,6 +75,7 @@ export async function cabut(p: Pelaku, pemohon: string, alasan: string) {
   return transaksi(async (k) => {
     const r = await k.query('update pengakuan set dicabut=now(), alasan_cabut=$3 where pemohon=$1 and pengaku=$2 and dicabut is null', [pemohon, p.orang, alasan]);
     if (!r.rowCount) throw tidakAda();
+    await k.query("update permintaan set status='tidak_kenal', dijawab=now() where pemohon=$1 and penerima=$2 and status='ya'", [pemohon, p.orang]); // supaya bisa diminta lagi setelah masa tunggu
     await hitungUlang(k, pemohon, true); return { tercatat: true };
   });
 }

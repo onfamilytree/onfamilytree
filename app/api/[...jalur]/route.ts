@@ -183,7 +183,7 @@ async function tangani(r: Request): Promise<Response> {
     if (r.method === 'POST' && jalur === 'publik/tunggu') return jawab(await Y.ikutTunggu(await isiJson(r)(z.object({ kota: z.string().trim().min(2).max(80), email: surel })), asalnya));
     if (r.method === 'POST' && jalur === 'publik/pesan') return jawab(await Y.kirimPesan(await isiJson(r)(z.object({ perihal: z.string().trim().min(2).max(60), email: surel, isi: z.string().trim().min(10).max(3000) })), asalnya));
     if (r.method === 'POST' && jalur === 'undangan/tolak') { const d = await isiJson(r)(z.object({ token: z.string().min(10).max(80), panggilan: z.string().trim().min(1).max(40).optional() })); return jawab(await P.tolakUndangan(d.token, d.panggilan)); }
-    if (r.method === 'POST' && jalur === 'publik/hapus') { const d = await isiJson(r)(z.object({ nama: z.string().trim().min(2).max(120), kontak: z.string().trim().min(5).max(200), cerita: z.string().trim().max(1000).optional() })); return jawab(await T.mintaDihapus(d, r.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'x')); }
+    if (r.method === 'POST' && jalur === 'publik/hapus') { const d = await isiJson(r)(z.object({ nama: z.string().trim().min(2).max(120), kontak: z.string().trim().min(5).max(200), cerita: z.string().trim().max(1000).optional() })); return jawab(await T.mintaDihapus(d, asalnya)); }
     const s = await masuk().api.getSession({ headers: r.headers });
     if (!s) throw new Galat(401, 'MASUK', 'Masuk dulu.');
     const [a, b, lebih] = jalur.split('/'), kunci = `${r.method} ${a}${b ? '/:' : ''}`, f = RUTE[kunci];

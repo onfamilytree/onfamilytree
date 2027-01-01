@@ -1,7 +1,7 @@
 import pg from 'pg';
 pg.types.setTypeParser(1082, (v) => v); // tanggal tetap teks YYYY-MM-DD
 export type Klien = pg.Pool | pg.PoolClient;
-const buat = (url: string | undefined, nama: string) => { if (!url) throw new Error(`Isi ${nama} di berkas .env`); return new pg.Pool({ connectionString: url, max: 10 }); };
+const buat = (url: string | undefined, nama: string) => { if (!url) throw new Error(`Isi ${nama} di berkas .env`); const k = new pg.Pool({ connectionString: url, max: 10 }); k.on('error', (e) => console.error('koneksi database putus:', (e as { code?: string }).code ?? e.name)); return k; }; // tanpa ini, database yang dinyalakan ulang ikut mematikan situs
 let app: pg.Pool | undefined, publik: pg.Pool | undefined;
 export const kolamApp = () => (app ??= buat(process.env.DATABASE_URL, 'DATABASE_URL'));
 export const kolamPublik = () => (publik ??= buat(process.env.DATABASE_PUBLIK_URL, 'DATABASE_PUBLIK_URL'));

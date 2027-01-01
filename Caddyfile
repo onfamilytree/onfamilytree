@@ -7,6 +7,10 @@
 onfamilytree.com {
 	encode zstd gzip
 	respond /api/publik/alamat 404
+	# Foto paling besar 5 MB. Yang lebih besar ditolak di sini, sebelum memenuhi memori aplikasi
+	request_body {
+		max_size 6MB
+	}
 	reverse_proxy situs:3000
 }
 www.onfamilytree.com {

@@ -23,4 +23,3 @@ const buat = () => betterAuth({
 });
 let isi: ReturnType<typeof buat> | undefined;
 export const masuk = () => (isi ??= buat());
-export const lupakanMasuk = () => { isi = undefined; };
